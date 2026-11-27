@@ -1,0 +1,10 @@
+# Everything here runs in Linux containers: keep LF line endings in the repo AND in
+# working copies, even on Windows with core.autocrlf=true. A CRLF entrypoint.sh breaks
+# the container (`set: -\r`), and CRLF test fixtures change parser input.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.pcap binary
+*.gz binary
