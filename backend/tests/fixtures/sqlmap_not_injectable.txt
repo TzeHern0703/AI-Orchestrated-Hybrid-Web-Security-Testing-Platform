@@ -1,0 +1,12 @@
+[*] starting @ 04:31:01 /2026-11-23/
+
+[04:31:01] [INFO] parsing HTTP request from '/tmp/sqlmap-abc/request.txt'
+[04:31:02] [INFO] testing connection to the target URL
+[04:31:02] [INFO] testing if the target URL content is stable
+[04:31:03] [INFO] testing if GET parameter 'id' is dynamic
+[04:31:03] [WARNING] GET parameter 'id' does not appear to be dynamic
+[04:31:04] [WARNING] heuristic (basic) test shows that GET parameter 'id' might not be injectable
+[04:31:05] [INFO] testing for SQL injection on GET parameter 'id'
+[04:31:40] [WARNING] GET parameter 'id' does not seem to be injectable
+[04:31:40] [CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests.
+[*] ending @ 04:31:40 /2026-11-23/

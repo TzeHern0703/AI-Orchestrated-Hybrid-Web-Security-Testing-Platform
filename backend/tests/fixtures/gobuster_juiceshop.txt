@@ -1,0 +1,7 @@
+.well-known          (Status: 301) [Size: 179] [--> /.well-known/]
+administration       (Status: 200) [Size: 1150]
+assets               (Status: 301) [Size: 179] [--> /assets/]
+ftp                  (Status: 200) [Size: 11054]
+metrics              (Status: 200) [Size: 23774]
+robots.txt           (Status: 200) [Size: 28]
+video                (Status: 200) [Size: 10075]

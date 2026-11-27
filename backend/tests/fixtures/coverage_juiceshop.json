@@ -1,0 +1,15 @@
+{
+  "POST /rest/user/login": [
+    "file:///juice-shop/build/server.js",
+    "file:///juice-shop/build/routes/login.js",
+    "file:///juice-shop/node_modules/express/lib/router/index.js"
+  ],
+  "GET /rest/products/search": [
+    "file:///juice-shop/build/server.js",
+    "file:///juice-shop/build/routes/search.js"
+  ],
+  "GET /rest/products/1/reviews": [
+    "file:///juice-shop/build/server.js",
+    "file:///juice-shop/build/routes/showProductReviews.js"
+  ]
+}

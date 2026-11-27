@@ -1,0 +1,20 @@
+{
+  "errors": [],
+  "generated_at": "2026-11-25T00:00:00Z",
+  "metrics": {},
+  "results": [
+    {
+      "code": "71         if vuln:\n72             user_query = f\"SELECT * FROM users WHERE username = '{username}'\"\n73             query = db.session.execute(text(user_query))\n",
+      "col_offset": 25,
+      "filename": "/opt/sources/vampi/models/user_model.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {"id": 89, "link": "https://cwe.mitre.org/data/definitions/89.html"},
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 72,
+      "line_range": [72],
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    }
+  ]
+}

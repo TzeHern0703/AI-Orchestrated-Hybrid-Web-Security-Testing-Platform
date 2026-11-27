@@ -1,0 +1,315 @@
+[
+ {
+  "target": "nodegoat",
+  "mode": "fixed",
+  "scan_id": "58fefe6b-4909-477a-911f-59a1511b9fc1",
+  "status": "done",
+  "seconds": 739,
+  "tools": [
+   {
+    "tool": "nmap",
+    "status": "done",
+    "findings": 1,
+    "error": null
+   },
+   {
+    "tool": "gobuster",
+    "status": "done",
+    "findings": 15,
+    "error": null
+   },
+   {
+    "tool": "nuclei",
+    "status": "done",
+    "findings": 2,
+    "error": null
+   },
+   {
+    "tool": "zap",
+    "status": "done",
+    "findings": 197,
+    "error": null
+   },
+   {
+    "tool": "hydra",
+    "status": "done",
+    "findings": 0,
+    "error": null
+   },
+   {
+    "tool": "semgrep",
+    "status": "done",
+    "findings": 0,
+    "error": null
+   },
+   {
+    "tool": "bandit",
+    "status": "done",
+    "findings": 0,
+    "error": null
+   },
+   {
+    "tool": "sqlmap",
+    "status": "done",
+    "findings": 0,
+    "error": null
+   },
+   {
+    "tool": "correlation",
+    "status": "done",
+    "findings": 110,
+    "error": null
+   }
+  ],
+  "findings": 215,
+  "by_type": {
+   "open_port": 1,
+   "exposed_panel": 3,
+   "content_discovery": 12,
+   "misconfiguration": 1,
+   "technology": 25,
+   "unclassified": 26,
+   "info_disclosure": 54,
+   "missing_security_header": 75,
+   "open_redirect": 2,
+   "path_traversal": 1,
+   "xss": 13,
+   "directory_listing": 2
+  },
+  "correlation": {
+   "by_status": {
+    "blackbox_only": 110
+   },
+   "by_type": {
+    "xss": {
+     "blackbox_only": 13
+    },
+    "directory_listing": {
+     "blackbox_only": 2
+    },
+    "exposed_panel": {
+     "blackbox_only": 3
+    },
+    "info_disclosure": {
+     "blackbox_only": 45
+    },
+    "misconfiguration": {
+     "blackbox_only": 1
+    },
+    "missing_security_header": {
+     "blackbox_only": 25
+    },
+    "open_redirect": {
+     "blackbox_only": 2
+    },
+    "unclassified": {
+     "blackbox_only": 18
+    },
+    "path_traversal": {
+     "blackbox_only": 1
+    }
+   }
+  },
+  "confirmed": [],
+  "whitebox_only": [],
+  "decision_log": [],
+  "wire": {
+   "packets": 230861,
+   "bytes": 258926310,
+   "http_requests": 34270,
+   "requests_by_tool": {
+    "nmap": 8,
+    "gobuster": 4755,
+    "nuclei": 11874,
+    "zap": 17633
+   },
+   "responses_by_class": {
+    "3xx": 3708,
+    "4xx": 16246,
+    "2xx": 14149,
+    "5xx": 174
+   },
+   "error": null
+  }
+ },
+ {
+  "target": "nodegoat",
+  "mode": "ai",
+  "scan_id": "d12f1b7c-4b9c-41a3-96e6-21de9f726244",
+  "status": "done",
+  "seconds": 955,
+  "tools": [
+   {
+    "tool": "nmap",
+    "status": "done",
+    "findings": 1,
+    "error": null
+   },
+   {
+    "tool": "gobuster",
+    "status": "done",
+    "findings": 15,
+    "error": null
+   },
+   {
+    "tool": "nuclei",
+    "status": "done",
+    "findings": 2,
+    "error": null
+   },
+   {
+    "tool": "zap",
+    "status": "done",
+    "findings": 139,
+    "error": null
+   },
+   {
+    "tool": "sqlmap",
+    "status": "done",
+    "findings": 0,
+    "error": null
+   },
+   {
+    "tool": "semgrep",
+    "status": "done",
+    "findings": 0,
+    "error": null
+   },
+   {
+    "tool": "bandit",
+    "status": "done",
+    "findings": 0,
+    "error": null
+   },
+   {
+    "tool": "hydra",
+    "status": "done",
+    "findings": 0,
+    "error": null
+   },
+   {
+    "tool": "correlation",
+    "status": "done",
+    "findings": 83,
+    "error": null
+   }
+  ],
+  "findings": 157,
+  "by_type": {
+   "open_port": 1,
+   "exposed_panel": 3,
+   "content_discovery": 12,
+   "misconfiguration": 1,
+   "technology": 16,
+   "missing_security_header": 51,
+   "unclassified": 24,
+   "info_disclosure": 42,
+   "xss": 5,
+   "directory_listing": 2
+  },
+  "correlation": {
+   "by_status": {
+    "blackbox_only": 83
+   },
+   "by_type": {
+    "xss": {
+     "blackbox_only": 5
+    },
+    "directory_listing": {
+     "blackbox_only": 2
+    },
+    "exposed_panel": {
+     "blackbox_only": 3
+    },
+    "info_disclosure": {
+     "blackbox_only": 37
+    },
+    "misconfiguration": {
+     "blackbox_only": 1
+    },
+    "missing_security_header": {
+     "blackbox_only": 17
+    },
+    "unclassified": {
+     "blackbox_only": 18
+    }
+   }
+  },
+  "confirmed": [],
+  "whitebox_only": [],
+  "decision_log": [
+   {
+    "step": 1,
+    "action": "run_nmap",
+    "source": "ai",
+    "reason": ""
+   },
+   {
+    "step": 2,
+    "action": "run_gobuster",
+    "source": "ai",
+    "reason": ""
+   },
+   {
+    "step": 3,
+    "action": "run_nuclei",
+    "source": "ai",
+    "reason": ""
+   },
+   {
+    "step": 4,
+    "action": "run_zap",
+    "source": "ai",
+    "reason": ""
+   },
+   {
+    "step": 5,
+    "action": "run_sqlmap",
+    "source": "ai",
+    "reason": ""
+   },
+   {
+    "step": 6,
+    "action": "run_semgrep",
+    "source": "ai",
+    "reason": "It appears that none of the detectors found any SQL injection candidates. Let's proceed with the white-box analysis to further inspect the target's source code for potential vulnerabilities."
+   },
+   {
+    "step": 7,
+    "action": "run_bandit",
+    "source": "ai",
+    "reason": ""
+   },
+   {
+    "step": 8,
+    "action": "run_hydra",
+    "source": "ai",
+    "reason": ""
+   },
+   {
+    "step": 9,
+    "action": "finish",
+    "source": "ai",
+    "reason": ""
+   }
+  ],
+  "wire": {
+   "packets": 190836,
+   "bytes": 163648926,
+   "http_requests": 25782,
+   "requests_by_tool": {
+    "nmap": 8,
+    "gobuster": 4755,
+    "nuclei": 11874,
+    "zap": 9145
+   },
+   "responses_by_class": {
+    "3xx": 1486,
+    "4xx": 16207,
+    "2xx": 8094,
+    "5xx": 2
+   },
+   "error": null
+  }
+ }
+]

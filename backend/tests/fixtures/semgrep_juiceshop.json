@@ -1,0 +1,32 @@
+{
+  "version": "1.186.0",
+  "results": [
+    {
+      "check_id": "sequelize-raw-query-sql-injection",
+      "path": "routes/search.ts",
+      "start": {"line": 23, "col": 5, "offset": 812},
+      "end": {"line": 23, "col": 139, "offset": 946},
+      "extra": {
+        "message": "Raw SQL passed to sequelize.query() is built from a template literal, so request-controlled values reach the SQL text unparameterised (SQL injection).",
+        "severity": "ERROR",
+        "lines": "    models.sequelize.query(`SELECT * FROM Products WHERE ((name LIKE '%${criteria}%' OR description LIKE '%${criteria}%') AND deletedAt IS NULL) ORDER BY name`)",
+        "metadata": {"cwe": "CWE-89: Improper Neutralization of Special Elements used in an SQL Command", "category": "security", "confidence": "HIGH"},
+        "fingerprint": "req.query"
+      }
+    },
+    {
+      "check_id": "sequelize-raw-query-sql-injection",
+      "path": "routes/login.ts",
+      "start": {"line": 36, "col": 5, "offset": 1203},
+      "end": {"line": 36, "col": 150, "offset": 1348},
+      "extra": {
+        "message": "Raw SQL passed to sequelize.query() is built from a template literal, so request-controlled values reach the SQL text unparameterised (SQL injection).",
+        "severity": "ERROR",
+        "lines": "    models.sequelize.query(`SELECT * FROM Users WHERE email = '${req.body.email || ''}' AND password = '${security.hash(req.body.password || '')}' AND deletedAt IS NULL`, { model: UserModel, plain: true })",
+        "metadata": {"cwe": ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command"], "category": "security", "confidence": "HIGH"}
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {"scanned": ["routes/search.ts", "routes/login.ts"]}
+}

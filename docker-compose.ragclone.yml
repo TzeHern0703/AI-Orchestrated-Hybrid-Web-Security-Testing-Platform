@@ -1,0 +1,50 @@
+# DISPOSABLE, self-owned clone target for ad-hoc testing. NOT part of the thesis lab's
+# standard targets. Brings up a SEALED clone of the user's own rag-feedback backend:
+#   - reuses the already-built image, but with a FRESH EMPTY Mongo (no real data),
+#   - DUMMY secrets (never the real .env), LLM disabled (unreachable Ollama),
+#   - on `lab` only: no internet egress, no published ports, can't reach the real app/data.
+# It extends the backend/worker allow-list so the scanner may target it.
+# Run with:  docker compose -f docker-compose.yml -f docker-compose.ragclone.yml up -d
+# Remove with: docker compose -f docker-compose.yml -f docker-compose.ragclone.yml down
+name: secplat
+
+services:
+  ragclone-mongo:
+    image: mongo:7
+    networks: [lab]                 # sealed; fresh ephemeral data (no volume)
+    restart: unless-stopped
+
+  ragclone:
+    image: rag-feedback-backend:latest   # the user's own, already-built backend
+    environment:
+      MONGO_URL: mongodb://ragclone-mongo:27017
+      MONGO_DB: ragclone
+      JWT_SECRET: lab-only-dummy-not-the-real-secret-000000000000000000
+      JWT_ALGORITHM: HS256
+      JWT_EXPIRY_HOURS: "24"
+      CORS_ORIGINS: "*"
+      DEMO_PASSWORD: labdemo12345
+      OLLAMA_BASE_URL: http://127.0.0.1:1   # unreachable -> LLM features off (sealed lab)
+      OLLAMA_ANSWER_MODEL: none
+      OLLAMA_JUDGE_MODEL: none
+      OLLAMA_REWRITE_MODEL: ""
+      REWRITE_ASK_BACK: "false"
+      CHROMA_PATH: /tmp/chroma
+      TRIAGE_PATH: /tmp/triage
+      REPORTS_PATH: /tmp/reports
+      EMBEDDING_MODEL: /srv/models/all-MiniLM-L6-v2
+    networks: [lab]                 # sealed; no ports, no egress
+    restart: unless-stopped
+    depends_on: [ragclone-mongo]
+
+  # Extend the scanner's allow-list so it may target the clone (merged with the base env).
+  backend:
+    environment:
+      LAB_ALLOWED_HOSTS: juiceshop,vampi,ragclone
+      LAB_TARGET_URLS: juiceshop=http://juiceshop:3000,vampi=http://vampi:5000,ragclone=http://ragclone:8000
+      TARGET_OPENAPI: '{"vampi":"/openapi.json","ragclone":"/openapi.json"}'
+  worker:
+    environment:
+      LAB_ALLOWED_HOSTS: juiceshop,vampi,ragclone
+      LAB_TARGET_URLS: juiceshop=http://juiceshop:3000,vampi=http://vampi:5000,ragclone=http://ragclone:8000
+      TARGET_OPENAPI: '{"vampi":"/openapi.json","ragclone":"/openapi.json"}'

@@ -1,0 +1,75 @@
+# Curated, in-repo Semgrep ruleset for the lab (pinned with the repo; runs fully
+# offline — no registry fetch). Focused on the server-side injection classes the
+# correlation engine joins on. Rule IDs and CWE metadata map onto core/taxonomy.py
+# vuln classes via tools/semgrep.py::classify_semgrep.
+rules:
+  - id: sequelize-raw-query-sql-injection
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >
+      Raw SQL passed to sequelize.query() is built from a template literal or string
+      concatenation, so request-controlled values reach the SQL text unparameterised
+      (SQL injection). Use replacements/bind parameters instead of interpolation.
+    metadata:
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+      category: security
+      confidence: HIGH
+    patterns:
+      - pattern-either:
+          - pattern: $OBJ.sequelize.query(`...${...}...`)
+          - pattern: $OBJ.sequelize.query(`...${...}...`, ...)
+          - pattern: $OBJ.sequelize.query("..." + ...)
+          - pattern: $OBJ.sequelize.query('...' + ...)
+          - pattern: $OBJ.query(`...${...}...`)
+          - pattern: $OBJ.query(`...${...}...`, ...)
+
+  - id: node-child-process-command-injection
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >
+      A non-literal command is passed to child_process exec/execSync, which spawns a
+      shell; attacker-controlled input here is OS command injection. Use execFile with
+      an argument array, or validate/allow-list the input.
+    metadata:
+      cwe: "CWE-78: Improper Neutralization of Special Elements used in an OS Command"
+      category: security
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: $CP.exec(`...${...}...`, ...)
+          - pattern: $CP.exec("..." + ..., ...)
+          - pattern: $CP.execSync(`...${...}...`, ...)
+
+  - id: js-eval-code-injection
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >
+      eval() is called on a non-literal expression; if any part is attacker-controlled
+      this is code injection. Avoid eval; parse/validate instead.
+    metadata:
+      cwe: "CWE-94: Improper Control of Generation of Code ('Code Injection')"
+      category: security
+      confidence: MEDIUM
+    patterns:
+      - pattern: eval(`...${...}...`)
+
+  # --- Python (VAmPI) ---
+  - id: python-sql-string-interpolation
+    languages: [python]
+    severity: ERROR
+    message: >
+      Raw SQL is built with an f-string / % / .format that interpolates a value, so
+      request-controlled input reaches the SQL text unparameterised (SQL injection). Use
+      bound parameters (e.g. text("... :name"), params) instead of string interpolation.
+    metadata:
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+      category: security
+      confidence: HIGH
+    patterns:
+      - pattern-either:
+          # a double-quoted f-string containing a SQL keyword AND an interpolation `{...}`
+          - pattern-regex: '(?i)f"[^"]*\b(select|insert|update|delete)\b[^"]*\{[^}]+\}'
+          # a single-quoted f-string, same idea
+          - pattern-regex: "(?i)f'[^']*\\b(select|insert|update|delete)\\b[^']*\\{[^}]+\\}"
+          # classic %/.format string building of a SQL statement
+          - pattern-regex: '(?i)"[^"]*\b(select|insert|update|delete)\b[^"]*"\s*(%|\.format\()'

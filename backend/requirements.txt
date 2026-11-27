@@ -1,0 +1,16 @@
+# Runtime
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+pydantic==2.10.2
+pydantic-settings==2.6.1
+SQLAlchemy==2.0.36
+alembic==1.14.0
+PyYAML==6.0.2   # parse a target's OpenAPI spec for the Flask/connexion bridge
+psycopg[binary]==3.2.3
+celery==5.4.0
+kombu==5.4.2   # pinned: newer kombu needs redis-py>=6.1, which breaks redis==5.2.0
+redis==5.2.0
+
+# Dev / test
+pytest==8.3.3
+httpx==0.28.0

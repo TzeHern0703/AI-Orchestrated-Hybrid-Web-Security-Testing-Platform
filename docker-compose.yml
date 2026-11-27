@@ -1,0 +1,243 @@
+# Lab stack.
+#
+# SAFETY: three networks.
+#   edge  normal bridge. Only `backend` joins it, for its loopback-published API
+#         port (and later, LLM API egress). Nothing that runs tools joins `edge`.
+#   core  internal: true. postgres, redis, backend, worker. No internet egress.
+#   lab   internal: true. Targets (juiceshop) + tool daemons (zap) + backend + worker.
+#         No internet egress.
+# So the worker and tool daemons (which send the attacks) have no route to the
+# internet at all, even if a tool or template tries to contact a third-party host.
+# Targets and tool daemons are only on `lab`. Never give them `ports:`.
+# Never attach a target, a tool daemon or the worker to `edge`.
+# Packet capture (sniffer-<target>) joins NO network of its own: it shares one target's
+# network namespace, so it inherits that target's sealed `lab`-only stack and only
+# observes traffic to/from that target.
+
+name: secplat
+
+# Shared by backend + worker so both enforce the identical scope guard.
+x-app-env: &app-env
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-secplat}:${POSTGRES_PASSWORD:-secplat}@postgres:5432/${POSTGRES_DB:-secplat}
+  REDIS_URL: redis://redis:6379/0
+  LAB_ALLOWED_HOSTS: juiceshop,vampi,nodegoat
+  LAB_TARGET_URLS: juiceshop=http://juiceshop:3000,vampi=http://vampi:5000,nodegoat=http://nodegoat:4000
+  ZAP_API_URL: http://zap:8080
+  ZAP_API_KEY: ${ZAP_API_KEY:-lab-only-zap-key}
+  # Bridge C coverage infra (the instrumented Juice Shop). Not a scan target.
+  COVERAGE_APP_URL: http://juiceshop-cov:3000
+  COVERAGE_CONTROL_URL: http://juiceshop-cov:9300
+  # AI orchestration: the backend proxy forwards to the host Ollama; the worker only ever
+  # talks to the backend proxy. The worker never reaches the host/internet directly.
+  OLLAMA_URL: http://host.docker.internal:11434
+  LLM_PROXY_URL: http://backend:8000/internal/llm
+
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-secplat}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secplat}
+      POSTGRES_DB: ${POSTGRES_DB:-secplat}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [core]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7.4.1-alpine
+    networks: [core]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      <<: *app-env
+      WATCHFILES_FORCE_POLLING: "true"   # reliable --reload on Windows/macOS bind mounts
+      CAPTURE_DIR: /caps
+    volumes:
+      - ./backend:/srv
+      - captures:/caps:ro   # packet captures, READ-ONLY (sliced per scan for download)
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"   # loopback only; the only host-published port
+    networks: [edge, core, lab, web]
+    # Backend is the single LLM egress point (on `edge`): forwards /internal/llm to the host
+    # Ollama. host-gateway makes host.docker.internal resolve on Linux too (automatic on
+    # Docker Desktop). The worker never gets this — it stays sealed.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: ./backend   # same image as backend (includes pinned nuclei + templates)
+    # concurrency=1: one scan at a time, so we don't overload the lab target
+    command: celery -A app.workers.celery_app worker --loglevel=info --concurrency=1
+    environment: *app-env
+    volumes:
+      - ./backend:/srv
+    networks: [core, lab]   # both internal -> no internet egress
+    # No `ports:`. The worker is never reachable from the host.
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ZAP daemon: a tool, not a target. `lab` only, so it can reach targets but never
+  # the internet. The worker drives it via its API (key required).
+  zap:
+    image: zaproxy/zap-stable:2.17.0@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af
+    command: >
+      zap.sh -daemon -host 0.0.0.0 -port 8080 -Xmx2g -silent
+      -config api.key=${ZAP_API_KEY:-lab-only-zap-key}
+      -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true
+      -config database.recoverylog=false
+    networks: [lab]
+    shm_size: 1gb   # headless Firefox (AJAX spider) crashes with the default 64 MB /dev/shm
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs \"http://localhost:8080/JSON/core/view/version/?apikey=$${ZAP_API_KEY}\" >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    environment:
+      ZAP_API_KEY: ${ZAP_API_KEY:-lab-only-zap-key}
+    # No `ports:`.
+
+  juiceshop:
+    image: bkimminich/juice-shop:v17.1.1
+    networks: [lab]
+    restart: unless-stopped   # practice app; can fall over under scan load
+    # No `ports:` on purpose. Reach it only from inside `lab` (http://juiceshop:3000).
+
+  # VAmPI: a second target on a DIFFERENT stack (Python/Flask-connexion), built from a
+  # pinned commit (vulnerable mode). Same isolation as every lab target: `lab` only,
+  # internal, no internet, no `ports:`; added to LAB_ALLOWED_HOSTS + LAB_TARGET_URLS.
+  vampi:
+    build: ./vampi
+    networks: [lab]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  # OWASP NodeGoat: the HELD-OUT third target (Node/Express + MongoDB), added with code and
+  # rules FROZEN to test generalisation. Built from a pinned commit. Sealed like every
+  # target: `lab` only, internal, no internet, no `ports:`; in LAB_ALLOWED_HOSTS + URLS.
+  nodegoat:
+    build: ./nodegoat
+    environment:
+      MONGODB_URI: mongodb://nodegoat-mongo:27017/nodegoat
+    networks: [lab]
+    restart: unless-stopped
+    depends_on: [nodegoat-mongo]
+
+  # NodeGoat's database: demo data only, reseeded by nodegoat on start (no volume).
+  # NOT a scan target (absent from LAB_ALLOWED_HOSTS). `lab` only, no `ports:`.
+  nodegoat-mongo:
+    image: mongo:4.4.29   # NodeGoat's mongodb 2.x driver needs a 4.x server
+    user: mongodb
+    networks: [lab]
+    restart: unless-stopped
+
+  # Instrumented Juice Shop (bridge C): the SAME v17.1.1, built FROM SOURCE and run under
+  # V8 precise coverage. Coverage infrastructure, NOT a scan target (absent from
+  # LAB_ALLOWED_HOSTS, so POST /scans can't select it). `lab` only -> no internet egress;
+  # no `ports:`. The worker probes :3000 (benign) and drives coverage via :9300.
+  juiceshop-cov:
+    build: ./juiceshop-cov
+    networks: [lab]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get({host:'127.0.0.1',port:9300,path:'/start'},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # Packet capture (Wireshark .pcap): CAPTURE INFRASTRUCTURE, not a target or a tool.
+  # One sidecar per target, sharing THAT target's network namespace: it sees every tool's
+  # traffic to the target (worker tools AND zap, which attacks from its own container) and
+  # nothing else (no DB/Redis/LLM noise). No `networks:` of its own -> it inherits the
+  # target's sealed `lab`-only stack: no egress, no `ports:`. Least privilege: non-root,
+  # ALL capabilities dropped except NET_RAW (held only by the tcpdump binary), read-only
+  # root fs; writes only its ring buffer to the `captures` volume.
+  sniffer-juiceshop:
+    build: ./sniffer
+    network_mode: "service:juiceshop"
+    environment:
+      CAPTURE_TARGET: juiceshop
+    cap_drop: [ALL]
+    cap_add: [NET_RAW]
+    read_only: true
+    volumes:
+      - captures:/caps
+    restart: unless-stopped   # rejoins the target's netns if the target restarts
+    depends_on: [juiceshop]
+
+  sniffer-vampi:
+    build: ./sniffer
+    network_mode: "service:vampi"
+    environment:
+      CAPTURE_TARGET: vampi
+    cap_drop: [ALL]
+    cap_add: [NET_RAW]
+    read_only: true
+    volumes:
+      - captures:/caps
+    restart: unless-stopped
+    depends_on: [vampi]
+
+  sniffer-nodegoat:
+    build: ./sniffer
+    network_mode: "service:nodegoat"
+    environment:
+      CAPTURE_TARGET: nodegoat
+    cap_drop: [ALL]
+    cap_add: [NET_RAW]
+    read_only: true
+    volumes:
+      - captures:/caps
+    restart: unless-stopped
+    depends_on: [nodegoat]
+
+  # Management dashboard (React/Vite dev server). On the `web` network with the backend so
+  # its /api proxy reaches the API; NOT on core/lab, so it can't touch the sealed lab. The
+  # browser (on the host) loads it at 127.0.0.1:5173 and the proxy forwards /api to backend.
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_BACKEND: http://backend:8000
+    volumes:
+      - ./frontend:/app          # dev: hot-reload from the host
+      - /app/node_modules        # keep the image's installed deps
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"   # loopback only
+    networks: [web]
+    depends_on: [backend]
+
+networks:
+  edge: {}
+  core:
+    internal: true
+  lab:
+    internal: true
+  web: {}
+
+volumes:
+  pgdata: {}
+  captures: {}   # sniffer ring buffers (rw for sniffers, ro for backend)
