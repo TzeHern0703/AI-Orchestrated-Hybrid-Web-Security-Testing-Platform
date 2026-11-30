@@ -1,0 +1,509 @@
+[
+ {
+  "scan_id": "58fefe6b-4909-477a-911f-59a1511b9fc1",
+  "target": "nodegoat",
+  "mode": "fixed",
+  "status": "done",
+  "rows": [
+   {
+    "id": "NG-A1-1",
+    "title": "Server-side JavaScript injection via eval()",
+    "type": "rce",
+    "auth": true,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A1-2",
+    "title": "NoSQL injection in allocations threshold ($where)",
+    "type": "nosqli",
+    "auth": true,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A1-3",
+    "title": "Log injection via the login user name",
+    "type": "log_injection",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A2-1",
+    "title": "User enumeration via different login error messages",
+    "type": "user_enumeration",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A2-2",
+    "title": "Session fixation: session not regenerated on login",
+    "type": "session_fixation",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A2-3",
+    "title": "Weak password policy at sign-up",
+    "type": "weak_password_policy",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A3",
+    "title": "Stored XSS: template auto-escaping disabled",
+    "type": "xss",
+    "auth": true,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [
+     "zap"
+    ],
+    "whitebox": [],
+    "confirmed": false,
+    "found": true
+   },
+   {
+    "id": "NG-A3-R",
+    "title": "Reflected XSS in the login and sign-up forms (same root cause as NG-A3)",
+    "type": "xss",
+    "auth": false,
+    "in_scope": true,
+    "derived": true,
+    "blackbox": [
+     "zap"
+    ],
+    "whitebox": [],
+    "confirmed": false,
+    "found": true
+   },
+   {
+    "id": "NG-A4",
+    "title": "Insecure direct object reference on allocations",
+    "type": "broken_access_control",
+    "auth": true,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A5",
+    "title": "Security misconfiguration: security headers and cookie hardening disabled",
+    "type": "missing_security_header",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [
+     "zap"
+    ],
+    "whitebox": [],
+    "confirmed": false,
+    "found": true
+   },
+   {
+    "id": "NG-A6",
+    "title": "Sensitive data exposure: cleartext HTTP, SSN/DOB stored unencrypted",
+    "type": "sensitive_data_exposure",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A7",
+    "title": "Missing function-level access control on benefits (admin page)",
+    "type": "broken_access_control",
+    "auth": true,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A8",
+    "title": "Cross-site request forgery: CSRF protection disabled",
+    "type": "csrf",
+    "auth": true,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A9",
+    "title": "Using components with known vulnerabilities",
+    "type": "vulnerable_dependency",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A10",
+    "title": "Unvalidated redirect via the learn link",
+    "type": "open_redirect",
+    "auth": true,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [
+     "zap"
+    ],
+    "whitebox": [],
+    "confirmed": false,
+    "found": true
+   },
+   {
+    "id": "NG-REDOS",
+    "title": "Regex denial of service on bank routing number",
+    "type": "redos",
+    "auth": true,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-SSRF",
+    "title": "Server-side request forgery on the research page",
+    "type": "ssrf",
+    "auth": true,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   }
+  ],
+  "recall": {
+   "all": {
+    "found": 4,
+    "confirmed": 0,
+    "total": 17
+   },
+   "in_scope": {
+    "found": 4,
+    "confirmed": 0,
+    "total": 7
+   },
+   "reachable": {
+    "found": 2,
+    "confirmed": 0,
+    "total": 2
+   }
+  },
+  "precision": {
+   "confirmed": {
+    "match": 0,
+    "total": 0
+   },
+   "raw_high_blackbox": {
+    "match": 14,
+    "total": 16
+   }
+  },
+  "unmatched_by_type": {
+   "info_disclosure": 54,
+   "unclassified": 26,
+   "exposed_panel": 3,
+   "directory_listing": 2,
+   "misconfiguration": 1,
+   "path_traversal": 1,
+   "xss": 1
+  }
+ },
+ {
+  "scan_id": "d12f1b7c-4b9c-41a3-96e6-21de9f726244",
+  "target": "nodegoat",
+  "mode": "ai",
+  "status": "done",
+  "rows": [
+   {
+    "id": "NG-A1-1",
+    "title": "Server-side JavaScript injection via eval()",
+    "type": "rce",
+    "auth": true,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A1-2",
+    "title": "NoSQL injection in allocations threshold ($where)",
+    "type": "nosqli",
+    "auth": true,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A1-3",
+    "title": "Log injection via the login user name",
+    "type": "log_injection",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A2-1",
+    "title": "User enumeration via different login error messages",
+    "type": "user_enumeration",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A2-2",
+    "title": "Session fixation: session not regenerated on login",
+    "type": "session_fixation",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A2-3",
+    "title": "Weak password policy at sign-up",
+    "type": "weak_password_policy",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A3",
+    "title": "Stored XSS: template auto-escaping disabled",
+    "type": "xss",
+    "auth": true,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A3-R",
+    "title": "Reflected XSS in the login and sign-up forms (same root cause as NG-A3)",
+    "type": "xss",
+    "auth": false,
+    "in_scope": true,
+    "derived": true,
+    "blackbox": [
+     "zap"
+    ],
+    "whitebox": [],
+    "confirmed": false,
+    "found": true
+   },
+   {
+    "id": "NG-A4",
+    "title": "Insecure direct object reference on allocations",
+    "type": "broken_access_control",
+    "auth": true,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A5",
+    "title": "Security misconfiguration: security headers and cookie hardening disabled",
+    "type": "missing_security_header",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [
+     "zap"
+    ],
+    "whitebox": [],
+    "confirmed": false,
+    "found": true
+   },
+   {
+    "id": "NG-A6",
+    "title": "Sensitive data exposure: cleartext HTTP, SSN/DOB stored unencrypted",
+    "type": "sensitive_data_exposure",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A7",
+    "title": "Missing function-level access control on benefits (admin page)",
+    "type": "broken_access_control",
+    "auth": true,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A8",
+    "title": "Cross-site request forgery: CSRF protection disabled",
+    "type": "csrf",
+    "auth": true,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A9",
+    "title": "Using components with known vulnerabilities",
+    "type": "vulnerable_dependency",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-A10",
+    "title": "Unvalidated redirect via the learn link",
+    "type": "open_redirect",
+    "auth": true,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-REDOS",
+    "title": "Regex denial of service on bank routing number",
+    "type": "redos",
+    "auth": true,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "NG-SSRF",
+    "title": "Server-side request forgery on the research page",
+    "type": "ssrf",
+    "auth": true,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   }
+  ],
+  "recall": {
+   "all": {
+    "found": 2,
+    "confirmed": 0,
+    "total": 17
+   },
+   "in_scope": {
+    "found": 2,
+    "confirmed": 0,
+    "total": 7
+   },
+   "reachable": {
+    "found": 2,
+    "confirmed": 0,
+    "total": 2
+   }
+  },
+  "precision": {
+   "confirmed": {
+    "match": 0,
+    "total": 0
+   },
+   "raw_high_blackbox": {
+    "match": 4,
+    "total": 5
+   }
+  },
+  "unmatched_by_type": {
+   "info_disclosure": 42,
+   "unclassified": 24,
+   "exposed_panel": 3,
+   "directory_listing": 2,
+   "misconfiguration": 1,
+   "xss": 1
+  }
+ }
+]

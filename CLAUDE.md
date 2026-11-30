@@ -684,6 +684,33 @@ Gotchas:
     order (mostly with empty reasons), and ZAP's request count halved, likely CPU contention
     with the local 7B model + spider nondeterminism. Needs repeated runs.
   - Any fix to the bridge/rules after this is POST-HOC and must be reported as such.
+- **Phase 7a (in progress): ground-truth evaluation.** `eval/ground_truth/<app>.toml` = an
+  answer key per app, built ONLY from the app's own docs + its source at the pinned commit
+  (every entry cites file:line evidence). `eval/score.py` (stdlib, host Python 3.11+) scores
+  scans from the API: per-vuln black-box/white-box/confirmed, recall (all / in-scope = types
+  the platform has a class for / reachable = in-scope and no login needed), precision of
+  confirmed correlations vs raw high-severity black-box. Unmatched findings are listed for
+  manual review, never auto-counted as false positives. Tests: `python -m unittest eval/test_score.py`.
+  - Keys so far: vampi (9 documented), nodegoat (16 documented + 1 derived: reflected XSS
+    in login/signup, same root cause as A3), juiceshop (46 documented + 1 derived; one entry
+    per ROOT CAUSE, so all 107 challenges map to an entry or to `[excluded]` with a reason).
+    The Juice Shop key records `runtime_enabled=false` for the 10 "Danger Zone" code paths
+    Docker disables (`safetyMode:auto`), so the fairest denominator excludes code that is
+    off at runtime; the scorer's "reachable" now also drops those.
+  - First scores (`eval/results/2026-11-30_scores_*.json`): VAmPI recall 2/9 all, 2/2
+    in-scope; NodeGoat fixed 4/17 all, 4/7 in-scope, 0 confirmed; Juice Shop fixed & ai both
+    5/47 all, 5/11 reachable, confirmed precision 2/2 (the login & search sqli). Most
+    documented vulns are outside the taxonomy (access control, mass assignment, business
+    logic, ...). NOTE two Juice Shop rows need manual correction (they cancel out): JS-23
+    error-handling is a lenient `*` match credited to unrelated info_disclosure findings, and
+    JS-19 `/ftp` is a real hit the scorer misses because gobuster typed it `info_disclosure`
+    not `directory_listing`.
+  - **Found a false confirmation in the engine:** on VAmPI, ZAP `unclassified` (POST
+    /users/v1/login) + Bandit `unclassified` (config.py:13, really the weak JWT key) were
+    "confirmed" only because they share the FALLBACK type and the flask bridge maps config.py
+    (imported by every view) to every endpoint. So VAmPI confirmed precision = 1/2. Not fixed
+    yet (engine change = post-hoc; user's decision). Hardcoded secrets have no type.
+  - ZAP names OpenAPI path params `«username»` in `http_param` (the scorer normalises it).
 - **Next (Phase 5b):** cloud LLM providers (Qwen/DeepSeek/Claude/GPT) behind the same
   `LLMClient`; then Bandit for a Python target, React frontend, authenticated ZAP; a Phase 7
   eval comparing `ai` vs `fixed`.
