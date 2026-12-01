@@ -39,6 +39,10 @@ ADD --checksum=sha256:5380f830794433c3d1b84b0289521334309ee2c295f8b602c236e4b46e
 ADD --checksum=sha256:f9455e6c5c57471fcc213959f523d640d9454337cbdf870c731f1b588a19b5c3 \
     https://github.com/OWASP/NodeGoat/archive/c5cb68a7084e4ae7dcc60e6a98768720a81841e8.tar.gz \
     /tmp/nodegoat-src.tar.gz
+# Breakable Flask SOURCE (held-out target), pinned to the SAME commit as the running service.
+ADD --checksum=sha256:713dcac54b0fdd987db097437e57e7171b42345903f1628b819097035388125f \
+    https://github.com/stephenbradshaw/breakableflask/archive/553e8b2f51c14f259f565d5df478339c366a9172.tar.gz \
+    /tmp/breakableflask-src.tar.gz
 
 RUN python -m zipfile -e /tmp/nuclei.zip /tmp/nuclei \
  && chmod 0755 /tmp/nuclei/nuclei \
@@ -55,7 +59,9 @@ RUN python -m zipfile -e /tmp/nuclei.zip /tmp/nuclei \
  && mkdir -p /opt/sources/vampi \
  && tar -xzf /tmp/vampi-src.tar.gz -C /opt/sources/vampi --strip-components=1 \
  && mkdir -p /opt/sources/nodegoat \
- && tar -xzf /tmp/nodegoat-src.tar.gz -C /opt/sources/nodegoat --strip-components=1
+ && tar -xzf /tmp/nodegoat-src.tar.gz -C /opt/sources/nodegoat --strip-components=1 \
+ && mkdir -p /opt/sources/breakableflask \
+ && tar -xzf /tmp/breakableflask-src.tar.gz -C /opt/sources/breakableflask --strip-components=1
 
 # --- Stage 2: app image -----------------------------------------------------------
 FROM python:3.12.7-slim

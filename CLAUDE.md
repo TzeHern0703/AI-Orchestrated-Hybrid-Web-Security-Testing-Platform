@@ -711,6 +711,35 @@ Gotchas:
     (imported by every view) to every endpoint. So VAmPI confirmed precision = 1/2. Not fixed
     yet (engine change = post-hoc; user's decision). Hardcoded secrets have no type.
   - ZAP names OpenAPI path params `«username»` in `http_param` (the scorer normalises it).
+- **Phase 8d (done): second held-out app — Breakable Flask (a plain-Flask target).**
+  `stephenbradshaw/breakableflask` (MIT, pinned commit `553e8b2f`) as a 4th target: a single-file
+  Flask app with a CLASSIC, tool-detectable SQLi (+ OS command injection, `eval` RCE, XXE, SSTI,
+  JWT bypass, pickle, padding oracle). Chosen over a picoCTF/DUCTF CTF challenge because CTF
+  trick-SQLi evades sqlmap (puzzles, not scanner food) and CTF challenges often have no licence.
+  Sealed like every target (`lab` only, no `ports:`, + `sniffer-breakableflask`); source baked at
+  `/opt/sources/breakableflask`.
+  - **New 4th bridge `FlaskRouteBridge` (`flask_decorator`, `bridges/flask_route.py`):** parses
+    `@app.route(...)` decorators with `ast` -> {source file: endpoints}. Engine UNCHANGED (4th
+    bridge behind the same interface). Known limit: a single-file app maps `main.py` -> ALL its
+    endpoints (file granularity), so it over-maps; per-type confirmation still holds because the
+    join is type+endpoint. Config: `target_bridges` += `breakableflask=flask_decorator`,
+    `target_languages` += python, `target_sources`/`LAB_*` updated.
+  - **Result (`eval/ground_truth/breakableflask.toml`, 8 documented + 1 derived; scores in
+    `eval/results/2026-11-30_scores_breakableflask.json`):** fixed scan recall 4/9 all, 4/7
+    reachable, **2 CONFIRMED** (`sqli` main.py:484 via ZAP+sqlmap+Bandit; `command_injection`
+    main.py:172 via ZAP+Bandit), **confirmed precision 2/2 (100%) vs raw high-sev black-box 5/10
+    (50%)**. This is the RQ2 win: held-out NodeGoat (frozen) got 0 confirmed; breakableflask gets
+    2 once the Flask bridge is added (the bridge was the missing adapter). ZAP also flagged SSTI;
+    Bandit found the `eval` RCE (white-box only); XXE/JWT/pickle/padding-oracle missed (honest
+    automated-tool limit).
+  - **Caveats (honest):** (1) the `ai`-mode run's local 7B LLM TIMED OUT -> rule-based fallback
+    completed it, so it is NOT a valid ai-vs-fixed comparison (needs the cloud LLM + repeated runs).
+    (2) that fallback run independently REPRODUCED the `unclassified` false-confirmation bug
+    (Bandit `unclassified` on a Crypto import + ZAP `unclassified` on `/user/login`, joined by the
+    single-file bridge) -> ai confirmed precision 2/3. Second witness for the pending "stop
+    correlating `unclassified`" fix. (3) Building a new target image: the WORKER is a SEPARATE
+    image from the backend (`secplat-worker` vs `secplat-backend`, same `./backend` context) -
+    rebuild BOTH or Semgrep/Bandit fail with "mapped source directory does not exist".
 - **Next (Phase 5b):** cloud LLM providers (Qwen/DeepSeek/Claude/GPT) behind the same
   `LLMClient`; then Bandit for a Python target, React frontend, authenticated ZAP; a Phase 7
   eval comparing `ai` vs `fixed`.

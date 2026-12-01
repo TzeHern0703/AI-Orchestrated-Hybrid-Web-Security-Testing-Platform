@@ -15,6 +15,7 @@ from app.core.bridges.base import Bridge
 from app.core.bridges.coverage import CoverageBridge
 from app.core.bridges.express_static import StaticRouteBridge
 from app.core.bridges.flask_openapi import FlaskOpenAPIBridge
+from app.core.bridges.flask_route import FlaskRouteBridge
 from app.core.config import get_settings
 
 log = logging.getLogger(__name__)
@@ -25,6 +26,8 @@ def build_bridge(name: str, *, source_dir: Path | None, endpoints: list[str]) ->
         return StaticRouteBridge(source_dir) if source_dir is not None else None
     if name == "flask_openapi":
         return FlaskOpenAPIBridge(source_dir) if source_dir is not None else None
+    if name == "flask_decorator":
+        return FlaskRouteBridge(source_dir) if source_dir is not None else None
     if name == "coverage":
         s = get_settings()
         return CoverageBridge(endpoints, app_url=s.coverage_app_url,

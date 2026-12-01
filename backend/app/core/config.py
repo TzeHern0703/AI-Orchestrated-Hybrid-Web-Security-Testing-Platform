@@ -25,7 +25,7 @@ class Settings(BaseSettings):
 
     # Comma-separated "host=source_path" pairs: where each target's SOURCE is baked in
     # for white-box analysis. A target absent here -> white-box tools cleanly no-op.
-    target_sources: str = "juiceshop=/opt/sources/juice-shop,vampi=/opt/sources/vampi,nodegoat=/opt/sources/nodegoat"
+    target_sources: str = "juiceshop=/opt/sources/juice-shop,vampi=/opt/sources/vampi,nodegoat=/opt/sources/nodegoat,breakableflask=/opt/sources/breakableflask"
 
     # host -> OpenAPI spec path. For JSON-API targets with no spiderable HTML, ZAP imports
     # the spec (via the backend's /internal/openapi/{target}, which rewrites `servers` to an
@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     # A target absent here -> no bridge (white-box findings stay whitebox_only).
     # nodegoat (held-out target) uses the EXISTING Express bridge unchanged, by design: the
     # held-out test measures how far the frozen platform generalises.
-    target_bridges: str = "juiceshop=express_static+coverage,vampi=flask_openapi,nodegoat=express_static"
+    target_bridges: str = "juiceshop=express_static+coverage,vampi=flask_openapi,nodegoat=express_static,breakableflask=flask_decorator"
 
     # Bridge C (coverage): the instrumented, from-source Juice Shop lab service. The app
     # port serves benign probes; the control port drives V8 precise coverage. Lab-only.
@@ -134,7 +134,8 @@ class Settings(BaseSettings):
     bandit_bin: str = "/opt/bandit-venv/bin/bandit"
     bandit_timeout_s: int = 300
     target_languages: dict[str, str] = Field(
-        default_factory=lambda: {"juiceshop": "typescript", "vampi": "python", "nodegoat": "javascript"}
+        default_factory=lambda: {"juiceshop": "typescript", "vampi": "python", "nodegoat": "javascript",
+                                 "breakableflask": "python"}
     )
 
     @property

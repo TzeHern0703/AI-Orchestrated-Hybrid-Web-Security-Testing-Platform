@@ -20,8 +20,8 @@ name: secplat
 x-app-env: &app-env
   DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-secplat}:${POSTGRES_PASSWORD:-secplat}@postgres:5432/${POSTGRES_DB:-secplat}
   REDIS_URL: redis://redis:6379/0
-  LAB_ALLOWED_HOSTS: juiceshop,vampi,nodegoat
-  LAB_TARGET_URLS: juiceshop=http://juiceshop:3000,vampi=http://vampi:5000,nodegoat=http://nodegoat:4000
+  LAB_ALLOWED_HOSTS: juiceshop,vampi,nodegoat,breakableflask
+  LAB_TARGET_URLS: juiceshop=http://juiceshop:3000,vampi=http://vampi:5000,nodegoat=http://nodegoat:4000,breakableflask=http://breakableflask:4000
   ZAP_API_URL: http://zap:8080
   ZAP_API_KEY: ${ZAP_API_KEY:-lab-only-zap-key}
   # Bridge C coverage infra (the instrumented Juice Shop). Not a scan target.
@@ -140,6 +140,19 @@ services:
       timeout: 5s
       retries: 20
 
+  # Breakable Flask: a held-out fourth target (plain Flask, @app.route style) with a CLASSIC,
+  # tool-detectable SQLi. Built from a pinned commit so the baked source matches. Sealed like
+  # every target: `lab` only, internal, no internet, no `ports:`; in LAB_ALLOWED_HOSTS + URLS.
+  breakableflask:
+    build: ./breakableflask
+    networks: [lab]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
   # OWASP NodeGoat: the HELD-OUT third target (Node/Express + MongoDB), added with code and
   # rules FROZEN to test generalisation. Built from a pinned commit. Sealed like every
   # target: `lab` only, internal, no internet, no `ports:`; in LAB_ALLOWED_HOSTS + URLS.
@@ -218,6 +231,19 @@ services:
       - captures:/caps
     restart: unless-stopped
     depends_on: [nodegoat]
+
+  sniffer-breakableflask:
+    build: ./sniffer
+    network_mode: "service:breakableflask"
+    environment:
+      CAPTURE_TARGET: breakableflask
+    cap_drop: [ALL]
+    cap_add: [NET_RAW]
+    read_only: true
+    volumes:
+      - captures:/caps
+    restart: unless-stopped
+    depends_on: [breakableflask]
 
   # Management dashboard (React/Vite dev server). On the `web` network with the backend so
   # its /api proxy reaches the API; NOT on core/lab, so it can't touch the sealed lab. The

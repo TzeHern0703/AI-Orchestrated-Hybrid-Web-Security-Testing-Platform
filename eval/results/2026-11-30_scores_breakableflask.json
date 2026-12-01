@@ -1,0 +1,354 @@
+[
+ {
+  "scan_id": "834215bd-215d-4f8c-8b20-4732ea0ba35c",
+  "target": "breakableflask",
+  "mode": "fixed",
+  "status": "done",
+  "rows": [
+   {
+    "id": "BF-01",
+    "title": "SQL injection in the product/services category filter",
+    "type": "sqli",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "live": true,
+    "blackbox": [
+     "sqlmap",
+     "zap"
+    ],
+    "whitebox": [
+     "bandit"
+    ],
+    "confirmed": true,
+    "found": true
+   },
+   {
+    "id": "BF-02",
+    "title": "OS command injection in the DNS lookup",
+    "type": "command_injection",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "live": true,
+    "blackbox": [
+     "zap"
+    ],
+    "whitebox": [
+     "bandit"
+    ],
+    "confirmed": true,
+    "found": true
+   },
+   {
+    "id": "BF-03",
+    "title": "Python code injection via expression evaluation",
+    "type": "rce",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "live": true,
+    "blackbox": [],
+    "whitebox": [
+     "bandit"
+    ],
+    "confirmed": false,
+    "found": true
+   },
+   {
+    "id": "BF-04",
+    "title": "XML external entity injection in the XML parser",
+    "type": "xxe",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "live": true,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "BF-05",
+    "title": "Server-side template injection in the personalised greeting",
+    "type": "ssti",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "live": true,
+    "blackbox": [
+     "zap"
+    ],
+    "whitebox": [],
+    "confirmed": false,
+    "found": true
+   },
+   {
+    "id": "BF-06",
+    "title": "JWT authentication bypass (alg=none and RS256/HS256 confusion)",
+    "type": "auth_bypass",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "live": true,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "BF-07",
+    "title": "Insecure deserialization of the cookie value (pickle)",
+    "type": "insecure_deserialization",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "live": true,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "BF-08",
+    "title": "Padding oracle in the config value decryptor",
+    "type": "padding_oracle",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "live": true,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "BF-D1",
+    "title": "Reflected XSS via the cookie value echo",
+    "type": "xss",
+    "auth": false,
+    "in_scope": true,
+    "derived": true,
+    "live": true,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   }
+  ],
+  "recall": {
+   "all": {
+    "found": 4,
+    "confirmed": 2,
+    "total": 9
+   },
+   "in_scope": {
+    "found": 4,
+    "confirmed": 2,
+    "total": 7
+   },
+   "reachable": {
+    "found": 4,
+    "confirmed": 2,
+    "total": 7
+   }
+  },
+  "precision": {
+   "confirmed": {
+    "match": 2,
+    "total": 2
+   },
+   "raw_high_blackbox": {
+    "match": 5,
+    "total": 10
+   }
+  },
+  "unmatched_by_type": {
+   "missing_security_header": 51,
+   "info_disclosure": 24,
+   "csrf": 7,
+   "xss": 3,
+   "unclassified": 3,
+   "misconfiguration": 2,
+   "path_traversal": 1,
+   "ssti": 1,
+   "sqli": 1
+  }
+ },
+ {
+  "scan_id": "cf467679-3b93-4559-94e7-235f30aac9dc",
+  "target": "breakableflask",
+  "mode": "ai",
+  "status": "done",
+  "rows": [
+   {
+    "id": "BF-01",
+    "title": "SQL injection in the product/services category filter",
+    "type": "sqli",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "live": true,
+    "blackbox": [
+     "sqlmap",
+     "zap"
+    ],
+    "whitebox": [
+     "bandit"
+    ],
+    "confirmed": true,
+    "found": true
+   },
+   {
+    "id": "BF-02",
+    "title": "OS command injection in the DNS lookup",
+    "type": "command_injection",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "live": true,
+    "blackbox": [
+     "zap"
+    ],
+    "whitebox": [
+     "bandit"
+    ],
+    "confirmed": true,
+    "found": true
+   },
+   {
+    "id": "BF-03",
+    "title": "Python code injection via expression evaluation",
+    "type": "rce",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "live": true,
+    "blackbox": [],
+    "whitebox": [
+     "bandit"
+    ],
+    "confirmed": false,
+    "found": true
+   },
+   {
+    "id": "BF-04",
+    "title": "XML external entity injection in the XML parser",
+    "type": "xxe",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "live": true,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "BF-05",
+    "title": "Server-side template injection in the personalised greeting",
+    "type": "ssti",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "live": true,
+    "blackbox": [
+     "zap"
+    ],
+    "whitebox": [],
+    "confirmed": false,
+    "found": true
+   },
+   {
+    "id": "BF-06",
+    "title": "JWT authentication bypass (alg=none and RS256/HS256 confusion)",
+    "type": "auth_bypass",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "live": true,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "BF-07",
+    "title": "Insecure deserialization of the cookie value (pickle)",
+    "type": "insecure_deserialization",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "live": true,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "BF-08",
+    "title": "Padding oracle in the config value decryptor",
+    "type": "padding_oracle",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "live": true,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "BF-D1",
+    "title": "Reflected XSS via the cookie value echo",
+    "type": "xss",
+    "auth": false,
+    "in_scope": true,
+    "derived": true,
+    "live": true,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   }
+  ],
+  "recall": {
+   "all": {
+    "found": 4,
+    "confirmed": 2,
+    "total": 9
+   },
+   "in_scope": {
+    "found": 4,
+    "confirmed": 2,
+    "total": 7
+   },
+   "reachable": {
+    "found": 4,
+    "confirmed": 2,
+    "total": 7
+   }
+  },
+  "precision": {
+   "confirmed": {
+    "match": 2,
+    "total": 3
+   },
+   "raw_high_blackbox": {
+    "match": 5,
+    "total": 10
+   }
+  },
+  "unmatched_by_type": {
+   "missing_security_header": 54,
+   "info_disclosure": 25,
+   "csrf": 7,
+   "unclassified": 4,
+   "xss": 3,
+   "misconfiguration": 2,
+   "path_traversal": 1,
+   "ssti": 1,
+   "sqli": 1
+  }
+ }
+]
