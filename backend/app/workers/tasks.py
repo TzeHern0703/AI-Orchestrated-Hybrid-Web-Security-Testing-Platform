@@ -22,7 +22,7 @@ from app.core.bridge_compare import summarize_comparison
 from app.core.bridges import build_bridges
 from app.core.config import get_settings
 from app.core.correlation import correlate
-from app.core.llm import LLMError, OllamaClient
+from app.core.llm import GroqClient, LLMClient, LLMError, OllamaClient
 from app.core.orchestrator import ActionResult, orchestrate
 from app.core.findings import Finding, Source
 from app.core.safety import lab_base_url, lab_source_dir
@@ -158,6 +158,15 @@ def _tool_summary(sid: UUID, tool: str) -> dict:
     return {"by_type": by_type, "sqli_candidates": [list(x) for x in sqli]}
 
 
+def _build_llm(settings) -> LLMClient:
+    """Pick the orchestrator's LLM provider from config. Both reach the backend proxy; the
+    worker stays sealed. `OllamaClient`/`GroqClient` are looked up as module globals so a
+    test can monkeypatch either."""
+    if (settings.llm_provider or "ollama").strip().lower() == "groq":
+        return GroqClient(settings.llm_proxy_url, settings.groq_model, settings.llm_timeout_s)
+    return OllamaClient(settings.llm_proxy_url, settings.ollama_model, settings.llm_timeout_s)
+
+
 def _run_ai(sid: UUID, target: Target, target_name: str, tool_names: list[str]) -> tuple[list[ToolRun], list[dict]]:
     """AI-orchestrated run with a fixed-pipeline safety net.
 
@@ -166,7 +175,7 @@ def _run_ai(sid: UUID, target: Target, target_name: str, tool_names: list[str]) 
     unreachable — is then run by the fixed pipeline. So coverage is always >= fixed mode.
     """
     settings = get_settings()
-    llm = OllamaClient(settings.llm_proxy_url, settings.ollama_model, settings.llm_timeout_s)
+    llm = _build_llm(settings)
     runs: list[ToolRun] = []
     results: dict[str, ActionResult] = {}
 

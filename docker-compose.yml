@@ -31,6 +31,11 @@ x-app-env: &app-env
   # talks to the backend proxy. The worker never reaches the host/internet directly.
   OLLAMA_URL: http://host.docker.internal:11434
   LLM_PROXY_URL: http://backend:8000/internal/llm
+  # Orchestrator LLM provider: "ollama" (local) or "groq" (cloud). Provider + model are not
+  # secrets and are shared so worker (builds the request) and backend (forwards it) agree.
+  # The GROQ_API_KEY secret is set on the BACKEND ONLY (the egress service) — see below.
+  LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+  GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
 
 services:
   postgres:
@@ -67,6 +72,10 @@ services:
       <<: *app-env
       WATCHFILES_FORCE_POLLING: "true"   # reliable --reload on Windows/macOS bind mounts
       CAPTURE_DIR: /caps
+      # LLM API key: set ONLY here, on the backend (the single egress point that forwards to
+      # api.groq.com). The sealed worker never receives it and cannot reach the internet.
+      # Comes from .env (gitignored); empty by default -> the /openai forwarder returns 503.
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
     volumes:
       - ./backend:/srv
       - captures:/caps:ro   # packet captures, READ-ONLY (sliced per scan for download)

@@ -35,7 +35,14 @@ How the repo enforces this. Keep every one of these in place:
   (the only service on `edge`) forwards them to the host Ollama (`OLLAMA_URL`,
   `host.docker.internal:11434`) and nothing else — a fixed upstream, not an open proxy (no
   SSRF). So the single LLM egress point is the backend, exactly the "future LLM API egress"
-  `edge` was reserved for; the worker, tools and targets stay sealed. The AI only chooses
+  `edge` was reserved for; the worker, tools and targets stay sealed. **The cloud path
+  (Groq, Phase 5b) keeps this invariant:** `LLM_PROVIDER=groq` makes the worker POST to the
+  proxy's `/internal/llm/openai` instead, which forwards to ONE fixed upstream
+  (`GROQ_BASE_URL`, `api.groq.com`) and attaches `GROQ_API_KEY` **on the backend** — still a
+  fixed-destination forwarder, not an open proxy. The key is set only on the backend
+  service (the egress point); the worker never holds it and cannot reach `api.groq.com`
+  (verified: worker→Groq is refused, backend→Groq connects). Still the single egress point;
+  the worker/tools/targets stay sealed with no internet. The AI only chooses
   among existing wrappers and can't change the target or bypass `run()`; tool output is fed
   back as DATA, never instructions (prompt-injection resistant). The hard guards hold
   regardless of what the model says.
@@ -489,9 +496,15 @@ backend/
   - **Decision log:** every step (AI-chosen or fallback) records `{step, action, reason,
     tool, outcome, source: ai|fallback}` → `scans.decision_log` (migration 0007), in
     `GET /scans/{id}`. Thesis evidence + debugging.
-  - **LLM interface** (`core/llm/`): provider-agnostic `LLMClient.chat(messages, tools)`;
-    `OllamaClient` (local `qwen2.5:7b`, `OLLAMA_MODEL`) talks to the backend proxy, so cloud
-    providers (Phase 5b) are a config swap with no orchestrator/engine change.
+  - **LLM interface** (`core/llm/`): provider-agnostic `LLMClient.chat(messages, tools)`.
+    `LLM_PROVIDER` selects it per run (`_build_llm` in `tasks.py`): `OllamaClient` (local
+    `qwen2.5:7b`, `OLLAMA_MODEL`, via `/internal/llm/chat`) or `GroqClient` (cloud,
+    OpenAI-compatible, `GROQ_MODEL` default `llama-3.3-70b-versatile`, via
+    `/internal/llm/openai`). Both normalise their reply into the same `LLMResponse`, so the
+    orchestrator and engine are unchanged — a provider is a config swap. The local 7B is too
+    slow on a CPU-only host (it times out → fallback), so **Groq is what makes a genuine
+    LLM-driven run possible for RQ3**. `GroqClient` parses OpenAI tool-calls (arguments
+    arrive as a JSON string, decoded here; the orchestrator ignores args anyway).
 - **Dashboard** (`frontend/`, Phase 6): a React/Vite management UI, read/trigger only over the
   EXISTING API — it adds NO engine/orchestrator/tool/correlation behaviour. It runs as the
   `frontend` compose service (Vite dev server) on a new **`web`** bridge network shared with the
@@ -740,9 +753,22 @@ Gotchas:
     correlating `unclassified`" fix. (3) Building a new target image: the WORKER is a SEPARATE
     image from the backend (`secplat-worker` vs `secplat-backend`, same `./backend` context) -
     rebuild BOTH or Semgrep/Bandit fail with "mapped source directory does not exist".
-- **Next (Phase 5b):** cloud LLM providers (Qwen/DeepSeek/Claude/GPT) behind the same
-  `LLMClient`; then Bandit for a Python target, React frontend, authenticated ZAP; a Phase 7
-  eval comparing `ai` vs `fixed`.
+- **Phase 5b (in progress): cloud LLM via Groq, to unblock RQ3.** A `GroqClient`
+  (OpenAI-compatible) behind the existing `LLMClient`, selected by `LLM_PROVIDER=groq`
+  (`_build_llm` in `tasks.py`); default model `llama-3.3-70b-versatile` (`GROQ_MODEL`). It
+  keeps the sealed-lab model exactly: the worker still calls ONLY the backend proxy, whose
+  new `/internal/llm/openai` forwards to the one fixed upstream `api.groq.com` with
+  `GROQ_API_KEY` attached **on the backend only** (env-only, gitignored, never logged; the
+  worker never holds it and can't reach Groq — verified). The orchestrator/engine/tools are
+  unchanged beyond the provider seam; the system prompt now requires a reason per step. New
+  **RQ3 eval runner** `eval/run_rq3.py`: 3 runs/mode/app, aggregates seconds/findings/
+  confirmed with variance, and flags each `ai` run genuinely LLM-driven vs fell-back
+  (`is_llm_driven`) so only real LLM runs count. Tests mock the LLM (no real API calls):
+  `backend/tests/test_groq.py`, `eval/test_run_rq3.py`. **To use:** put `GROQ_API_KEY` in
+  `.env`, set `LLM_PROVIDER=groq`, `docker compose up -d backend worker`, then a `mode:"ai"`
+  scan drives Groq (decision log shows real AI choices, no timeout). A no-key/local config
+  still works unchanged (Ollama path). Then: authenticated ZAP; the full `ai`-vs-`fixed`
+  eval across apps.
 - **Open decisions:** the `type` taxonomy (consider anchoring it to CWE IDs), and
   how white-box `file_path` maps to black-box `endpoint` during correlation (route
   extraction). Nuclei `confidence` is a flat 0.5 for now.

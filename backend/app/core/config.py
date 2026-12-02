@@ -56,6 +56,17 @@ class Settings(BaseSettings):
     llm_proxy_url: str = "http://backend:8000/internal/llm"  # used by the worker orchestrator
     llm_timeout_s: int = 120
     orchestrator_max_steps: int = 12
+
+    # LLM provider for the orchestrator: "ollama" (local, via proxy -> host Ollama) or
+    # "groq" (cloud, OpenAI-compatible, via the proxy's /openai forwarder). Both stay
+    # available; the local 7B is too slow on a CPU-only host, so Groq unblocks RQ3.
+    llm_provider: str = "ollama"
+    # Groq (cloud). The API key comes ONLY from the GROQ_API_KEY env var and lives ONLY on
+    # the backend (the single egress point); the sealed worker never holds it and cannot
+    # reach api.groq.com. base_url/model are config so the hosted model is a swap.
+    groq_api_key: str = ""
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    groq_model: str = "llama-3.3-70b-versatile"
     # Celery soft limit for a whole scan: SoftTimeLimitExceeded -> scan `failed`.
     # The hard limit (+300 s) is only a backstop for a hung worker.
     scan_soft_time_limit_s: int = 7200
