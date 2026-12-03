@@ -7,7 +7,7 @@ import pytest
 
 from app.core.config import Settings
 from app.core.llm.base import LLMError
-from app.core.llm.groq import GroqClient, _decode_arguments
+from app.core.llm.groq import GroqClient, _decode_arguments, _to_openai_messages
 
 
 def _client(handler):
@@ -72,6 +72,48 @@ def test_decode_arguments_tolerates_bad_input():
     assert _decode_arguments("not json") == {}
     assert _decode_arguments("[1,2]") == {}   # not a dict
     assert _decode_arguments(None) == {}
+
+
+def test_reasoning_field_becomes_the_reason_when_content_empty():
+    def handler(request):
+        return httpx.Response(200, json={"choices": [{"message": {
+            "content": "", "reasoning": "nmap first for recon"}}]})
+    resp = _client(handler).chat([], tools=[])
+    assert resp.content == "nmap first for recon"
+
+
+def test_to_openai_messages_fixes_the_orchestrator_history():
+    # The orchestrator's Ollama-shaped history: assistant tool_call without id/type and a
+    # dict arguments, then a bare tool message. Groq rejects that; this must repair it.
+    msgs = [
+        {"role": "system", "content": "sys"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "run_nmap", "arguments": {}}}]},
+        {"role": "tool", "content": "{\"by_type\": {}}"},
+    ]
+    out = _to_openai_messages(msgs)
+    assert out[0] == {"role": "system", "content": "sys"}   # plain messages untouched
+    tc = out[1]["tool_calls"][0]
+    assert tc["type"] == "function" and tc["id"] and isinstance(tc["function"]["arguments"], str)
+    assert out[2]["tool_call_id"] == tc["id"]               # tool msg paired to the call
+
+
+def test_to_openai_messages_round_trips_through_a_tool_call():
+    # A second turn (with history) must reach the handler and parse — the exact path that
+    # 400'd before the fix.
+    def handler(request):
+        import json
+        body = json.loads(request.content)
+        # every tool message must now carry a tool_call_id
+        assert all("tool_call_id" in m for m in body["messages"] if m["role"] == "tool")
+        return httpx.Response(200, json={"choices": [{"message": {
+            "content": "confirm with sqlmap",
+            "tool_calls": [{"id": "c9", "type": "function", "function": {"name": "run_sqlmap", "arguments": "{}"}}]}}]})
+    history = [
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "run_zap", "arguments": {}}}]},
+        {"role": "tool", "content": "{\"by_type\": {\"sqli\": 1}}"},
+    ]
+    resp = _client(handler).chat(history, tools=[{"type": "function", "function": {"name": "run_sqlmap"}}])
+    assert resp.tool_call.name == "run_sqlmap"
 
 
 def test_build_llm_selects_groq_from_config():

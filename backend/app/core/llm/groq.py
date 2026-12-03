@@ -36,6 +36,45 @@ def _decode_arguments(raw: object) -> dict:
     return {}
 
 
+def _to_openai_messages(messages: list[dict]) -> list[dict]:
+    """Rewrite the orchestrator's (Ollama-shaped) history into STRICT OpenAI chat format.
+
+    The orchestrator appends assistant tool-calls as `{"tool_calls": [{"function":
+    {"name", "arguments": {}}}]}` and the result as a bare `{"role": "tool", "content":...}`.
+    Ollama accepts that, but OpenAI-compatible APIs (Groq) require each assistant tool-call
+    to carry an `id` + `type:"function"` with STRING arguments, and each following tool
+    message to reference a matching `tool_call_id` — otherwise they return 400. The
+    orchestrator stays provider-agnostic; this adaptation lives in the provider.
+    """
+    out: list[dict] = []
+    pending_id: str | None = None   # the last assistant tool-call id, for the next tool msg
+    n = 0
+    for m in messages:
+        role = m.get("role")
+        if role == "assistant" and m.get("tool_calls"):
+            calls = []
+            for tc in m["tool_calls"]:
+                n += 1
+                cid = tc.get("id") or f"call_{n}"
+                fn = tc.get("function") or {}
+                args = fn.get("arguments")
+                args = json.dumps(args) if isinstance(args, dict) else (args if isinstance(args, str) else "{}")
+                calls.append({"id": cid, "type": "function",
+                              "function": {"name": fn.get("name", ""), "arguments": args}})
+                pending_id = cid
+            out.append({"role": "assistant", "content": m.get("content") or "", "tool_calls": calls})
+        elif role == "tool":
+            msg = {"role": "tool", "content": m.get("content", "")}
+            tcid = m.get("tool_call_id") or pending_id
+            if tcid:
+                msg["tool_call_id"] = tcid
+            out.append(msg)
+            pending_id = None
+        else:
+            out.append(m)
+    return out
+
+
 class GroqClient(LLMClient):
     def __init__(self, proxy_url: str, model: str, timeout_s: int = 120, transport=None) -> None:
         self.chat_url = proxy_url.rstrip("/") + "/openai"
@@ -43,7 +82,8 @@ class GroqClient(LLMClient):
         self._client = httpx.Client(timeout=timeout_s, transport=transport)
 
     def chat(self, messages: list[dict], tools: list[dict]) -> LLMResponse:
-        body: dict = {"model": self.model, "messages": messages, "stream": False, "temperature": 0}
+        body: dict = {"model": self.model, "messages": _to_openai_messages(messages),
+                      "stream": False, "temperature": 0}
         if tools:
             body["tools"] = tools
             body["tool_choice"] = "auto"
@@ -58,7 +98,9 @@ class GroqClient(LLMClient):
         if not choices:
             raise LLMError(f"groq returned no choices: {data!r}")
         message = (choices[0] or {}).get("message") or {}
-        content = str(message.get("content") or "")
+        # Reasoning models (e.g. gpt-oss) may leave `content` empty and put the rationale in
+        # `reasoning`; use it so the orchestrator's per-step reason isn't blank.
+        content = str(message.get("content") or message.get("reasoning") or "")
         tool_calls = message.get("tool_calls") or []
         if tool_calls:
             fn = (tool_calls[0] or {}).get("function") or {}
