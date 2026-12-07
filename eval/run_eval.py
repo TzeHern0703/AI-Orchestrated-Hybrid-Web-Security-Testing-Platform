@@ -52,7 +52,7 @@ def run(target, mode):
                       for c in s["correlations"] if c["status"] == "confirmed"],
         "whitebox_only": [{k: c.get(k) for k in ("type", "file_path", "line_no")}
                           for c in s["correlations"] if c["status"] == "whitebox_only"],
-        "decision_log": [{k: d.get(k) for k in ("step", "action", "source", "reason")} for d in s["decision_log"]],
+        "decision_log": [{k: d.get(k) for k in ("step", "action", "source", "tool", "reason")} for d in s["decision_log"]],
         "wire": {k: wire.get(k) for k in ("packets", "bytes", "http_requests", "requests_by_tool", "responses_by_class", "error")},
     }
     print(json.dumps(out, indent=1), flush=True)

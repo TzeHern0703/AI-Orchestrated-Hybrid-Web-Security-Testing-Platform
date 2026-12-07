@@ -18,11 +18,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def is_llm_driven(decision_log: list[dict]) -> bool:
-    """True iff the AI orchestrator genuinely drove the run: at least one AI-chosen tool and
-    no LLM error step (an `action == "error"` entry means the whole loop fell back)."""
+    """True iff the AI orchestrator genuinely drove the run: at least one AI-chosen tool
+    action and no LLM error step (an `action == "error"` entry means the whole loop fell
+    back). Detected from `source`/`action` (an AI step that ran a tool is `source == "ai"`
+    with an `action` like `run_nmap`), NOT from `tool` -- run_eval persists only a subset of
+    each decision-log entry's fields and drops `tool`, so depending on it mis-flagged every
+    genuinely AI-driven run as fell-back."""
     if any(d.get("action") == "error" for d in decision_log):
         return False
-    return any(d.get("source") == "ai" and d.get("tool") for d in decision_log)
+    return any(d.get("source") == "ai" and str(d.get("action") or "").startswith("run_")
+               for d in decision_log)
 
 
 def _stats(nums: list[float]) -> dict:

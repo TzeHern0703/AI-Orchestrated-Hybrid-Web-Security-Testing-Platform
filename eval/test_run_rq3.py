@@ -35,6 +35,14 @@ class IsLLMDriven(unittest.TestCase):
     def test_false_on_empty_log(self):
         self.assertFalse(run_rq3.is_llm_driven([]))
 
+    def test_true_when_tool_field_stripped(self):
+        # run_eval saves decision-log entries WITHOUT the `tool` field; a genuinely AI-driven
+        # run must still be detected from source+action alone (regression for the flag that
+        # mis-counted every AI run as fell-back).
+        stripped = [{"step": 1, "action": "run_nmap", "source": "ai", "reason": "recon"},
+                    {"step": 2, "action": "finish", "source": "ai", "reason": "done"}]
+        self.assertTrue(run_rq3.is_llm_driven(stripped))
+
 
 class Aggregate(unittest.TestCase):
     def test_groups_by_target_and_mode_with_stats(self):
