@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useParams, Link, useSearchParams } from 'react-router-dom'
-import { getScan, getWire, pcapUrl } from '../api.js'
+import { getScan, getWire, pcapUrl, cancelScan } from '../api.js'
 import {
   PipelineFlow, SeverityDonut, TypeBars, FpReduction, CorrelationGraph, Methodology,
   FindingDrawer, useDrawer, AiTerminal, TrafficView, WireView,
@@ -38,7 +38,17 @@ export default function ScanDetail() {
   const [scan, setScan] = useState(null)
   const [error, setError] = useState(null)
   const [hepuOpen, setHepuOpen] = useState(false)
+  const [canceling, setCanceling] = useState(false)
   const drawer = useDrawer()
+
+  async function cancel() {
+    if (!window.confirm('Cancel this scan? Findings from tools that already finished are kept.')) return
+    setCanceling(true); setError(null)
+    try {
+      await cancelScan(id)
+      setScan(await getScan(id)) // reflect the new status immediately
+    } catch (e) { setError(e.message) } finally { setCanceling(false) }
+  }
 
   useEffect(() => {
     let timer
@@ -87,9 +97,16 @@ export default function ScanDetail() {
             {took(scan.started_at, scan.finished_at) ? ' · took ' + took(scan.started_at, scan.finished_at) : ''}
           </p>
         </div>
-        <button className="btn btn-hepu" onClick={() => setHepuOpen((o) => !o)}>
-          <span className="hepu-avatar sm" aria-hidden>H</span> {hepuOpen ? 'Close Hepu' : 'Ask Hepu'}
-        </button>
+        <div style={{ display: 'flex', gap: '.5rem', alignItems: 'center' }}>
+          {running && (
+            <button className="btn btn-ghost" onClick={cancel} disabled={canceling}>
+              {canceling ? 'Cancelling…' : 'Cancel scan'}
+            </button>
+          )}
+          <button className="btn btn-hepu" onClick={() => setHepuOpen((o) => !o)}>
+            <span className="hepu-avatar sm" aria-hidden>H</span> {hepuOpen ? 'Close Hepu' : 'Ask Hepu'}
+          </button>
+        </div>
       </header>
 
       {running && <div className="banner">Scan in progress. This page updates live, and Hepu can tell you what's happened so far.</div>}

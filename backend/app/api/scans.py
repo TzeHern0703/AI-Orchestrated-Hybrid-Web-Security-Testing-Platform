@@ -1,5 +1,5 @@
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 from uuid import UUID, uuid4
 
@@ -85,11 +85,39 @@ def create_scan(body: ScanCreate, db: Session = Depends(get_db)) -> ScanCreated:
     from app.workers.tasks import run_scan  # lazy: keeps API import light
 
     try:
-        run_scan.delay(str(scan.id))
+        # task_id == scan id so POST /scans/{id}/cancel can revoke this exact task.
+        run_scan.apply_async((str(scan.id),), task_id=str(scan.id))
     except Exception as exc:  # broker down: don't leave a scan queued forever
         scan.status, scan.error = ScanStatus.FAILED, f"enqueue failed: {exc}"
         db.commit()
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "task queue unavailable") from exc
+    return ScanCreated(scan_id=scan.id, status=ScanStatus(scan.status))
+
+
+@router.post("/{scan_id}/cancel", response_model=ScanCreated)
+def cancel_scan(scan_id: UUID, db: Session = Depends(get_db)) -> ScanCreated:
+    """Stop a queued/running scan: revoke its Celery task (task_id == scan id) and mark it
+    failed with error="canceled by user". Findings from tools that already finished are kept
+    (each commits as it completes). A scan that is already done/failed -> 409."""
+    scan = db.get(ScanRecord, scan_id)
+    if scan is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "scan not found")
+    if ScanStatus(scan.status) not in (ScanStatus.QUEUED, ScanStatus.RUNNING):
+        raise HTTPException(status.HTTP_409_CONFLICT, f"scan is {scan.status}, not running")
+
+    from app.workers.celery_app import celery_app  # lazy: keeps API import light
+
+    try:
+        # terminate=True also kills the task if it is already running (SIGTERM the worker
+        # child); for a still-queued task it prevents it from starting.
+        celery_app.control.revoke(str(scan_id), terminate=True, signal="SIGTERM")
+    except Exception:  # broker hiccup: still record the user's intent below
+        pass
+
+    db.refresh(scan)  # only cancel if it hasn't finished in the meantime
+    if ScanStatus(scan.status) in (ScanStatus.QUEUED, ScanStatus.RUNNING):
+        scan.status, scan.error, scan.finished_at = ScanStatus.FAILED, "canceled by user", datetime.now(UTC)
+        db.commit()
     return ScanCreated(scan_id=scan.id, status=ScanStatus(scan.status))
 
 
