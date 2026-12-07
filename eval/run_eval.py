@@ -22,7 +22,12 @@ def run(target, mode):
     sid = call("/scans", {"target": target, "mode": mode})["scan_id"]
     print(f"[{time.strftime('%H:%M:%S')}] {target}/{mode} scan {sid}", flush=True)
     while True:
-        s = call(f"/scans/{sid}")
+        try:
+            s = call(f"/scans/{sid}", timeout=120)
+        except Exception as exc:  # noqa: BLE001 - a transient slow poll must NOT abort a multi-hour run
+            print(f"[{time.strftime('%H:%M:%S')}]   poll error ({exc}); retrying", flush=True)
+            time.sleep(30)
+            continue
         if s["status"] in ("done", "failed"):
             break
         done = " ".join(f"{r['tool']}:{r['findings']}" for r in s["tool_runs"])
