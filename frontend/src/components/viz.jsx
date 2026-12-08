@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import Icon from './Icon.jsx'
 
 const SEV_COLORS = {
   critical: 'var(--sev-critical)', high: 'var(--sev-high)', medium: 'var(--sev-medium)',
@@ -6,55 +7,114 @@ const SEV_COLORS = {
 }
 const SEV_ORDER = ['critical', 'high', 'medium', 'low', 'info']
 
-// --- pipeline flow: the tools as a left-to-right run, status + timing ----------------
-export function PipelineFlow({ toolRuns }) {
+// --- collection log: the tools as an ordered run, status + timing --------------------
+export function PipelineFlow({ toolRuns, running }) {
   if (!toolRuns?.length) return null
   const took = (r) => (r.started_at && r.finished_at)
     ? Math.round((new Date(r.finished_at) - new Date(r.started_at)) / 1000) + 's' : ''
+  const icon = (r) => (r.status === 'failed' ? 'cross' : r.finished_at || r.status === 'done' ? 'check' : 'clock')
   return (
-    <div className="flow">
+    <ol className="flow" aria-label="Tools run, in order">
       {toolRuns.map((r, i) => (
-        <React.Fragment key={i}>
-          {i > 0 && <span className="flow-arrow">→</span>}
-          <div className={'flow-node flow-' + r.status} title={(r.commands || []).join('\n')}>
-            <div className="flow-tool">{r.tool}</div>
-            <div className="flow-meta">{r.findings}f {took(r)}</div>
-          </div>
-        </React.Fragment>
+        <li key={i} className={'flow-node flow-' + (r.status === 'failed' ? 'failed' : (r.finished_at || r.status === 'done') ? 'done' : 'running')}
+          title={(r.commands || []).join('\n')}>
+          <div className="flow-n">{i + 1}</div>
+          <div className="flow-tool"><Icon name={icon(r)} label={r.status} />{r.tool}</div>
+          <div className="flow-meta">{r.findings} found{took(r) ? ' · ' + took(r) : ''}</div>
+        </li>
       ))}
-    </div>
+      {running && <li className="flow-node flow-running"><div className="flow-n">{toolRuns.length + 1}</div>
+        <div className="flow-tool"><Icon name="clock" />next</div><div className="flow-meta">waiting</div></li>}
+    </ol>
   )
 }
 
-// --- severity donut (SVG) ------------------------------------------------------------
-export function SeverityDonut({ findings }) {
+// --- severity distribution: ruled rows, one per level ---------------------------------
+export function SeverityTable({ findings }) {
   const counts = {}
   findings.forEach((f) => { counts[f.severity] = (counts[f.severity] || 0) + 1 })
-  const total = findings.length || 1
-  const segs = SEV_ORDER.filter((s) => counts[s]).map((s) => ({ s, n: counts[s] }))
-  let acc = 0
-  const R = 52, C = 2 * Math.PI * R
+  const max = Math.max(1, ...Object.values(counts))
   return (
-    <div className="chart">
-      <svg viewBox="0 0 140 140" width="140" height="140">
-        <circle cx="70" cy="70" r={R} fill="none" style={{ stroke: 'var(--track)' }} strokeWidth="16" />
-        {segs.map(({ s, n }) => {
-          const frac = n / total, dash = frac * C
-          const el = <circle key={s} cx="70" cy="70" r={R} fill="none" style={{ stroke: SEV_COLORS[s] }}
-            strokeWidth="16" strokeDasharray={`${dash} ${C - dash}`} strokeDashoffset={-acc * C}
-            transform="rotate(-90 70 70)" />
-          acc += frac
-          return el
-        })}
-        <text x="70" y="66" textAnchor="middle" className="donut-num">{findings.length}</text>
-        <text x="70" y="84" textAnchor="middle" className="donut-lbl">findings</text>
-      </svg>
-      <div className="legend">
-        {segs.map(({ s, n }) => (
-          <span key={s}><i style={{ background: SEV_COLORS[s] }} />{s} {n}</span>
+    <>
+      <p className="dist-total"><b>{findings.length}</b>findings</p>
+      <div className="bars">
+        {SEV_ORDER.filter((s) => counts[s]).map((s) => (
+          <div key={s} className="bar-row sev-row">
+            <span className="bar-lbl"><i className="sev-key" style={{ background: SEV_COLORS[s] }} />{s}</span>
+            <span className="bar-track"><span className="bar-fill" style={{ width: (counts[s] / max * 100) + '%', background: SEV_COLORS[s] }} /></span>
+            <span className="bar-n">{counts[s]}</span>
+          </div>
         ))}
       </div>
-    </div>
+    </>
+  )
+}
+
+// --- result report: one row per correlation, evidence from each side, FLAG -------------
+const STATUS_RANK = { confirmed: 0, blackbox_only: 1, whitebox_only: 2 }
+const FLAG_LABEL = { confirmed: 'Confirmed', blackbox_only: 'Runtime only', whitebox_only: 'Source only' }
+
+function Evidence({ findings, onOpen, seen }) {
+  if (!findings.length) return <span className="ev-none">none</span>
+  const byTool = {}
+  findings.forEach((f) => { (byTool[f.tool] = byTool[f.tool] || []).push(f) })
+  return (
+    <span className="ev">
+      {Object.entries(byTool).map(([tool, fs]) => (
+        <button key={tool} type="button" className={'ev-btn' + (fs.every((f) => seen.has(f.id)) ? ' seen' : '')}
+          onClick={() => onOpen(fs[0])} title={`Open ${tool}'s evidence`}>
+          {tool}{fs.length > 1 ? ' ×' + fs.length : ''}
+        </button>
+      ))}
+    </span>
+  )
+}
+
+export function ResultReport({ correlations, byId, onOpen, seen, running }) {
+  const [all, setAll] = useState(false)
+  const rows = [...correlations].sort((a, b) =>
+    (STATUS_RANK[a.status] ?? 9) - (STATUS_RANK[b.status] ?? 9) || b.confidence - a.confidence)
+  if (!rows.length) {
+    return <p className="empty">{running
+      ? <><b>No results yet.</b>Correlation runs after every tool has finished.</>
+      : <><b>No correlations.</b>The tools found nothing that maps to a vulnerability class.</>}</p>
+  }
+  const shown = all ? rows : rows.slice(0, 10)
+  return (
+    <>
+      <div className="table-wrap">
+        <table className="result">
+          <thead><tr>
+            <th>Class</th><th>Runtime evidence</th><th>Source evidence</th><th>Endpoint ↔ source line</th>
+            <th>Flag</th><th className="num">Conf.</th>
+          </tr></thead>
+          <tbody>
+            {shown.map((c) => {
+              const fs = c.finding_ids.map((fid) => byId[fid]).filter(Boolean)
+              return (
+                <tr key={c.id} className={'row-' + c.status}>
+                  <td className="cls">{c.type.split("_").map((p, i) => <React.Fragment key={i}>{i > 0 && <>_<wbr /></>}{p}</React.Fragment>)}</td>
+                  <td><Evidence findings={fs.filter((f) => f.source === 'blackbox')} onOpen={onOpen} seen={seen} /></td>
+                  <td><Evidence findings={fs.filter((f) => f.source === 'whitebox')} onOpen={onOpen} seen={seen} /></td>
+                  <td className="locs">
+                    <div>{c.endpoint || <span className="to">no endpoint served</span>}</div>
+                    <div><span className="to">↔ </span>{c.file_path ? c.file_path + (c.line_no ? ':' + c.line_no : '') : <span className="to">no source match</span>}</div>
+                  </td>
+                  <td><span className={'flag flag-' + c.status}>{c.status === 'confirmed' && <Icon name="flag" />}{FLAG_LABEL[c.status] || c.status}</span></td>
+                  <td className="num conf-n">{Number(c.confidence).toFixed(2)}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+      {rows.length > 10 && (
+        <div className="more-row"><button className="btn-ghost small" onClick={() => setAll((v) => !v)}>
+          {all ? 'Show the first 10' : `Show all ${rows.length} results`}</button></div>
+      )}
+      <p className="ref-range"><b>Reference ranges</b> (rule-based, explained per result on the Correlation tab):
+        confirmed 0.85–0.95 · runtime only 0.40–0.70 · source only 0.30.</p>
+    </>
   )
 }
 
@@ -111,6 +171,16 @@ export function CorrelationGraph({ correlations }) {
   const H = Math.max(80, confirmed.length * 64 + 20)
   const y = (i) => 40 + i * 64
   return (
+    <>
+    <ul className="corr-list">
+      {confirmed.map((c) => (
+        <li key={c.id}>
+          <span className="flag flag-confirmed"><Icon name="flag" />{c.type}</span>
+          <span className="g-box g-bb">{c.endpoint}</span>
+          <span className="g-box g-wb">{c.file_path}:{c.line_no}</span>
+        </li>
+      ))}
+    </ul>
     <svg className="corr-graph" viewBox={`0 0 600 ${H}`} width="100%" height={H}>
       <text x="120" y="18" textAnchor="middle" className="g-head">runtime (black-box)</text>
       <text x="480" y="18" textAnchor="middle" className="g-head">source (white-box)</text>
@@ -129,6 +199,7 @@ export function CorrelationGraph({ correlations }) {
         </g>
       ))}
     </svg>
+    </>
   )
 }
 
@@ -172,7 +243,7 @@ export function WireView({ wire, pcapHref }) {
         {['2xx', '3xx', '4xx', '5xx'].filter((k) => cls[k]).map((k) => (
           <span key={k} className={'chip chip-' + k}><b>{cls[k].toLocaleString()}</b> {k}</span>
         ))}
-        <a className="btn-dl" href={pcapHref} download>⬇ Download .pcap <span className="muted">(open in Wireshark)</span></a>
+        <a className="btn btn-dl" href={pcapHref} download><Icon name="download" />Download .pcap <span className="muted">(open in Wireshark)</span></a>
       </div>
       {byTool.length > 0 && (
         <div className="bars wire-bars">
@@ -189,7 +260,7 @@ export function WireView({ wire, pcapHref }) {
         <input type="checkbox" checked={onlyPayload} onChange={(e) => setOnlyPayload(e.target.checked)} />
         payload-carrying requests only (latest {reqs.length})
       </label>
-      <div className="wire-list">
+      <div className="log">
         {reqs.length === 0 && <p className="muted small">none captured yet</p>}
         {reqs.slice().reverse().map((r, i) => (
           <div className={'wire-row' + (r.payload ? ' wire-hot' : '')} key={i}>
@@ -254,7 +325,7 @@ export function TrafficView({ scan }) {
               <div className="xchg-meta">
                 <span className={'src src-' + f.source}>{f.tool}</span>
                 <span className="xchg-type">{f.type}</span>
-                {e.atk != null && <span className="xchg-atk" title="payload sent">⚡ {e.atk.slice(0, 40)}</span>}
+                {e.atk != null && <span className="xchg-atk" title="payload sent"><Icon name="bolt" />{e.atk.slice(0, 40)}</span>}
               </div>
               <pre className="xchg-req">{e.req.join('\n')}{e.body ? '\n\n' + e.body : ''}</pre>
               <div className={'xchg-res xchg-' + sev}>
@@ -336,22 +407,21 @@ export function AiTerminal({ scan, wire }) {
   return (
     <div className="term" ref={ref}>
       <div className="term-head">
-        <span className="term-dot r" /><span className="term-dot y" /><span className="term-dot g" />
-        <span className="term-title">ai-commander · {model} · target: {scan.target}</span>
+        <span className="term-title">collection log · {model} · target: {scan.target}</span>
       </div>
       <div className="term-body">
         <div className="t-line t-sys">$ orchestrate --target {scan.target} --mode {scan.mode}</div>
         {steps.map((s, i) => (
           <div className="t-step" key={i}>
             <div className="t-line t-step-h">
-              <span className="t-prompt">●</span> step {s.n}
+              <span className="t-prompt"><Icon name="clock" /></span> step {s.n}
               <span className={'t-src t-src-' + s.source}>{s.source}</span>
             </div>
             {s.reason && <div className="t-line t-think"><span className="t-c">~</span> {s.reason}</div>}
             <div className="t-line t-act"><span className="t-c">›</span> {s.action}</div>
             {s.commands.map((c, j) => <div className="t-line t-cmd" key={j}><span className="t-c">$</span> {c}</div>)}
             <div className={'t-line t-out ' + (s.ok ? 't-ok' : 't-bad')}>
-              <span className="t-c">{s.ok ? '✓' : '✗'}</span> {s.outcome}</div>
+              <span className="t-c"><Icon name={s.ok ? 'check' : 'cross'} /></span> {s.outcome}</div>
             {(() => {
               const res = resultFor(s.tool)
               return (<>
@@ -376,20 +446,32 @@ export function AiTerminal({ scan, wire }) {
 
 // --- finding evidence drawer --------------------------------------------------------
 export function FindingDrawer({ finding, onClose }) {
+  useEffect(() => {
+    if (!finding) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [finding, onClose])
   if (!finding) return null
   return (
     <div className="drawer-bg" onClick={onClose}>
-      <aside className="drawer" onClick={(e) => e.stopPropagation()}>
-        <button className="drawer-x" onClick={onClose}>×</button>
-        <h3>{finding.tool} · {finding.type}</h3>
-        <div className="kv"><span>severity</span><b className={'sev sev-' + finding.severity}>{finding.severity}</b></div>
-        <div className="kv"><span>confidence</span><b>{finding.confidence}</b></div>
-        <div className="kv"><span>locator</span><b className="small">{finding.endpoint || finding.file_path || finding.service}
-          {finding.http_param ? ' (' + finding.http_param + ')' : ''}{finding.line_no ? ':' + finding.line_no : ''}</b></div>
-        <h4>Evidence</h4>
-        <pre className="evidence">{finding.evidence || '—'}</pre>
-        <h4>Raw tool output</h4>
-        <pre className="raw">{JSON.stringify(finding.raw, null, 2)}</pre>
+      <aside className="drawer" role="dialog" aria-modal="true" aria-label={`${finding.tool} ${finding.type} evidence`}
+        onClick={(e) => e.stopPropagation()}>
+        <div className="drawer-head">
+          <h3>{finding.tool} · {finding.type}</h3>
+          <button className="icon-btn" onClick={onClose} aria-label="Close evidence" autoFocus><Icon name="close" /></button>
+        </div>
+        <div className="drawer-body">
+          <div className="kv"><span>Severity</span><b><span className={'sev sev-' + finding.severity}>{finding.severity}</span></b></div>
+          <div className="kv"><span>Side</span><b><span className={'src src-' + finding.source}>{finding.source === 'whitebox' ? 'source (white-box)' : 'runtime (black-box)'}</span></b></div>
+          <div className="kv"><span>Confidence</span><b>{finding.confidence}</b></div>
+          <div className="kv"><span>Locator</span><b className="mono small">{finding.endpoint || finding.file_path || finding.service}
+            {finding.http_param ? ' (' + finding.http_param + ')' : ''}{finding.line_no ? ':' + finding.line_no : ''}</b></div>
+          <h4>Evidence</h4>
+          <pre className="evidence">{finding.evidence || '—'}</pre>
+          <h4>Raw tool output</h4>
+          <pre className="raw">{JSON.stringify(finding.raw, null, 2)}</pre>
+        </div>
       </aside>
     </div>
   )
