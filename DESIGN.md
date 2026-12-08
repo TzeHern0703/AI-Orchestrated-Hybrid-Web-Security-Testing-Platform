@@ -274,7 +274,7 @@ A clinical palette: one deep lab teal for structure and action, one red reserved
 - **Rules** (rule, rule-2): hairline dividers (rule); control borders and scrollbar (rule-2).
 - **Graphite Ink** (ink, ink-2, ink-3): body text, secondary text, tertiary labels (requisition dt, step numbers).
 - **Track** (track): empty bar tracks.
-- **Log Printout** (log-bg, log-line, log-ink, log-dim): the live console, command blocks and wire log; dark in both themes.
+- **Log Printout** (log-bg, log-line, log-ink, log-dim): the live console, command blocks and wire log; dark in both themes. Every colour inside the printout (step heads, markers, status lines, source/severity chips, the wire log) is a `--log-*` token in the shared set, never a raw hex; markers are stroke icons from the one icon set (`pulse`, `corner`, `check`, `cross`), never text glyphs.
 
 ### Named Rules
 **The One Red Rule.** Red means confirmed (or a failure/high severity that must stop the eye). Never use it for decoration, emphasis or branding.

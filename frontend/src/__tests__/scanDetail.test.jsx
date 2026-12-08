@@ -64,9 +64,12 @@ test('correlation tab groups all three contributing tools + shows the rationale'
 })
 
 test('live console shows the AI decision and the captured request count', async () => {
-  renderDetail('/scans/x?tab=console')
+  const { container } = renderDetail('/scans/x?tab=console')
   expect(await screen.findByText('run_zap')).toBeDefined()
-  expect(await screen.findByText(/290 HTTP requests captured on the wire/)).toBeDefined()
+  const wireLine = (await screen.findByText(/290 HTTP requests captured on the wire/)).closest('.t-line')
+  // markers come from the stroke icon set, never text glyphs acting as icons
+  expect(wireLine.querySelector('svg.icon')).not.toBeNull()
+  expect(container.querySelector('.term').textContent).not.toMatch(/[≋↳]/)
 })
 
 test('traffic tab: captured payload request and pcap download', async () => {

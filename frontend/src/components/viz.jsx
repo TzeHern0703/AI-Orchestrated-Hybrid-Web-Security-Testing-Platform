@@ -425,8 +425,8 @@ export function AiTerminal({ scan, wire }) {
             {(() => {
               const res = resultFor(s.tool)
               return (<>
-                {onWire(s.tool) > 0 && <div className="t-line t-wire"><span className="t-c">≋</span> {onWire(s.tool).toLocaleString()} HTTP requests captured on the wire</div>}
-                {res.breakdown && <div className="t-line t-res"><span className="t-c">↳</span> {res.breakdown}</div>}
+                {onWire(s.tool) > 0 && <div className="t-line t-wire"><span className="t-c"><Icon name="pulse" /></span> {onWire(s.tool).toLocaleString()} HTTP requests captured on the wire</div>}
+                {res.breakdown && <div className="t-line t-res"><span className="t-c"><Icon name="corner" /></span> {res.breakdown}</div>}
                 {res.notable.map((f, k) => (
                   <div className="t-line t-hit" key={k}><span className="t-c">·</span>
                     <span className={'t-sev t-sev-' + f.severity}>{f.severity}</span>{' '}

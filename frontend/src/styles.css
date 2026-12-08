@@ -27,6 +27,14 @@
   --track: #e2eaeb;
   --sev-critical: #7f0a1f; --sev-high: #b0102c; --sev-medium: #c07a0c; --sev-low: #5d7f8b; --sev-info: #b3c3c6;
   --log-bg: #0f1a1c; --log-line: #223236; --log-ink: #d4e2e3; --log-dim: #7d9396;
+  /* log printout palette: light ink on the log surface, which is dark in BOTH themes
+     (DESIGN.md), so these are shared by every theme block rather than redefined. */
+  --log-head: #eef5f5; --log-mark: #4d6366; --log-accent: #7fc8d1; --log-think: #a2b7ba;
+  --log-act: #f0bd63; --log-cmd: #bfe3e7; --log-ok: #6fd6a4; --log-bad: #ff8b9c;
+  --log-wire: #8fd8e0; --log-res: #9fc6cc; --log-res-mark: #5b8f96; --log-hit: #cfdcdd; --log-hit-type: #f4f8f8;
+  --log-chip: #1a282b; --log-chip-ink: #9db3b6; --log-chip-ai: #123b40; --log-chip-ai-ink: #8fd8e0;
+  --log-chip-warn: #3a2a12; --log-chip-warn-ink: #f0bd63; --log-chip-med-ink: #ffd9a0;
+  --log-chip-hi: #45141e; --log-chip-hi-ink: #ffb3bf; --log-hot: rgba(227, 164, 60, .1);
   --shadow: 0 1px 2px rgba(15, 50, 56, .06), 0 6px 18px rgba(15, 50, 56, .06);
   color-scheme: light;
 }
@@ -366,10 +374,10 @@ tr.seen td { color: var(--ink-2); }
 .log { background: var(--log-bg); border-radius: 4px; max-height: 380px; overflow: auto; color: var(--log-ink);
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; padding: 8px 0; }
 .wire-row { padding: 3px 14px; }
-.wire-row.wire-hot { background: rgba(227, 164, 60, .1); }
-.wire-ts { color: var(--log-dim); margin-right: 10px; } .wire-tool { color: #7fc8d1; margin-right: 10px; display: inline-block; min-width: 64px; }
+.wire-row.wire-hot { background: var(--log-hot); }
+.wire-ts { color: var(--log-dim); margin-right: 10px; } .wire-tool { color: var(--log-accent); margin-right: 10px; display: inline-block; min-width: 64px; }
 .wire-req { color: var(--log-ink); overflow-wrap: anywhere; }
-.wire-body { color: #f0bd63; margin: 1px 0 0 150px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.wire-body { color: var(--log-act); margin: 1px 0 0 150px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .log .muted { color: var(--log-dim); padding: 0 14px; margin: 0; }
 .xchg-toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); margin: 0 0 10px; cursor: pointer; }
 .xchg-toggle input { accent-color: var(--teal-fill); width: 16px; height: 16px; }
@@ -394,24 +402,27 @@ tr.seen td { color: var(--ink-2); }
 .t-step { margin: 2px 0 14px; animation: tfade .28s ease-out; }
 @keyframes tfade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 .t-sys { color: var(--log-dim); }
-.t-step-h { color: #eef5f5; margin-top: 4px; font-weight: 700; }
-.t-prompt { color: #7fc8d1; margin-right: 4px; }
+.t-step-h { color: var(--log-head); margin-top: 4px; font-weight: 700; }
+.t-prompt { color: var(--log-accent); margin-right: 4px; }
 .t-src { font-size: 11px; margin-left: 8px; padding: 0 6px; border-radius: 3px; font-weight: 600; }
-.t-src-ai { background: #123b40; color: #8fd8e0; } .t-src-fallback { background: #3a2a12; color: #f0bd63; } .t-src-pipeline { background: #1a282b; color: #9db3b6; }
-.t-c { display: inline-block; width: 16px; color: #4d6366; }
-.t-think { color: #a2b7ba; font-style: italic; }
-.t-act { color: #f0bd63; } .t-act .t-c { color: #f0bd63; }
-.t-cmd { color: #bfe3e7; } .t-cmd .t-c { color: #7fc8d1; }
-.t-out.t-ok { color: #6fd6a4; } .t-out.t-ok .t-c { color: #6fd6a4; }
-.t-out.t-bad { color: #ff8b9c; } .t-out.t-bad .t-c { color: #ff8b9c; }
-.t-wire { color: #8fd8e0; } .t-wire .t-c { color: #7fc8d1; }
-.t-res { color: #9fc6cc; } .t-res .t-c { color: #5b8f96; }
-.t-hit { color: #cfdcdd; } .t-hit-type { color: #f4f8f8; font-weight: 700; }
+.t-src-ai { background: var(--log-chip-ai); color: var(--log-chip-ai-ink); }
+.t-src-fallback { background: var(--log-chip-warn); color: var(--log-chip-warn-ink); }
+.t-src-pipeline { background: var(--log-chip); color: var(--log-chip-ink); }
+.t-c { display: inline-block; width: 16px; color: var(--log-mark); }
+.t-think { color: var(--log-think); font-style: italic; }
+.t-act { color: var(--log-act); } .t-act .t-c { color: var(--log-act); }
+.t-cmd { color: var(--log-cmd); } .t-cmd .t-c { color: var(--log-accent); }
+.t-out.t-ok { color: var(--log-ok); } .t-out.t-ok .t-c { color: var(--log-ok); }
+.t-out.t-bad { color: var(--log-bad); } .t-out.t-bad .t-c { color: var(--log-bad); }
+.t-wire { color: var(--log-wire); } .t-wire .t-c { color: var(--log-accent); }
+.t-res { color: var(--log-res); } .t-res .t-c { color: var(--log-res-mark); }
+.t-hit { color: var(--log-hit); } .t-hit-type { color: var(--log-hit-type); font-weight: 700; }
 .t-sev { font-size: 11px; padding: 0 5px; border-radius: 3px; }
-.t-sev-critical, .t-sev-high { background: #45141e; color: #ffb3bf; } .t-sev-medium { background: #3a2a12; color: #ffd9a0; }
-.t-sev-low, .t-sev-info { background: #1a282b; color: #9db3b6; }
+.t-sev-critical, .t-sev-high { background: var(--log-chip-hi); color: var(--log-chip-hi-ink); }
+.t-sev-medium { background: var(--log-chip-warn); color: var(--log-chip-med-ink); }
+.t-sev-low, .t-sev-info { background: var(--log-chip); color: var(--log-chip-ink); }
 .t-done { color: var(--log-dim); margin-top: 6px; }
-.t-cursor { color: #6fd6a4; animation: blink 1s step-start infinite; }
+.t-cursor { color: var(--log-ok); animation: blink 1s step-start infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
 /* ============ Hepu: the consultant's desk ============ */

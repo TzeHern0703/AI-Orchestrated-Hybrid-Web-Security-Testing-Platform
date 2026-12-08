@@ -16,6 +16,8 @@ const PATHS = {
   moon: <path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z" />,
   auto: <><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5v17a8.5 8.5 0 000-17z" fill="currentColor" stroke="none" /></>,
   shield: <><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z" /><path d="M8.8 12.2l2.2 2.2 4.2-4.4" /></>,
+  pulse: <path d="M3 12h4l2.5-6.5 5 13 2.5-6.5h4" />,                                   // traffic on the wire
+  corner: <><path d="M6 4.5v7a3 3 0 003 3h10" /><path d="M15 10.5l4 4-4 4" /></>,         // result of the line above
 }
 
 export default function Icon({ name, className = '', label }) {
