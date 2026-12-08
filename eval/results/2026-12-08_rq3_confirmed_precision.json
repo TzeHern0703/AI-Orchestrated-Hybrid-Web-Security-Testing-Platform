@@ -1,0 +1,508 @@
+{
+ "generated": "2026-12-08",
+ "source_runs": "eval/results/2026-12-07_rq3_flask_vampi_juiceshop.json",
+ "scorer": "eval/score.py against eval/ground_truth/<app>.toml",
+ "metric": "confirmed-correlation precision (does a confirmed correlation match a documented vuln) vs precision of raw high-severity black-box findings. RQ1: does correlation cut false alarms? 'confirmed_typed_only' excludes the `unclassified` fallback type, which is not a real vuln class; it is the sole source of false confirmations here.",
+ "by_app_mode": {
+  "breakableflask/ai": {
+   "confirmed": {
+    "match": 6,
+    "total": 7,
+    "pct": 86
+   },
+   "confirmed_typed_only": {
+    "match": 6,
+    "total": 6,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 15,
+    "total": 30,
+    "pct": 50
+   }
+  },
+  "breakableflask/fixed": {
+   "confirmed": {
+    "match": 5,
+    "total": 7,
+    "pct": 71
+   },
+   "confirmed_typed_only": {
+    "match": 5,
+    "total": 5,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 13,
+    "total": 28,
+    "pct": 46
+   }
+  },
+  "juiceshop/ai": {
+   "confirmed": {
+    "match": 6,
+    "total": 6,
+    "pct": 100
+   },
+   "confirmed_typed_only": {
+    "match": 6,
+    "total": 6,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 15,
+    "total": 15,
+    "pct": 100
+   }
+  },
+  "juiceshop/fixed": {
+   "confirmed": {
+    "match": 5,
+    "total": 5,
+    "pct": 100
+   },
+   "confirmed_typed_only": {
+    "match": 5,
+    "total": 5,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 13,
+    "total": 13,
+    "pct": 100
+   }
+  },
+  "vampi/ai": {
+   "confirmed": {
+    "match": 3,
+    "total": 6,
+    "pct": 50
+   },
+   "confirmed_typed_only": {
+    "match": 3,
+    "total": 3,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 3,
+    "total": 3,
+    "pct": 100
+   }
+  },
+  "vampi/fixed": {
+   "confirmed": {
+    "match": 3,
+    "total": 6,
+    "pct": 50
+   },
+   "confirmed_typed_only": {
+    "match": 3,
+    "total": 3,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 3,
+    "total": 3,
+    "pct": 100
+   }
+  }
+ },
+ "overall_by_mode": {
+  "fixed": {
+   "confirmed": {
+    "match": 13,
+    "total": 18,
+    "pct": 72
+   },
+   "confirmed_typed_only": {
+    "match": 13,
+    "total": 13,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 29,
+    "total": 44,
+    "pct": 66
+   }
+  },
+  "ai": {
+   "confirmed": {
+    "match": 15,
+    "total": 19,
+    "pct": 79
+   },
+   "confirmed_typed_only": {
+    "match": 15,
+    "total": 15,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 33,
+    "total": 48,
+    "pct": 69
+   }
+  }
+ },
+ "per_run": [
+  {
+   "app": "breakableflask",
+   "mode": "fixed",
+   "scan_id": "547c91c0-ef44-4ac2-a337-80fbc6038d99",
+   "confirmed": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   },
+   "confirmed_typed_only": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 3,
+    "total": 8,
+    "pct": 38
+   }
+  },
+  {
+   "app": "breakableflask",
+   "mode": "fixed",
+   "scan_id": "f84e2523-52c6-4195-b8a5-bbb486523494",
+   "confirmed": {
+    "match": 2,
+    "total": 3,
+    "pct": 67
+   },
+   "confirmed_typed_only": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 5,
+    "total": 10,
+    "pct": 50
+   }
+  },
+  {
+   "app": "breakableflask",
+   "mode": "fixed",
+   "scan_id": "7b03f3c8-574b-4790-b8da-c722e9a0624a",
+   "confirmed": {
+    "match": 2,
+    "total": 3,
+    "pct": 67
+   },
+   "confirmed_typed_only": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 5,
+    "total": 10,
+    "pct": 50
+   }
+  },
+  {
+   "app": "breakableflask",
+   "mode": "ai",
+   "scan_id": "e8673c5b-a2b7-4308-913c-36694f411f46",
+   "confirmed": {
+    "match": 2,
+    "total": 3,
+    "pct": 67
+   },
+   "confirmed_typed_only": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 5,
+    "total": 10,
+    "pct": 50
+   }
+  },
+  {
+   "app": "breakableflask",
+   "mode": "ai",
+   "scan_id": "196a26c6-cb79-433a-985b-6fe3feff6541",
+   "confirmed": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "confirmed_typed_only": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 5,
+    "total": 10,
+    "pct": 50
+   }
+  },
+  {
+   "app": "breakableflask",
+   "mode": "ai",
+   "scan_id": "11bbe922-7ea5-4aa2-999a-e0c01593b19f",
+   "confirmed": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "confirmed_typed_only": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 5,
+    "total": 10,
+    "pct": 50
+   }
+  },
+  {
+   "app": "vampi",
+   "mode": "fixed",
+   "scan_id": "5a648524-2b9e-490e-a11a-e57594cbebd6",
+   "confirmed": {
+    "match": 1,
+    "total": 2,
+    "pct": 50
+   },
+   "confirmed_typed_only": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   }
+  },
+  {
+   "app": "vampi",
+   "mode": "fixed",
+   "scan_id": "c1211799-20cd-485e-8b5b-f63fccf2beee",
+   "confirmed": {
+    "match": 1,
+    "total": 2,
+    "pct": 50
+   },
+   "confirmed_typed_only": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   }
+  },
+  {
+   "app": "vampi",
+   "mode": "fixed",
+   "scan_id": "ad08d30f-ce60-4eda-8705-b93b2af68e90",
+   "confirmed": {
+    "match": 1,
+    "total": 2,
+    "pct": 50
+   },
+   "confirmed_typed_only": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   }
+  },
+  {
+   "app": "vampi",
+   "mode": "ai",
+   "scan_id": "0f0aa21a-3f28-442c-99dc-4023d75bf43d",
+   "confirmed": {
+    "match": 1,
+    "total": 2,
+    "pct": 50
+   },
+   "confirmed_typed_only": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   }
+  },
+  {
+   "app": "vampi",
+   "mode": "ai",
+   "scan_id": "758e9a3e-7a3c-4715-bee3-d24bc29e5913",
+   "confirmed": {
+    "match": 1,
+    "total": 2,
+    "pct": 50
+   },
+   "confirmed_typed_only": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   }
+  },
+  {
+   "app": "vampi",
+   "mode": "ai",
+   "scan_id": "1f9ca6f8-8af3-4fef-b5ea-16be2659947b",
+   "confirmed": {
+    "match": 1,
+    "total": 2,
+    "pct": 50
+   },
+   "confirmed_typed_only": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   }
+  },
+  {
+   "app": "juiceshop",
+   "mode": "fixed",
+   "scan_id": "37f005c2-a1aa-441b-b5d1-18de5b09a770",
+   "confirmed": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   },
+   "confirmed_typed_only": {
+    "match": 1,
+    "total": 1,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 3,
+    "total": 3,
+    "pct": 100
+   }
+  },
+  {
+   "app": "juiceshop",
+   "mode": "fixed",
+   "scan_id": "e883768e-4ab5-46ad-86af-f6239441c0f0",
+   "confirmed": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "confirmed_typed_only": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 5,
+    "total": 5,
+    "pct": 100
+   }
+  },
+  {
+   "app": "juiceshop",
+   "mode": "fixed",
+   "scan_id": "be36db8b-20aa-440b-a817-9e4814cdd17f",
+   "confirmed": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "confirmed_typed_only": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 5,
+    "total": 5,
+    "pct": 100
+   }
+  },
+  {
+   "app": "juiceshop",
+   "mode": "ai",
+   "scan_id": "15cd3c5e-612e-4129-a92b-e0233ead5616",
+   "confirmed": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "confirmed_typed_only": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 5,
+    "total": 5,
+    "pct": 100
+   }
+  },
+  {
+   "app": "juiceshop",
+   "mode": "ai",
+   "scan_id": "3e288bdb-11be-40d2-9b55-baa0c8841638",
+   "confirmed": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "confirmed_typed_only": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 5,
+    "total": 5,
+    "pct": 100
+   }
+  },
+  {
+   "app": "juiceshop",
+   "mode": "ai",
+   "scan_id": "15d39f5f-7ec9-4fd9-9232-dbcb015a714d",
+   "confirmed": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "confirmed_typed_only": {
+    "match": 2,
+    "total": 2,
+    "pct": 100
+   },
+   "raw_high_blackbox": {
+    "match": 5,
+    "total": 5,
+    "pct": 100
+   }
+  }
+ ]
+}
