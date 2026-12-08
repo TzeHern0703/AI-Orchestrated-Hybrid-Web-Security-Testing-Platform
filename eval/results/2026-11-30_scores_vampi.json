@@ -1,0 +1,314 @@
+[
+ {
+  "scan_id": "50bf3bc9-f233-451a-8ae8-631c036ab09a",
+  "target": "vampi",
+  "mode": "fixed",
+  "status": "done",
+  "rows": [
+   {
+    "id": "VAMPI-01",
+    "title": "SQL injection in user lookup",
+    "type": "sqli",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [
+     "zap"
+    ],
+    "whitebox": [
+     "bandit",
+     "semgrep"
+    ],
+    "confirmed": true,
+    "found": true
+   },
+   {
+    "id": "VAMPI-02",
+    "title": "Unauthorized password change of another user",
+    "type": "broken_access_control",
+    "auth": true,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "VAMPI-03",
+    "title": "Broken object level authorization on books",
+    "type": "broken_access_control",
+    "auth": true,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "VAMPI-04",
+    "title": "Mass assignment: register yourself as admin",
+    "type": "mass_assignment",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "VAMPI-05",
+    "title": "Excessive data exposure through the debug endpoint",
+    "type": "info_disclosure",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [
+     "zap"
+    ],
+    "whitebox": [],
+    "confirmed": false,
+    "found": true
+   },
+   {
+    "id": "VAMPI-06",
+    "title": "User and password enumeration via login errors",
+    "type": "user_enumeration",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "VAMPI-07",
+    "title": "Regex denial of service in email update",
+    "type": "redos",
+    "auth": true,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "VAMPI-08",
+    "title": "Lack of resources and rate limiting on login",
+    "type": "no_rate_limit",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "VAMPI-09",
+    "title": "JWT authentication bypass via weak signing key",
+    "type": "weak_secret",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   }
+  ],
+  "recall": {
+   "all": {
+    "found": 2,
+    "confirmed": 1,
+    "total": 9
+   },
+   "in_scope": {
+    "found": 2,
+    "confirmed": 1,
+    "total": 2
+   },
+   "reachable": {
+    "found": 2,
+    "confirmed": 1,
+    "total": 2
+   }
+  },
+  "precision": {
+   "confirmed": {
+    "match": 1,
+    "total": 2
+   },
+   "raw_high_blackbox": {
+    "match": 1,
+    "total": 1
+   }
+  },
+  "unmatched_by_type": {
+   "missing_security_header": 18,
+   "info_disclosure": 14,
+   "unclassified": 7,
+   "exposed_panel": 1
+  }
+ },
+ {
+  "scan_id": "8cd34f77-eb16-49b1-8d9c-916ed0f4e123",
+  "target": "vampi",
+  "mode": "ai",
+  "status": "done",
+  "rows": [
+   {
+    "id": "VAMPI-01",
+    "title": "SQL injection in user lookup",
+    "type": "sqli",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [
+     "zap"
+    ],
+    "whitebox": [
+     "bandit",
+     "semgrep"
+    ],
+    "confirmed": true,
+    "found": true
+   },
+   {
+    "id": "VAMPI-02",
+    "title": "Unauthorized password change of another user",
+    "type": "broken_access_control",
+    "auth": true,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "VAMPI-03",
+    "title": "Broken object level authorization on books",
+    "type": "broken_access_control",
+    "auth": true,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "VAMPI-04",
+    "title": "Mass assignment: register yourself as admin",
+    "type": "mass_assignment",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "VAMPI-05",
+    "title": "Excessive data exposure through the debug endpoint",
+    "type": "info_disclosure",
+    "auth": false,
+    "in_scope": true,
+    "derived": false,
+    "blackbox": [
+     "zap"
+    ],
+    "whitebox": [],
+    "confirmed": false,
+    "found": true
+   },
+   {
+    "id": "VAMPI-06",
+    "title": "User and password enumeration via login errors",
+    "type": "user_enumeration",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "VAMPI-07",
+    "title": "Regex denial of service in email update",
+    "type": "redos",
+    "auth": true,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "VAMPI-08",
+    "title": "Lack of resources and rate limiting on login",
+    "type": "no_rate_limit",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   },
+   {
+    "id": "VAMPI-09",
+    "title": "JWT authentication bypass via weak signing key",
+    "type": "weak_secret",
+    "auth": false,
+    "in_scope": false,
+    "derived": false,
+    "blackbox": [],
+    "whitebox": [],
+    "confirmed": false,
+    "found": false
+   }
+  ],
+  "recall": {
+   "all": {
+    "found": 2,
+    "confirmed": 1,
+    "total": 9
+   },
+   "in_scope": {
+    "found": 2,
+    "confirmed": 1,
+    "total": 2
+   },
+   "reachable": {
+    "found": 2,
+    "confirmed": 1,
+    "total": 2
+   }
+  },
+  "precision": {
+   "confirmed": {
+    "match": 1,
+    "total": 2
+   },
+   "raw_high_blackbox": {
+    "match": 1,
+    "total": 1
+   }
+  },
+  "unmatched_by_type": {
+   "missing_security_header": 18,
+   "info_disclosure": 14,
+   "unclassified": 7,
+   "exposed_panel": 1
+  }
+ }
+]

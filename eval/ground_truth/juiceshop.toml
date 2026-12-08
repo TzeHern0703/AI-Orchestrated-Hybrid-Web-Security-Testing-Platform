@@ -1,0 +1,588 @@
+# Answer key: OWASP Juice Shop v17.1.1 (the image tag the `juiceshop` service runs).
+#
+# Source of truth: the app's own challenge list (data/static/challenges.yml, 107 challenges)
+# and the source at the same tag (baked at /opt/sources/juice-shop). Where Juice Shop marks
+# the vulnerable line itself (`// vuln-code-snippet vuln-line <challenge>`), that line is
+# used; otherwise the line was located by reading the handler. Field meanings: see
+# vampi.toml / eval/score.py.
+#
+# How the key was built (fixed BEFORE looking at any scan result):
+#   * One entry per ROOT CAUSE, not per challenge. Several challenges exploit the same bug
+#     (e.g. five challenges use the login SQLi); `challenges` lists them all.
+#   * Only server-side vulnerabilities with an HTTP endpoint. Every challenge not covered by
+#     an entry is listed under [excluded] with the reason, so the 107 are fully accounted for.
+#   * `runtime_enabled = false`: the vulnerable code path is SWITCHED OFF in the running
+#     container. Juice Shop's `challenges.safetyMode: auto` detects Docker (checked in the
+#     running container: safetyMode=auto, isDocker=true) and disables its "Danger Zone"
+#     challenges; for those the handler checks `utils.isChallengeEnabled(...)` and takes a
+#     safe branch (sanitise / Number() / no eval). The vulnerable code is still in the SOURCE,
+#     so a white-box finding there is correct, but no black-box tool can (or should) confirm
+#     it: `whitebox_only` is the right correlation outcome for these entries.
+#     NOTE: this is decided per code path, not per challenge flag. XXE and Local File Read are
+#     flagged disabledEnv=Docker but their code is gated on a different (enabled) challenge
+#     or not gated at all, so they ARE live.
+#   * Consequence worth reporting: with Danger Zone off, every server-side XSS sink is
+#     sanitised (sanitizeSecure). The only live XSS is DOM XSS in the Angular frontend
+#     (excluded: client-side). So "ZAP finds no XSS on Juice Shop" is the CORRECT result for
+#     this deployment, not a miss.
+#   * Type = the platform class that names the root cause where one exists; otherwise a
+#     descriptive name (reported by the scorer as outside the taxonomy). Same vocabulary as
+#     vampi.toml / nodegoat.toml.
+#   * `endpoints = ["*"]` (app-wide) is used twice (JS-23 error handling, JS-25 JWT). That is
+#     a LENIENT match (any finding of that type anywhere counts); check those rows by hand.
+app = "juiceshop"
+version = "v17.1.1"
+documented_count = 46
+
+# ---------------------------------------------------------------------------- injection
+[[vuln]]
+id = "JS-01"
+title = "SQL injection in login"
+type = "sqli"
+endpoints = ["POST /rest/user/login"]
+params = ["email", "password"]
+files = ["routes/login.ts:36"]
+auth = false
+challenges = ["loginAdminChallenge", "loginBenderChallenge", "loginJimChallenge", "ghostLoginChallenge", "ephemeralAccountantChallenge"]
+evidence = "routes/login.ts:36 template-literal `SELECT * FROM Users WHERE email = '${req.body.email}' ...` (vuln-line marker)"
+
+[[vuln]]
+id = "JS-02"
+title = "SQL injection in product search"
+type = "sqli"
+endpoints = ["GET /rest/products/search"]
+params = ["q"]
+files = ["routes/search.ts:23"]
+auth = false
+challenges = ["unionSqlInjectionChallenge", "dbSchemaChallenge", "christmasSpecialChallenge", "twoFactorAuthUnsafeSecretStorageChallenge"]
+evidence = "routes/search.ts:23 template-literal `... name LIKE '%${criteria}%' ...` (vuln-line marker)"
+
+[[vuln]]
+id = "JS-03"
+title = "NoSQL injection in review update (multi-document update)"
+type = "nosqli"
+endpoints = ["PATCH /rest/products/reviews"]
+params = ["id"]
+files = ["routes/updateProductReviews.ts:18", "routes/updateProductReviews.ts:20"]
+auth = true
+challenges = ["noSqlReviewsChallenge"]
+evidence = "routes/updateProductReviews.ts:18 `{ _id: req.body.id }` (operator injection) with `{ multi: true }` on :20 (vuln-line markers); not gated"
+
+[[vuln]]
+id = "JS-04"
+title = "NoSQL $where injection in product reviews (sleep DoS)"
+type = "nosqli"
+endpoints = ["GET /rest/products/{id}/reviews"]
+params = ["id"]
+files = ["routes/showProductReviews.ts:34"]
+auth = false
+runtime_enabled = false
+challenges = ["noSqlCommandChallenge"]
+evidence = "routes/showProductReviews.ts:34 `$where: 'this.product == ' + id`; :30 casts id with Number() when the challenge is disabled (Docker)"
+
+[[vuln]]
+id = "JS-05"
+title = "NoSQL $where injection in order tracking"
+type = "nosqli"
+endpoints = ["GET /rest/track-order/{id}"]
+params = ["id"]
+files = ["routes/trackOrder.ts:17"]
+auth = false
+runtime_enabled = false
+challenges = ["noSqlOrdersChallenge"]
+evidence = "routes/trackOrder.ts:17 `$where: `this.orderId === '${id}'``; :14 strips id to [\\w-] when reflectedXssChallenge is disabled (Docker)"
+
+[[vuln]]
+id = "JS-06"
+title = "Server-side template injection / eval of username on the profile page"
+type = "ssti"
+endpoints = ["GET /profile", "POST /profile"]
+params = ["username"]
+files = ["routes/userProfile.ts:36"]
+auth = true
+runtime_enabled = false
+challenges = ["sstiChallenge", "usernameXssChallenge"]
+evidence = "routes/userProfile.ts:29-36 username matching #{...} is eval()'d, then compiled by pug (:56); gated on usernameXssChallenge (disabled in Docker -> escaped with '\\\\')"
+
+[[vuln]]
+id = "JS-07"
+title = "Remote code execution via B2B order lines (sandbox escape / DoS)"
+type = "rce"
+endpoints = ["POST /b2b/v2/orders"]
+params = ["orderLinesData"]
+files = ["routes/b2bOrder.ts:22"]
+auth = true
+runtime_enabled = false
+challenges = ["rceChallenge", "rceOccupyChallenge"]
+evidence = "routes/b2bOrder.ts:22 `vm.runInContext('safeEval(orderLinesData)', ...)`; whole branch gated on :17 (disabled in Docker)"
+
+[[vuln]]
+id = "JS-08"
+title = "Code injection into the chatbot via username"
+type = "rce"
+endpoints = ["POST /rest/chatbot/respond"]
+params = ["query"]
+files = ["routes/chatbot.ts:146"]
+auth = true
+challenges = ["killChatbotChallenge"]
+evidence = "routes/chatbot.ts:141-146 `bot.addUser(id, req.body.query)`; juicy-chat-bot builds JS source from it and runs it in a vm; not gated"
+
+[[vuln]]
+id = "JS-09"
+title = "XML external entities in the (deprecated) B2B XML upload"
+type = "xxe"
+endpoints = ["POST /file-upload"]
+params = ["file"]
+files = ["routes/fileUpload.ts:80"]
+auth = false
+challenges = ["xxeFileDisclosureChallenge", "xxeDosChallenge", "deprecatedInterfaceChallenge"]
+evidence = "routes/fileUpload.ts:80 `libxml.parseXml(data, { noent: true })`; gated on deprecatedInterfaceChallenge (:75), which is NOT Docker-disabled, so live. Route has no auth (server.ts:295)"
+
+# ---------------------------------------------------------------------------- XSS (all sinks sanitised in Docker)
+[[vuln]]
+id = "JS-10"
+title = "Reflected XSS via order tracking id"
+type = "xss"
+endpoints = ["GET /rest/track-order/{id}"]
+params = ["id"]
+files = ["routes/trackOrder.ts:21"]
+auth = false
+runtime_enabled = false
+challenges = ["reflectedXssChallenge"]
+evidence = "routes/trackOrder.ts:21 echoes id as orderId; :14 strips it to [\\w-] when the challenge is disabled (Docker)"
+
+[[vuln]]
+id = "JS-11"
+title = "Persisted XSS via user email at registration (API only)"
+type = "xss"
+endpoints = ["POST /api/Users"]
+params = ["email"]
+files = ["models/user.ts:61"]
+auth = false
+runtime_enabled = false
+challenges = ["persistedXssUserChallenge"]
+evidence = "models/user.ts:61-69 email stored unsanitised only when the challenge is enabled; otherwise sanitizeSecure"
+
+[[vuln]]
+id = "JS-12"
+title = "Persisted XSS via feedback comment (sanitize-html 1.4.2 bypass)"
+type = "xss"
+endpoints = ["POST /api/Feedbacks"]
+params = ["comment"]
+files = ["models/feedback.ts:44"]
+auth = false
+runtime_enabled = false
+challenges = ["persistedXssFeedbackChallenge"]
+evidence = "models/feedback.ts:44-45 weak sanitizeHtml (sanitize-html 1.4.2, package.json:174) only when enabled; otherwise sanitizeSecure (:53)"
+
+[[vuln]]
+id = "JS-13"
+title = "Persisted XSS via product description (RESTful API)"
+type = "xss"
+endpoints = ["PUT /api/Products/{id}"]
+params = ["description"]
+files = ["models/product.ts:46"]
+auth = false
+runtime_enabled = false
+challenges = ["restfulXssChallenge"]
+evidence = "models/product.ts:46 description stored raw only when enabled; otherwise sanitizeSecure (:54)"
+
+[[vuln]]
+id = "JS-14"
+title = "Persisted XSS via True-Client-IP header"
+type = "xss"
+endpoints = ["GET /rest/saveLoginIp"]
+params = ["True-Client-IP"]
+files = ["routes/saveLoginIp.ts:19"]
+auth = true
+runtime_enabled = false
+challenges = ["httpHeaderXssChallenge"]
+evidence = "routes/saveLoginIp.ts:19 header stored; sanitised on :23 when the challenge is disabled (Docker)"
+
+# ---------------------------------------------------------------------------- file / path / request handling
+[[vuln]]
+id = "JS-15"
+title = "Arbitrary file write via zip slip in the complaint upload"
+type = "path_traversal"
+endpoints = ["POST /file-upload"]
+params = ["file"]
+files = ["routes/fileUpload.ts:39", "routes/fileUpload.ts:42"]
+auth = false
+runtime_enabled = false
+challenges = ["fileWriteChallenge", "videoXssChallenge"]
+evidence = "routes/fileUpload.ts:39-42 zip entry path joined unchecked into uploads/complaints/; gated on :26 (disabled in Docker). videoXss needs this write"
+
+[[vuln]]
+id = "JS-16"
+title = "Local file read via the data-erasure `layout` parameter"
+type = "file_inclusion"
+endpoints = ["POST /dataerasure"]
+params = ["layout"]
+files = ["routes/dataErasure.ts:69", "routes/dataErasure.ts:72"]
+auth = true
+challenges = ["lfrChallenge"]
+evidence = "routes/dataErasure.ts:69-72 `res.render(..., { ...req.body })` with a user-chosen layout path (weak denylist on :70); not gated, so live despite disabledEnv=Docker"
+
+[[vuln]]
+id = "JS-17"
+title = "Server-side request forgery via profile image URL"
+type = "ssrf"
+endpoints = ["POST /profile/image/url"]
+params = ["imageUrl"]
+files = ["routes/profileImageUrlUpload.ts:23"]
+auth = true
+challenges = ["ssrfChallenge"]
+evidence = "routes/profileImageUrlUpload.ts:22-23 `request.get(url)` on the user-supplied imageUrl"
+
+[[vuln]]
+id = "JS-18"
+title = "Open redirect: allowlist checked with includes()"
+type = "open_redirect"
+endpoints = ["GET /redirect"]
+params = ["to"]
+files = ["lib/insecurity.ts:138", "lib/insecurity.ts:127", "routes/redirect.ts:19"]
+auth = false
+challenges = ["redirectChallenge", "redirectCryptoCurrencyChallenge"]
+evidence = "lib/insecurity.ts:138 `url.includes(allowedUrl)` (vuln-line marker); outdated crypto entries :126-128 (marker); routes/redirect.ts:19 res.redirect(toUrl)"
+
+# ---------------------------------------------------------------------------- information disclosure
+[[vuln]]
+id = "JS-19"
+title = "Directory listing of /ftp exposing confidential documents"
+type = "directory_listing"
+endpoints = ["GET /ftp"]
+files = ["server.ts:260"]
+auth = false
+challenges = ["directoryListingChallenge"]
+evidence = "server.ts:260 `serveIndex('ftp')` (vuln-line marker); robots.txt even names it (server.ts:218)"
+
+[[vuln]]
+id = "JS-20"
+title = "Poison null byte bypasses the /ftp file-type allowlist (backup files)"
+type = "info_disclosure"
+endpoints = ["GET /ftp/{file}"]
+params = ["file"]
+files = ["routes/fileServer.ts:27", "routes/fileServer.ts:28"]
+auth = false
+challenges = ["forgottenDevBackupChallenge", "forgottenBackupChallenge", "misplacedSignatureFileChallenge", "nullByteChallenge", "easterEggLevelOneChallenge"]
+evidence = "routes/fileServer.ts:27 checks the .md/.pdf suffix BEFORE :28 cutOffPoisonNullByte, so `x.bak%2500.md` passes"
+
+[[vuln]]
+id = "JS-21"
+title = "Access logs exposed with directory listing"
+type = "directory_listing"
+endpoints = ["GET /support/logs", "GET /support/logs/{file}"]
+files = ["server.ts:272", "server.ts:274"]
+auth = false
+challenges = ["accessLogDisclosureChallenge"]
+evidence = "server.ts:272 `serveIndex('logs')` and :274 logFileServer (vuln-line markers)"
+
+[[vuln]]
+id = "JS-22"
+title = "Prometheus metrics exposed without authentication"
+type = "info_disclosure"
+endpoints = ["GET /metrics"]
+files = ["server.ts:691"]
+auth = false
+challenges = ["exposedMetricsChallenge"]
+evidence = "server.ts:691 `app.get('/metrics', metrics.serveMetrics())` (vuln-line marker)"
+
+[[vuln]]
+id = "JS-23"
+title = "Verbose error pages with stack traces"
+type = "info_disclosure"
+endpoints = ["*"]
+files = ["server.ts:648"]
+auth = false
+challenges = ["errorHandlingChallenge"]
+evidence = "server.ts:648 `app.use(errorhandler())` renders full errors app-wide (LENIENT `*` match: check by hand)"
+
+[[vuln]]
+id = "JS-24"
+title = "User data leak via JSONP callback on whoami"
+type = "info_disclosure"
+endpoints = ["GET /rest/user/whoami"]
+params = ["callback"]
+files = ["routes/currentUser.ts:28"]
+auth = true
+challenges = ["emailLeakChallenge"]
+evidence = "routes/currentUser.ts:24-28 `res.jsonp(response)` when ?callback= is given (cross-origin read of the victim's email)"
+
+# ---------------------------------------------------------------------------- authentication
+[[vuln]]
+id = "JS-25"
+title = "JWT verification accepts unsigned (alg=none) and HS256-with-public-key tokens"
+type = "auth_bypass"
+endpoints = ["*"]
+files = ["lib/insecurity.ts:54", "lib/insecurity.ts:57"]
+auth = false
+challenges = ["jwtUnsignedChallenge", "jwtForgedChallenge"]
+evidence = "lib/insecurity.ts:54 express-jwt 0.1.3 and :57 jws.verify with jsonwebtoken 0.4.0 (package.json:133,155) accept alg none / key confusion (LENIENT `*` match: check by hand)"
+
+[[vuln]]
+id = "JS-26"
+title = "Weak admin password (admin123), unsalted MD5 hashing"
+type = "weak_credentials"
+endpoints = ["POST /rest/user/login"]
+params = ["email", "password"]
+files = ["models/user.ts:77"]
+auth = false
+challenges = ["weakPasswordChallenge"]
+evidence = "models/user.ts:77 `security.hash(clearTextPassword)` = MD5 (lib/insecurity.ts:43) (vuln-line marker); admin@juice-sh.op / admin123"
+
+[[vuln]]
+id = "JS-27"
+title = "Password change without the current password (GET, CSRF-able)"
+type = "broken_authentication"
+endpoints = ["GET /rest/user/change-password"]
+params = ["current", "new", "repeat"]
+files = ["routes/changePassword.ts:28"]
+auth = true
+challenges = ["changePasswordBenderChallenge"]
+evidence = "routes/changePassword.ts:28 current password is only checked `if (currentPassword && ...)`, so omitting it skips the check"
+
+[[vuln]]
+id = "JS-28"
+title = "Cross-site request forgery on profile update"
+type = "csrf"
+endpoints = ["POST /profile"]
+params = ["username"]
+files = ["routes/updateUserProfile.ts:27"]
+auth = true
+challenges = ["csrfChallenge"]
+evidence = "routes/updateUserProfile.ts:17-27 updates username from a cookie-authenticated form POST, no CSRF token or origin check"
+
+[[vuln]]
+id = "JS-29"
+title = "Rate limit on password reset bypassed with X-Forwarded-For"
+type = "no_rate_limit"
+endpoints = ["POST /rest/user/reset-password"]
+files = ["server.ts:330"]
+auth = false
+challenges = ["resetPasswordMortyChallenge"]
+evidence = "server.ts:330 keyGenerator `headers['X-Forwarded-For'] ?? ip` (vuln-line marker) with trust proxy (:326)"
+
+[[vuln]]
+id = "JS-30"
+title = "Reusable CAPTCHA on feedback (anti-automation bypass)"
+type = "no_rate_limit"
+endpoints = ["POST /api/Feedbacks"]
+params = ["captchaId", "captcha"]
+files = ["routes/captcha.ts:38"]
+auth = false
+challenges = ["captchaBypassChallenge"]
+evidence = "routes/captcha.ts:37-38 accepts any stored captchaId+answer pair; a solved captcha is never invalidated"
+
+# ---------------------------------------------------------------------------- access control
+[[vuln]]
+id = "JS-31"
+title = "Product update without authorization"
+type = "broken_access_control"
+endpoints = ["PUT /api/Products/{id}"]
+files = ["server.ts:353"]
+auth = false
+challenges = ["changeProductChallenge"]
+evidence = "server.ts:353 the isAuthorized() guard for PUT /api/Products/:id is commented out (vuln-line marker)"
+
+[[vuln]]
+id = "JS-32"
+title = "Register as admin via the role field"
+type = "mass_assignment"
+endpoints = ["POST /api/Users"]
+params = ["role"]
+files = ["server.ts:487"]
+auth = false
+challenges = ["registerAdminChallenge"]
+evidence = "server.ts:487 finale create hook takes the request body as is, including role (vuln-line marker)"
+
+[[vuln]]
+id = "JS-33"
+title = "View another user's basket (IDOR)"
+type = "broken_access_control"
+endpoints = ["GET /rest/basket/{id}"]
+params = ["id"]
+files = ["routes/basket.ts:18"]
+auth = true
+challenges = ["basketAccessChallenge"]
+evidence = "routes/basket.ts:17-18 loads the basket by URL id with no ownership check"
+
+[[vuln]]
+id = "JS-34"
+title = "Add items to another user's basket (HTTP parameter pollution)"
+type = "broken_access_control"
+endpoints = ["POST /api/BasketItems"]
+params = ["BasketId"]
+files = ["routes/basketItems.ts:42"]
+auth = true
+challenges = ["basketManipulateChallenge"]
+evidence = "routes/basketItems.ts:29-42 checks the FIRST BasketId but uses the LAST one"
+
+[[vuln]]
+id = "JS-35"
+title = "Post feedback in another user's name"
+type = "broken_access_control"
+endpoints = ["POST /api/Feedbacks"]
+params = ["UserId"]
+files = ["server.ts:380"]
+auth = false
+challenges = ["forgedFeedbackChallenge"]
+evidence = "server.ts:380-384 only challenge checks run before finale's create, which trusts the client UserId"
+
+[[vuln]]
+id = "JS-36"
+title = "Edit another user's product review"
+type = "broken_access_control"
+endpoints = ["PATCH /rest/products/reviews"]
+params = ["id"]
+files = ["routes/updateProductReviews.ts:16"]
+auth = true
+challenges = ["forgedReviewChallenge"]
+evidence = "routes/updateProductReviews.ts:16-18 the logged-in user is read but never compared with the review's author (vuln-line marker)"
+
+[[vuln]]
+id = "JS-37"
+title = "Any logged-in user can delete any feedback"
+type = "broken_access_control"
+endpoints = ["DELETE /api/Feedbacks/{id}"]
+params = ["id"]
+files = ["server.ts:344"]
+auth = true
+challenges = ["feedbackChallenge"]
+evidence = "server.ts:344 /api/Feedbacks/:id only requires isAuthorized(), no admin role"
+
+[[vuln]]
+id = "JS-38"
+title = "Data export returns other users' orders (vowel-masked email match)"
+type = "broken_access_control"
+endpoints = ["POST /rest/user/data-export"]
+files = ["routes/dataExport.ts:21", "routes/dataExport.ts:61"]
+auth = true
+challenges = ["dataExportChallenge"]
+evidence = "routes/dataExport.ts:21 masks vowels in the email, :61 finds orders by that mask, so a look-alike email gets someone else's orders"
+
+# ---------------------------------------------------------------------------- business logic / input validation
+[[vuln]]
+id = "JS-39"
+title = "Race condition: like a review many times"
+type = "race_condition"
+endpoints = ["POST /rest/products/reviews"]
+params = ["id"]
+files = ["routes/likeProductReviews.ts:23"]
+auth = true
+challenges = ["timingAttackChallenge"]
+evidence = "routes/likeProductReviews.ts:23-26 check `!likedBy.includes(...)` then $inc, with an artificial wait between check and record"
+
+[[vuln]]
+id = "JS-40"
+title = "Registration accepts empty and mismatched passwords"
+type = "input_validation"
+endpoints = ["POST /api/Users"]
+params = ["email", "password", "passwordRepeat"]
+files = ["server.ts:386"]
+auth = false
+challenges = ["emptyUserRegistration", "passwordRepeatChallenge"]
+evidence = "server.ts:386-396 only trims fields; nothing rejects empty email/password or passwordRepeat != password"
+
+[[vuln]]
+id = "JS-41"
+title = "Feedback accepts a zero-star rating"
+type = "input_validation"
+endpoints = ["POST /api/Feedbacks"]
+params = ["rating"]
+files = ["models/feedback.ts:61"]
+auth = false
+challenges = ["zeroStarsChallenge"]
+evidence = "models/feedback.ts:61-62 rating setter stores any value (no 1-5 range)"
+
+[[vuln]]
+id = "JS-42"
+title = "Negative basket quantities give a negative order total"
+type = "business_logic"
+endpoints = ["PUT /api/BasketItems/{id}", "POST /rest/basket/{id}/checkout"]
+params = ["quantity"]
+files = ["routes/basketItems.ts:91"]
+auth = true
+challenges = ["negativeOrderChallenge"]
+evidence = "routes/basketItems.ts:91-92 only upper limits are checked; routes/order.ts:85 multiplies by the negative quantity"
+
+[[vuln]]
+id = "JS-43"
+title = "Expired coupon accepted with a client-supplied date"
+type = "business_logic"
+endpoints = ["POST /rest/basket/{id}/checkout"]
+params = ["couponData"]
+files = ["routes/order.ts:189"]
+auth = true
+challenges = ["manipulateClockChallenge"]
+evidence = "routes/order.ts:184-191 coupon validity compares against the date inside client-sent couponData"
+
+[[vuln]]
+id = "JS-44"
+title = "Deluxe membership without payment"
+type = "business_logic"
+endpoints = ["POST /rest/deluxe-membership"]
+params = ["paymentMode"]
+files = ["routes/deluxe.ts:24"]
+auth = true
+challenges = ["freeDeluxeChallenge"]
+evidence = "routes/deluxe.ts:24-44 only 'wallet' and 'card' are checked; any other paymentMode skips payment"
+
+[[vuln]]
+id = "JS-45"
+title = "Upload size and type limits enforced only client-side"
+type = "input_validation"
+endpoints = ["POST /file-upload"]
+params = ["file"]
+files = ["routes/fileUpload.ts:57", "routes/fileUpload.ts:64"]
+auth = false
+challenges = ["uploadSizeChallenge", "uploadTypeChallenge"]
+evidence = "routes/fileUpload.ts:57-70 size and type are only recorded for the challenge, never rejected"
+
+[[vuln]]
+id = "JS-46"
+title = "Forgeable discount coupons (z85-encoded, no signature)"
+type = "weak_crypto"
+endpoints = ["PUT /rest/basket/{id}/coupon/{coupon}"]
+params = ["coupon"]
+files = ["lib/insecurity.ts:99"]
+auth = true
+challenges = ["forgedCouponChallenge"]
+evidence = "lib/insecurity.ts:99-100 coupon = z85(MMMYY-discount), reversible and unsigned"
+
+# ---------------------------------------------------------------------------- derived (not a challenge)
+[[vuln]]
+id = "JS-D1"
+title = "Hardcoded RSA private key signs every JWT"
+type = "weak_secret"
+endpoints = []
+files = ["lib/insecurity.ts:23"]
+auth = false
+derived = true   # no challenge of its own: found by reading the source (anyone with it can mint tokens)
+challenges = []
+evidence = "lib/insecurity.ts:23 `const privateKey = '-----BEGIN RSA PRIVATE KEY-----...'`, used by authorize() on :56"
+
+# ---------------------------------------------------------------------------- not in the key
+# Every challenge from challenges.yml that no entry above covers, by reason.
+[excluded]
+client_side_only = [
+  "localXssChallenge", "xssBonusChallenge", "adminSectionChallenge", "scoreBoardChallenge",
+  "web3SandboxChallenge", "tokenSaleChallenge", "missingEncodingChallenge", "svgInjectionChallenge",
+  "extraLanguageChallenge", "closeNotificationsChallenge", "privacyPolicyChallenge",
+]
+osint_or_guessing = [
+  "resetPasswordJimChallenge", "resetPasswordBenderChallenge", "resetPasswordBjoernChallenge",
+  "resetPasswordBjoernOwaspChallenge", "resetPasswordUvoginChallenge", "loginAmyChallenge",
+  "loginRapperChallenge", "loginSupportChallenge", "oauthUserPasswordChallenge",
+  "dlpPasswordSprayingChallenge", "dlpPastebinDataLeakChallenge", "geoStalkingMetaChallenge",
+  "geoStalkingVisualChallenge", "retrieveBlueprintChallenge",
+]
+answer_via_feedback_no_endpoint = [
+  "knownVulnerableComponentChallenge", "typosquattingNpmChallenge", "typosquattingAngularChallenge",
+  "supplyChainAttackChallenge", "weirdCryptoChallenge",
+]
+puzzle_or_easter_egg = [
+  "easterEggLevelTwoChallenge", "premiumPaywallChallenge", "privacyPolicyProofChallenge",
+  "hiddenImageChallenge", "continueCodeChallenge", "bullyChatbotChallenge",
+  "securityPolicyChallenge", "csafChallenge",
+]
+web3 = ["nftUnlockChallenge", "nftMintChallenge", "web3WalletChallenge"]

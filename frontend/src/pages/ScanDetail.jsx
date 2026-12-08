@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, Link, useSearchParams } from 'react-router-dom'
-import { getScan, getWire, pcapUrl } from '../api.js'
+import { getScan, getWire, pcapUrl, cancelScan } from '../api.js'
 import {
   PipelineFlow, SeverityTable, TypeBars, FpReduction, CorrelationGraph, Methodology,
   FindingDrawer, useDrawer, AiTerminal, TrafficView, WireView, ResultReport,
@@ -67,9 +67,19 @@ export default function ScanDetail() {
   const [scan, setScan] = useState(null)
   const [error, setError] = useState(null)
   const [hepuOpen, setHepuOpen] = useState(false)
+  const [canceling, setCanceling] = useState(false)
   const drawer = useDrawer()
   const [seen, markSeen] = useSeen(id)
   const openFinding = (f) => { markSeen(f.id); drawer.open(f) }
+
+  async function cancel() {
+    if (!window.confirm('Cancel this scan? Findings from tools that already finished are kept.')) return
+    setCanceling(true); setError(null)
+    try {
+      await cancelScan(id)
+      setScan(await getScan(id)) // reflect the new status immediately
+    } catch (e) { setError(e.message) } finally { setCanceling(false) }
+  }
 
   useEffect(() => {
     let timer
@@ -122,6 +132,11 @@ export default function ScanDetail() {
         </div>
         <div className="head-actions">
           <StatusPill status={scan.status} />
+          {running && (
+            <button className="btn btn-ghost" onClick={cancel} disabled={canceling}>
+              {canceling ? 'Cancelling…' : 'Cancel scan'}
+            </button>
+          )}
           <button className="btn btn-hepu" onClick={() => setHepuOpen((o) => !o)}>
             <span className="hepu-avatar sm" aria-hidden>H</span> {hepuOpen ? 'Close Hepu' : 'Ask Hepu'}
           </button>

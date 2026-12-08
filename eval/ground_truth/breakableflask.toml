@@ -1,0 +1,113 @@
+# Answer key: Breakable Flask (stephenbradshaw/breakableflask) at the pinned commit.
+#
+# A fresh HELD-OUT target: a small single-file vulnerable Flask app the platform's rules and
+# bridges were NOT tuned on (RQ2 generalisation). Chosen because its SQLi is CLASSIC and
+# tool-detectable (unlike the DUCTF CTF challenge, whose trick SQLi evades sqlmap) and it is
+# MIT-licensed.
+#
+# Source of truth: the app's own `vulnerability_index.md` (8 numbered vulns, each tied to a
+# route) + `main.py` read at the pinned commit. Every line number below was read from that
+# main.py (the same file baked at /opt/sources/breakableflask).
+#
+# Field meanings: see vampi.toml / eval/score.py.
+#   - All vulns are UNAUTHENTICATED (auth=false): the app has no login gate except the JWT
+#     route itself, which you forge rather than log into. So every in-scope vuln is "reachable".
+#   - file_path is "main.py" for ALL entries (single-file app). The Flask-decorator bridge maps
+#     main.py -> all its @app.route endpoints, so correlation joins on type+endpoint; the match
+#     is still per-type (each vuln type sits at one endpoint here).
+app = "breakableflask"
+commit = "553e8b2f51c14f259f565d5df478339c366a9172"
+documented_count = 8
+
+# ------------------------------------------------------------------ in-taxonomy (detectable)
+[[vuln]]
+id = "BF-01"
+title = "SQL injection in the product/services category filter"
+type = "sqli"
+endpoints = ["GET /listservices"]
+params = ["category"]
+files = ["main.py:484"]
+auth = false
+evidence = "main.py:481 `where = \" WHERE {} = '{}'\".format(param, category)` then :484 cursor.execute(...). Classic single-quoted string-built query on SQLite; errors returned to the client (:487) so error-based too."
+
+[[vuln]]
+id = "BF-02"
+title = "OS command injection in the DNS lookup"
+type = "command_injection"
+endpoints = ["POST /lookup"]
+params = ["address"]
+files = ["main.py:360", "main.py:172"]
+auth = false
+evidence = "main.py:360 `rp(\"nslookup \" + address)` -> :172 `popen(command).read()`; the address is concatenated into a shell command unescaped."
+
+[[vuln]]
+id = "BF-03"
+title = "Python code injection via expression evaluation"
+type = "rce"
+endpoints = ["POST /evaluate"]
+params = ["expression"]
+files = ["main.py:379"]
+auth = false
+evidence = "main.py:379 `str(eval(expression))` on the user-supplied expression."
+
+[[vuln]]
+id = "BF-04"
+title = "XML external entity injection in the XML parser"
+type = "xxe"
+endpoints = ["POST /xml"]
+params = ["xml"]
+files = ["main.py:399"]
+auth = false
+evidence = "main.py:397 `etree.XMLParser(no_network=False, load_dtd=True, huge_tree=True)` then :399 etree.fromstring on user XML -> external entities resolved."
+
+[[vuln]]
+id = "BF-05"
+title = "Server-side template injection in the personalised greeting"
+type = "ssti"
+endpoints = ["POST /sayhi"]
+params = ["name"]
+files = ["main.py:468"]
+auth = false
+evidence = "main.py:454 the name is %-formatted into `template`, then :468 render_template_string(template) evaluates it as a Jinja2 template."
+
+[[vuln]]
+id = "BF-06"
+title = "JWT authentication bypass (alg=none and RS256/HS256 confusion)"
+type = "auth_bypass"
+endpoints = ["GET /user"]
+files = ["main.py:267", "main.py:242"]
+auth = false
+evidence = "main.py:267 verify_token() trusts the token's own `alg` (ALLOWED_ALGORITHMS includes 'None'); :242 verify_token_none accepts an empty signature. Admin reachable by forging a token. Needs a crafted token, so black-box scanners are not expected to find it."
+
+# ------------------------------------------------------------------ out of taxonomy
+[[vuln]]
+id = "BF-07"
+title = "Insecure deserialization of the cookie value (pickle)"
+type = "insecure_deserialization"
+endpoints = ["GET /cookie", "POST /cookie"]
+params = ["value"]
+files = ["main.py:329"]
+auth = false
+evidence = "main.py:329 `pickle.loads(b64decode(request.cookies['value']))` on an attacker-controlled cookie -> arbitrary object instantiation / RCE. No platform type for deserialization."
+
+[[vuln]]
+id = "BF-08"
+title = "Padding oracle in the config value decryptor"
+type = "padding_oracle"
+endpoints = ["GET /config"]
+params = ["key"]
+files = ["main.py:431", "main.py:140"]
+auth = false
+evidence = "main.py:431 decrypt(kv, KEY) then :140 unpad() raises 'Bad padding', and :433 returns str(e) to the client - a distinguishable padding error (AES-CBC oracle). No platform type for this."
+
+# ------------------------------------------------------------------ derived (not in the index)
+[[vuln]]
+id = "BF-D1"
+title = "Reflected XSS via the cookie value echo"
+type = "xss"
+endpoints = ["POST /cookie"]
+params = ["value"]
+files = ["main.py:334"]
+auth = false
+derived = true   # not one of the author's 8 numbered vulns: the POSTed value is echoed unescaped
+evidence = "main.py:326 cookieValue = request.form['value'] (raw), echoed into HTML at :334 `str(cookieValue)` with no escaping -> reflected XSS. May surface where the server-side Semgrep ruleset does not, so expect it black-box-only."

@@ -35,7 +35,14 @@ How the repo enforces this. Keep every one of these in place:
   (the only service on `edge`) forwards them to the host Ollama (`OLLAMA_URL`,
   `host.docker.internal:11434`) and nothing else — a fixed upstream, not an open proxy (no
   SSRF). So the single LLM egress point is the backend, exactly the "future LLM API egress"
-  `edge` was reserved for; the worker, tools and targets stay sealed. The AI only chooses
+  `edge` was reserved for; the worker, tools and targets stay sealed. **The cloud path
+  (Groq, Phase 5b) keeps this invariant:** `LLM_PROVIDER=groq` makes the worker POST to the
+  proxy's `/internal/llm/openai` instead, which forwards to ONE fixed upstream
+  (`GROQ_BASE_URL`, `api.groq.com`) and attaches `GROQ_API_KEY` **on the backend** — still a
+  fixed-destination forwarder, not an open proxy. The key is set only on the backend
+  service (the egress point); the worker never holds it and cannot reach `api.groq.com`
+  (verified: worker→Groq is refused, backend→Groq connects). Still the single egress point;
+  the worker/tools/targets stay sealed with no internet. The AI only chooses
   among existing wrappers and can't change the target or bypass `run()`; tool output is fed
   back as DATA, never instructions (prompt-injection resistant). The hard guards hold
   regardless of what the model says.
@@ -492,9 +499,15 @@ backend/
   - **Decision log:** every step (AI-chosen or fallback) records `{step, action, reason,
     tool, outcome, source: ai|fallback}` → `scans.decision_log` (migration 0007), in
     `GET /scans/{id}`. Thesis evidence + debugging.
-  - **LLM interface** (`core/llm/`): provider-agnostic `LLMClient.chat(messages, tools)`;
-    `OllamaClient` (local `qwen2.5:7b`, `OLLAMA_MODEL`) talks to the backend proxy, so cloud
-    providers (Phase 5b) are a config swap with no orchestrator/engine change.
+  - **LLM interface** (`core/llm/`): provider-agnostic `LLMClient.chat(messages, tools)`.
+    `LLM_PROVIDER` selects it per run (`_build_llm` in `tasks.py`): `OllamaClient` (local
+    `qwen2.5:7b`, `OLLAMA_MODEL`, via `/internal/llm/chat`) or `GroqClient` (cloud,
+    OpenAI-compatible, `GROQ_MODEL` default `llama-3.3-70b-versatile`, via
+    `/internal/llm/openai`). Both normalise their reply into the same `LLMResponse`, so the
+    orchestrator and engine are unchanged — a provider is a config swap. The local 7B is too
+    slow on a CPU-only host (it times out → fallback), so **Groq is what makes a genuine
+    LLM-driven run possible for RQ3**. `GroqClient` parses OpenAI tool-calls (arguments
+    arrive as a JSON string, decoded here; the orchestrator ignores args anyway).
 - **Dashboard** (`frontend/`, Phase 6): a React/Vite management UI, read/trigger only over the
   EXISTING API — it adds NO engine/orchestrator/tool/correlation behaviour. It runs as the
   `frontend` compose service (Vite dev server) on a new **`web`** bridge network shared with the
@@ -687,9 +700,78 @@ Gotchas:
     order (mostly with empty reasons), and ZAP's request count halved, likely CPU contention
     with the local 7B model + spider nondeterminism. Needs repeated runs.
   - Any fix to the bridge/rules after this is POST-HOC and must be reported as such.
-- **Next (Phase 5b):** cloud LLM providers (Qwen/DeepSeek/Claude/GPT) behind the same
-  `LLMClient`; then Bandit for a Python target, React frontend, authenticated ZAP; a Phase 7
-  eval comparing `ai` vs `fixed`.
+- **Phase 7a (in progress): ground-truth evaluation.** `eval/ground_truth/<app>.toml` = an
+  answer key per app, built ONLY from the app's own docs + its source at the pinned commit
+  (every entry cites file:line evidence). `eval/score.py` (stdlib, host Python 3.11+) scores
+  scans from the API: per-vuln black-box/white-box/confirmed, recall (all / in-scope = types
+  the platform has a class for / reachable = in-scope and no login needed), precision of
+  confirmed correlations vs raw high-severity black-box. Unmatched findings are listed for
+  manual review, never auto-counted as false positives. Tests: `python -m unittest eval/test_score.py`.
+  - Keys so far: vampi (9 documented), nodegoat (16 documented + 1 derived: reflected XSS
+    in login/signup, same root cause as A3), juiceshop (46 documented + 1 derived; one entry
+    per ROOT CAUSE, so all 107 challenges map to an entry or to `[excluded]` with a reason).
+    The Juice Shop key records `runtime_enabled=false` for the 10 "Danger Zone" code paths
+    Docker disables (`safetyMode:auto`), so the fairest denominator excludes code that is
+    off at runtime; the scorer's "reachable" now also drops those.
+  - First scores (`eval/results/2026-11-30_scores_*.json`): VAmPI recall 2/9 all, 2/2
+    in-scope; NodeGoat fixed 4/17 all, 4/7 in-scope, 0 confirmed; Juice Shop fixed & ai both
+    5/47 all, 5/11 reachable, confirmed precision 2/2 (the login & search sqli). Most
+    documented vulns are outside the taxonomy (access control, mass assignment, business
+    logic, ...). NOTE two Juice Shop rows need manual correction (they cancel out): JS-23
+    error-handling is a lenient `*` match credited to unrelated info_disclosure findings, and
+    JS-19 `/ftp` is a real hit the scorer misses because gobuster typed it `info_disclosure`
+    not `directory_listing`.
+  - **Found a false confirmation in the engine:** on VAmPI, ZAP `unclassified` (POST
+    /users/v1/login) + Bandit `unclassified` (config.py:13, really the weak JWT key) were
+    "confirmed" only because they share the FALLBACK type and the flask bridge maps config.py
+    (imported by every view) to every endpoint. So VAmPI confirmed precision = 1/2. Not fixed
+    yet (engine change = post-hoc; user's decision). Hardcoded secrets have no type.
+  - ZAP names OpenAPI path params `«username»` in `http_param` (the scorer normalises it).
+- **Phase 8d (done): second held-out app — Breakable Flask (a plain-Flask target).**
+  `stephenbradshaw/breakableflask` (MIT, pinned commit `553e8b2f`) as a 4th target: a single-file
+  Flask app with a CLASSIC, tool-detectable SQLi (+ OS command injection, `eval` RCE, XXE, SSTI,
+  JWT bypass, pickle, padding oracle). Chosen over a picoCTF/DUCTF CTF challenge because CTF
+  trick-SQLi evades sqlmap (puzzles, not scanner food) and CTF challenges often have no licence.
+  Sealed like every target (`lab` only, no `ports:`, + `sniffer-breakableflask`); source baked at
+  `/opt/sources/breakableflask`.
+  - **New 4th bridge `FlaskRouteBridge` (`flask_decorator`, `bridges/flask_route.py`):** parses
+    `@app.route(...)` decorators with `ast` -> {source file: endpoints}. Engine UNCHANGED (4th
+    bridge behind the same interface). Known limit: a single-file app maps `main.py` -> ALL its
+    endpoints (file granularity), so it over-maps; per-type confirmation still holds because the
+    join is type+endpoint. Config: `target_bridges` += `breakableflask=flask_decorator`,
+    `target_languages` += python, `target_sources`/`LAB_*` updated.
+  - **Result (`eval/ground_truth/breakableflask.toml`, 8 documented + 1 derived; scores in
+    `eval/results/2026-11-30_scores_breakableflask.json`):** fixed scan recall 4/9 all, 4/7
+    reachable, **2 CONFIRMED** (`sqli` main.py:484 via ZAP+sqlmap+Bandit; `command_injection`
+    main.py:172 via ZAP+Bandit), **confirmed precision 2/2 (100%) vs raw high-sev black-box 5/10
+    (50%)**. This is the RQ2 win: held-out NodeGoat (frozen) got 0 confirmed; breakableflask gets
+    2 once the Flask bridge is added (the bridge was the missing adapter). ZAP also flagged SSTI;
+    Bandit found the `eval` RCE (white-box only); XXE/JWT/pickle/padding-oracle missed (honest
+    automated-tool limit).
+  - **Caveats (honest):** (1) the `ai`-mode run's local 7B LLM TIMED OUT -> rule-based fallback
+    completed it, so it is NOT a valid ai-vs-fixed comparison (needs the cloud LLM + repeated runs).
+    (2) that fallback run independently REPRODUCED the `unclassified` false-confirmation bug
+    (Bandit `unclassified` on a Crypto import + ZAP `unclassified` on `/user/login`, joined by the
+    single-file bridge) -> ai confirmed precision 2/3. Second witness for the pending "stop
+    correlating `unclassified`" fix. (3) Building a new target image: the WORKER is a SEPARATE
+    image from the backend (`secplat-worker` vs `secplat-backend`, same `./backend` context) -
+    rebuild BOTH or Semgrep/Bandit fail with "mapped source directory does not exist".
+- **Phase 5b (in progress): cloud LLM via Groq, to unblock RQ3.** A `GroqClient`
+  (OpenAI-compatible) behind the existing `LLMClient`, selected by `LLM_PROVIDER=groq`
+  (`_build_llm` in `tasks.py`); default model `llama-3.3-70b-versatile` (`GROQ_MODEL`). It
+  keeps the sealed-lab model exactly: the worker still calls ONLY the backend proxy, whose
+  new `/internal/llm/openai` forwards to the one fixed upstream `api.groq.com` with
+  `GROQ_API_KEY` attached **on the backend only** (env-only, gitignored, never logged; the
+  worker never holds it and can't reach Groq — verified). The orchestrator/engine/tools are
+  unchanged beyond the provider seam; the system prompt now requires a reason per step. New
+  **RQ3 eval runner** `eval/run_rq3.py`: 3 runs/mode/app, aggregates seconds/findings/
+  confirmed with variance, and flags each `ai` run genuinely LLM-driven vs fell-back
+  (`is_llm_driven`) so only real LLM runs count. Tests mock the LLM (no real API calls):
+  `backend/tests/test_groq.py`, `eval/test_run_rq3.py`. **To use:** put `GROQ_API_KEY` in
+  `.env`, set `LLM_PROVIDER=groq`, `docker compose up -d backend worker`, then a `mode:"ai"`
+  scan drives Groq (decision log shows real AI choices, no timeout). A no-key/local config
+  still works unchanged (Ollama path). Then: authenticated ZAP; the full `ai`-vs-`fixed`
+  eval across apps.
 - **Open decisions:** the `type` taxonomy (consider anchoring it to CWE IDs), and
   how white-box `file_path` maps to black-box `endpoint` during correlation (route
   extraction). Nuclei `confidence` is a flat 0.5 for now.

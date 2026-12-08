@@ -25,7 +25,7 @@ class Settings(BaseSettings):
 
     # Comma-separated "host=source_path" pairs: where each target's SOURCE is baked in
     # for white-box analysis. A target absent here -> white-box tools cleanly no-op.
-    target_sources: str = "juiceshop=/opt/sources/juice-shop,vampi=/opt/sources/vampi,nodegoat=/opt/sources/nodegoat"
+    target_sources: str = "juiceshop=/opt/sources/juice-shop,vampi=/opt/sources/vampi,nodegoat=/opt/sources/nodegoat,breakableflask=/opt/sources/breakableflask"
 
     # host -> OpenAPI spec path. For JSON-API targets with no spiderable HTML, ZAP imports
     # the spec (via the backend's /internal/openapi/{target}, which rewrites `servers` to an
@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     # A target absent here -> no bridge (white-box findings stay whitebox_only).
     # nodegoat (held-out target) uses the EXISTING Express bridge unchanged, by design: the
     # held-out test measures how far the frozen platform generalises.
-    target_bridges: str = "juiceshop=express_static+coverage,vampi=flask_openapi,nodegoat=express_static"
+    target_bridges: str = "juiceshop=express_static+coverage,vampi=flask_openapi,nodegoat=express_static,breakableflask=flask_decorator"
 
     # Bridge C (coverage): the instrumented, from-source Juice Shop lab service. The app
     # port serves benign probes; the control port drives V8 precise coverage. Lab-only.
@@ -56,6 +56,17 @@ class Settings(BaseSettings):
     llm_proxy_url: str = "http://backend:8000/internal/llm"  # used by the worker orchestrator
     llm_timeout_s: int = 120
     orchestrator_max_steps: int = 12
+
+    # LLM provider for the orchestrator: "ollama" (local, via proxy -> host Ollama) or
+    # "groq" (cloud, OpenAI-compatible, via the proxy's /openai forwarder). Both stay
+    # available; the local 7B is too slow on a CPU-only host, so Groq unblocks RQ3.
+    llm_provider: str = "ollama"
+    # Groq (cloud). The API key comes ONLY from the GROQ_API_KEY env var and lives ONLY on
+    # the backend (the single egress point); the sealed worker never holds it and cannot
+    # reach api.groq.com. base_url/model are config so the hosted model is a swap.
+    groq_api_key: str = ""
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    groq_model: str = "llama-3.3-70b-versatile"
     # Celery soft limit for a whole scan: SoftTimeLimitExceeded -> scan `failed`.
     # The hard limit (+300 s) is only a backstop for a hung worker.
     scan_soft_time_limit_s: int = 7200
@@ -134,7 +145,8 @@ class Settings(BaseSettings):
     bandit_bin: str = "/opt/bandit-venv/bin/bandit"
     bandit_timeout_s: int = 300
     target_languages: dict[str, str] = Field(
-        default_factory=lambda: {"juiceshop": "typescript", "vampi": "python", "nodegoat": "javascript"}
+        default_factory=lambda: {"juiceshop": "typescript", "vampi": "python", "nodegoat": "javascript",
+                                 "breakableflask": "python"}
     )
 
     @property

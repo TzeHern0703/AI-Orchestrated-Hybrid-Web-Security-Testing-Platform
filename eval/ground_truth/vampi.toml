@@ -1,0 +1,103 @@
+# Answer key: VAmPI at the pinned commit, vulnerable mode (vulnerable=1).
+#
+# Source of truth: the app's own README ("List of Vulnerabilities", 9 items) plus the
+# `if vuln:` branches in its source. Every line number below was read from the source
+# baked into the backend image (/opt/sources/vampi), i.e. the same commit that runs.
+#
+# Field meanings (see eval/score.py):
+#   type       the platform's vuln class where one exists; otherwise a descriptive name,
+#              which the scorer reports as OUTSIDE the platform's taxonomy
+#   endpoints  "METHOD /path"; {name} = one path segment; "*" = any endpoint
+#   params     request parameters involved (optional)
+#   files      "path" or "path:line" (repo-relative), for white-box matching
+#   auth       true if exploiting it needs a logged-in session
+app = "vampi"
+commit = "f16052dce83f05847133ec98f01c5193a41de7d8"
+documented_count = 9
+
+[[vuln]]
+id = "VAMPI-01"
+title = "SQL injection in user lookup"
+type = "sqli"
+endpoints = ["GET /users/v1/{username}"]
+params = ["username"]
+files = ["models/user_model.py:72"]
+auth = false
+evidence = "models/user_model.py:71 `if vuln:  # SQLi Injection`; raw f-string SQL on line 72"
+
+[[vuln]]
+id = "VAMPI-02"
+title = "Unauthorized password change of another user"
+type = "broken_access_control"
+endpoints = ["PUT /users/v1/{username}/password"]
+params = ["username"]
+files = ["api_views/users.py:186"]
+auth = true
+evidence = "api_views/users.py:186 `if vuln:  # Unauthorized update of password of another user`"
+
+[[vuln]]
+id = "VAMPI-03"
+title = "Broken object level authorization on books"
+type = "broken_access_control"
+endpoints = ["GET /books/v1/{book}"]
+params = ["book"]
+files = ["api_views/books.py:50"]
+auth = true
+evidence = "api_views/books.py:50 `if vuln:  # Broken Object Level Authorization`"
+
+[[vuln]]
+id = "VAMPI-04"
+title = "Mass assignment: register yourself as admin"
+type = "mass_assignment"
+endpoints = ["POST /users/v1/register"]
+params = ["admin"]
+files = ["api_views/users.py:60"]
+auth = false
+evidence = "api_views/users.py:60 `if vuln and 'admin' in request_data`"
+
+[[vuln]]
+id = "VAMPI-05"
+title = "Excessive data exposure through the debug endpoint"
+type = "info_disclosure"
+endpoints = ["GET /users/v1/_debug"]
+files = ["api_views/users.py:24", "models/user_model.py:59"]
+auth = false
+evidence = "api_views/users.py:24 debug() returns json_debug (models/user_model.py:59: passwords included)"
+
+[[vuln]]
+id = "VAMPI-06"
+title = "User and password enumeration via login errors"
+type = "user_enumeration"
+endpoints = ["POST /users/v1/login"]
+params = ["username", "password"]
+files = ["api_views/users.py:101"]
+auth = false
+evidence = "api_views/users.py:101 `if vuln:  # Password Enumeration`"
+
+[[vuln]]
+id = "VAMPI-07"
+title = "Regex denial of service in email update"
+type = "redos"
+endpoints = ["PUT /users/v1/{username}/email"]
+params = ["email"]
+files = ["api_views/users.py:144"]
+auth = true
+evidence = "api_views/users.py:143 `if vuln:  # Regex DoS`; catastrophic regex on line 144"
+
+[[vuln]]
+id = "VAMPI-08"
+title = "Lack of resources and rate limiting on login"
+type = "no_rate_limit"
+endpoints = ["POST /users/v1/login"]
+files = []
+auth = false
+evidence = "README item; no rate limiting anywhere (an absence, so there is no source line)"
+
+[[vuln]]
+id = "VAMPI-09"
+title = "JWT authentication bypass via weak signing key"
+type = "weak_secret"
+endpoints = []
+files = ["config.py:13"]
+auth = false
+evidence = "config.py:13 `SECRET_KEY = 'random'` signs every JWT"

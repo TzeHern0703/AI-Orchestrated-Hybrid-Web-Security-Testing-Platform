@@ -15,6 +15,7 @@ export const listScans = () => getJSON('/scans')
 export const getScan = (id) => getJSON(`/scans/${id}`)
 export const getTargets = () => getJSON('/targets')
 export const createScan = (target, mode) => postJSON('/scans', { target, mode })
+export const cancelScan = (id) => postJSON(`/scans/${id}/cancel`, {})
 export const getWire = (id, limit = 200) => getJSON(`/scans/${id}/wire?limit=${limit}`)
 export const pcapUrl = (id) => `${base}/scans/${id}/pcap`
 
