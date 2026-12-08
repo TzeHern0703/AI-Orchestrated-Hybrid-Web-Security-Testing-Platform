@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { askHepu, warmHepu } from '../api.js'
+import Icon from './Icon.jsx'
 
 // Hepu: a read-only assistant that explains a scan in plain English. It runs on the local
 // model via the backend and can't start scans or change anything.
@@ -86,7 +87,7 @@ export default function Hepu({ scan, open, onClose }) {
   const suggestions = [...(running ? SUGGEST_RUNNING : SUGGEST_DONE), ...(scan.mode === 'ai' ? [SUGGEST_AI] : [])]
   const statusLine = {
     idle: '', ready: 'Ready',
-    warming: 'Reading the scan… (the first time can take about a minute on a CPU-only machine)',
+    warming: 'Reading the scan… (the first time can take up to a minute)',
     error: "Can't reach the local AI model. Is Ollama running?",
   }[warm]
 
@@ -99,7 +100,7 @@ export default function Hepu({ scan, open, onClose }) {
           <span className={'hepu-status hepu-' + warm}>{statusLine || 'Explains this scan in plain English'}</span>
         </div>
         {msgs.length > 0 && <button className="btn-ghost small" onClick={() => setMsgs([])} disabled={busy}>Clear</button>}
-        <button className="icon-btn" onClick={onClose} aria-label="Close Hepu">×</button>
+        <button className="icon-btn" onClick={onClose} aria-label="Close Hepu"><Icon name="close" /></button>
       </header>
 
       <div className="hepu-body">

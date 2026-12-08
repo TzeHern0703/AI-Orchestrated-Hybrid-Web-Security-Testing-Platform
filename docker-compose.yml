@@ -36,6 +36,11 @@ x-app-env: &app-env
   # The GROQ_API_KEY secret is set on the BACKEND ONLY (the egress service) — see below.
   LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
   GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+  # Per-host model choice (set in .env). Defaults suit a CPU-only host; on a GPU host
+  # (>= 8 GB VRAM) use qwen2.5:7b for Hepu too, so one model stays resident.
+  OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
+  HEPU_MODEL: ${HEPU_MODEL:-qwen2.5:3b-instruct}
+  HEPU_NUM_CTX: ${HEPU_NUM_CTX:-4096}
 
 services:
   postgres:

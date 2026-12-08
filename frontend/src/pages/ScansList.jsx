@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { listScans, getTargets, createScan } from '../api.js'
+import Icon from '../components/Icon.jsx'
 
 const RUNNING = new Set(['queued', 'running'])
-const TARGET_INFO = {
+export const TARGET_INFO = {
   juiceshop: { name: 'OWASP Juice Shop', desc: 'Online shop · Node.js / TypeScript' },
   vampi: { name: 'VAmPI', desc: 'REST API · Python / Flask' },
   nodegoat: { name: 'OWASP NodeGoat', desc: 'Held-out test app · Node.js / Express' },
 }
-const MODE_INFO = {
+export const MODE_INFO = {
   fixed: { name: 'Fixed pipeline', desc: 'Runs every tool in a set order' },
   ai: { name: 'AI commander', desc: 'A local AI picks the next tool' },
 }
@@ -31,6 +32,22 @@ export function StatusPill({ status }) {
   return <span className={'pill pill-' + status}>{RUNNING.has(status) && <span className="pulse" />}{status}</span>
 }
 
+export function Flag({ status }) {
+  const label = { confirmed: 'Confirmed', blackbox_only: 'Runtime only', whitebox_only: 'Source only' }[status] || status
+  return <span className={'flag flag-' + status}>{status === 'confirmed' && <Icon name="flag" />}{label}</span>
+}
+
+function Choice({ name, value, checked, onChange, title, desc }) {
+  return (
+    <label className={'choice' + (checked ? ' choice-on' : '')}>
+      <input type="radio" name={name} value={value} checked={checked} onChange={onChange} />
+      <span className="choice-box" aria-hidden />
+      <b>{title}</b>
+      <span>{desc}</span>
+    </label>
+  )
+}
+
 export default function ScansList() {
   const [scans, setScans] = useState(null)
   const [error, setError] = useState(null)
@@ -40,7 +57,7 @@ export default function ScansList() {
   const [busy, setBusy] = useState(false)
   const nav = useNavigate()
 
-  const load = () => listScans().then(setScans).catch((e) => setError(e.message))
+  const load = () => listScans().then((s) => { setScans(s); setError(null) }).catch((e) => setError(e.message))
   useEffect(() => {
     getTargets().then((m) => { setMeta(m); setTarget(m.targets[0] || '') }).catch(() => {})
     load()
@@ -65,73 +82,87 @@ export default function ScansList() {
       <header className="page-head">
         <div>
           <h1>Scans</h1>
-          <p className="lead">Start a scan against a practice app, then open it to see what happened.</p>
+          <p className="lead">Request a scan of a practice app, then open its result report.</p>
         </div>
       </header>
 
-      <section className="card">
-        <h2>New scan</h2>
-        <form onSubmit={submit} className="new-scan">
-          <fieldset>
-            <legend>1. Pick a target</legend>
-            <div className="choice-grid">
-              {meta.targets.map((t) => (
-                <label key={t} className={'choice' + (target === t ? ' choice-on' : '')}>
-                  <input type="radio" name="target" value={t} checked={target === t} onChange={() => setTarget(t)} />
-                  <b>{TARGET_INFO[t]?.name || t}</b>
-                  <span>{TARGET_INFO[t]?.desc || 'Lab target'}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>2. Pick how to run it</legend>
-            <div className="choice-grid">
-              {meta.modes.map((m) => (
-                <label key={m} className={'choice' + (mode === m ? ' choice-on' : '')}>
-                  <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => setMode(m)} />
-                  <b>{MODE_INFO[m]?.name || m}</b>
-                  <span>{MODE_INFO[m]?.desc || ''}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <div className="new-scan-go">
-            <button className="btn btn-lg" disabled={busy || !target} type="submit">{busy ? 'Starting…' : 'Start scan'}</button>
-            <span className="muted small">A full scan takes about 10–20 minutes.</span>
+      {error && <div className="error" role="alert"><Icon name="alert" /><span>Couldn't reach the API ({error}). Check that the backend container is running.</span></div>}
+
+      <div className="req-layout">
+        <section className="sheet">
+          <div className="sec">
+            <div className="sec-h"><h2>New scan</h2></div>
+            <form onSubmit={submit} className="sec-b">
+              <fieldset>
+                <legend>Target</legend>
+                <div className="choice-list">
+                  {meta.targets.length === 0 && <p className="empty small">Loading lab targets…</p>}
+                  {meta.targets.map((t) => (
+                    <Choice key={t} name="target" value={t} checked={target === t} onChange={() => setTarget(t)}
+                      title={TARGET_INFO[t]?.name || t} desc={TARGET_INFO[t]?.desc || 'Lab target'} />
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>How to run it</legend>
+                <div className="choice-list">
+                  {meta.modes.map((m) => (
+                    <Choice key={m} name="mode" value={m} checked={mode === m} onChange={() => setMode(m)}
+                      title={MODE_INFO[m]?.name || m} desc={MODE_INFO[m]?.desc || ''} />
+                  ))}
+                </div>
+              </fieldset>
+              <div className="new-scan-go">
+                <button className="btn btn-lg" disabled={busy || !target} type="submit">{busy ? 'Starting…' : 'Start scan'}</button>
+                <span className="muted small">A full scan takes about 10–20 minutes.</span>
+              </div>
+            </form>
           </div>
-        </form>
-      </section>
+        </section>
 
-      {error && <div className="error">Error: {error}</div>}
-
-      <section className="card">
-        <div className="card-head">
-          <h2>History</h2>
-          {scans && scans.length > 0 && (
-            <span className="muted small">{scans.length} scans · {running} running · {confirmed} confirmed vulnerabilities in total</span>
-          )}
-        </div>
-        {scans === null ? <p className="muted">Loading…</p>
-          : scans.length === 0 ? <p className="muted">No scans yet. Start one above.</p>
-          : (
-            <div className="scan-list">
-              {scans.map((s) => (
-                <button key={s.scan_id} className="scan-row" onClick={() => nav(`/scans/${s.scan_id}`)}>
-                  <span className="scan-target">
-                    <b>{TARGET_INFO[s.target]?.name || s.target}</b>
-                    <span className="muted small">{MODE_INFO[s.mode]?.name || s.mode} · {ago(s.started_at || s.created_at)}
-                      {took(s.started_at, s.finished_at) ? ' · took ' + took(s.started_at, s.finished_at) : ''}</span>
-                  </span>
-                  <StatusPill status={s.status} />
-                  <span className="scan-num"><b>{s.findings}</b><span>findings</span></span>
-                  <span className={'scan-num' + (s.confirmed ? ' scan-num-hi' : '')}><b>{s.confirmed}</b><span>confirmed</span></span>
-                  <span className="scan-go" aria-hidden>›</span>
-                </button>
-              ))}
+        <section className="sheet">
+          <div className="sec">
+            <div className="sec-h">
+              <h2>History</h2>
+              {scans && scans.length > 0 && (
+                <span className="hist-sum">
+                  <span><b>{scans.length}</b> scans</span><span><b>{running}</b> running</span>
+                  <span><b>{confirmed}</b> confirmed vulnerabilities in total</span>
+                </span>
+              )}
             </div>
-          )}
-      </section>
+            {scans === null ? <p className="empty">Loading…</p>
+              : scans.length === 0 ? <p className="empty"><b>No scans yet.</b>Pick a target and start one; its report appears here.</p>
+              : (
+                <div className="table-wrap">
+                  <table>
+                    <thead><tr>
+                      <th>Target</th><th className="hide-sm">Started</th><th className="hide-sm">Took</th>
+                      <th>Status</th><th className="num">Findings</th><th>Result</th>
+                    </tr></thead>
+                    <tbody>
+                      {scans.map((s) => (
+                        <tr key={s.scan_id} className="clickable" onClick={() => nav(`/scans/${s.scan_id}`)}>
+                          <td className="hist-target">
+                            <Link to={`/scans/${s.scan_id}`} onClick={(e) => e.stopPropagation()}>{TARGET_INFO[s.target]?.name || s.target}</Link>
+                            <span className="muted small">{MODE_INFO[s.mode]?.name || s.mode}</span>
+                          </td>
+                          <td className="hide-sm muted">{ago(s.started_at || s.created_at)}</td>
+                          <td className="hide-sm muted">{took(s.started_at, s.finished_at) || '—'}</td>
+                          <td><StatusPill status={s.status} /></td>
+                          <td className="num">{s.findings}</td>
+                          <td>{s.confirmed > 0
+                            ? <span className="flag flag-confirmed"><Icon name="flag" />{s.confirmed} confirmed</span>
+                            : <span className="muted small">{RUNNING.has(s.status) ? 'pending' : 'none confirmed'}</span>}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+          </div>
+        </section>
+      </div>
     </div>
   )
 }
