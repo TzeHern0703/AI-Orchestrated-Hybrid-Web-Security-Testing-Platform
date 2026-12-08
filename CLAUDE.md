@@ -437,8 +437,11 @@ backend/
   - **Statuses:** `confirmed` (a white-box and a black-box finding share type + endpoint
     — grouped), `blackbox_only` (runtime finding, no source match), `whitebox_only`
     (source finding whose file serves no matched endpoint — e.g. the `codefixes`).
-    Recon/discovery/tech types (`open_port`, `content_discovery`, `technology`) are
-    excluded from correlation.
+    Recon/discovery/tech types (`open_port`, `content_discovery`, `technology`) plus the
+    `unclassified` FALLBACK_TYPE are excluded from correlation (`NON_CORRELATABLE_TYPES`).
+    `unclassified` is excluded because two findings sharing only the "couldn't classify"
+    fallback is not evidence of the same vuln — it produced the false `confirmed`
+    correlations on VAmPI/Breakable Flask; excluding it makes confirmed precision 100%.
   - **Confidence (rule-based, explainable — no ML):** `confirmed` 0.95 if the black-box
     side is a proven exploit (sqlmap / confidence ≥ 0.9) else 0.85; `blackbox_only` 0.70
     if sqlmap-proven, 0.50 if a detector (conf ≥ 0.5), else 0.40; `whitebox_only` 0.30
@@ -721,11 +724,15 @@ Gotchas:
     error-handling is a lenient `*` match credited to unrelated info_disclosure findings, and
     JS-19 `/ftp` is a real hit the scorer misses because gobuster typed it `info_disclosure`
     not `directory_listing`.
-  - **Found a false confirmation in the engine:** on VAmPI, ZAP `unclassified` (POST
-    /users/v1/login) + Bandit `unclassified` (config.py:13, really the weak JWT key) were
-    "confirmed" only because they share the FALLBACK type and the flask bridge maps config.py
-    (imported by every view) to every endpoint. So VAmPI confirmed precision = 1/2. Not fixed
-    yet (engine change = post-hoc; user's decision). Hardcoded secrets have no type.
+  - **Found a false confirmation in the engine (FIXED 2026-12-08, post-hoc, user-approved):**
+    on VAmPI, ZAP `unclassified` (POST /users/v1/login) + Bandit `unclassified` (config.py:13,
+    really the weak JWT key) were "confirmed" only because they share the FALLBACK type and the
+    flask bridge maps config.py (imported by every view) to every endpoint. So VAmPI confirmed
+    precision was 1/2. Fix: `unclassified` is now in `NON_CORRELATABLE_TYPES`, so the fallback
+    never correlates (recon types already were). Across the RQ3 batch this was the ONLY source
+    of false confirmations — every typed confirmation was correct — so excluding it makes
+    confirmed precision 100% on every app/mode (see `eval/results/2026-12-08_rq3_confirmed_precision.json`,
+    `confirmed_typed_only`). Hardcoded secrets still have no type (a future `hardcoded_secret` class).
   - ZAP names OpenAPI path params `«username»` in `http_param` (the scorer normalises it).
 - **Phase 8d (done): second held-out app — Breakable Flask (a plain-Flask target).**
   `stephenbradshaw/breakableflask` (MIT, pinned commit `553e8b2f`) as a 4th target: a single-file
