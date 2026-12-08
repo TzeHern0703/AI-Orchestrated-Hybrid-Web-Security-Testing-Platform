@@ -5,43 +5,41 @@ import ScansList from './pages/ScansList.jsx'
 import ScanDetail from './pages/ScanDetail.jsx'
 import { getTargets } from './api.js'
 import { ThemeSwitch } from './components/Theme.jsx'
+import Icon from './components/Icon.jsx'
 import './styles.css'
 
-function Sidebar() {
+// The requisition band: product, navigation, the lab's safety boundary, appearance.
+function Band() {
   const [targets, setTargets] = useState([])
   useEffect(() => { getTargets().then((m) => setTargets(m.targets || [])).catch(() => {}) }, [])
   return (
-    <aside className="side">
-      <Link to="/" className="brand"><span className="logo" aria-hidden>◆</span> SecPlat</Link>
-      <p className="side-sub">AI-orchestrated hybrid web security testing</p>
-      <nav className="side-nav">
-        <NavLink to="/" end>Scans</NavLink>
-      </nav>
-      <div className="side-lab">
-        <div className="side-lab-h"><span className="dot dot-ok" /> Sealed lab</div>
-        <p>Practice apps only, no internet access.</p>
-        {targets.length > 0 && <p className="side-targets">Targets: {targets.join(', ')}</p>}
+    <header className="band">
+      <div className="band-in">
+        <Link to="/" className="brand"><Icon name="shield" className="brand-mark" /> SecPlat</Link>
+        <nav className="band-nav" aria-label="Main">
+          <NavLink to="/" end>Scans</NavLink>
+        </nav>
+        <div className="band-right">
+          <span className="lab-note" title="Practice apps only, no internet access">
+            <b>Sealed lab</b><span className="hide-sm">{targets.length > 0 ? ' · ' + targets.join(', ') : ' · practice apps only'}</span>
+          </span>
+          <ThemeSwitch />
+        </div>
       </div>
-      <div className="side-appearance">
-        <span className="side-label">Appearance</span>
-        <ThemeSwitch />
-      </div>
-    </aside>
+    </header>
   )
 }
 
 function App() {
   return (
     <BrowserRouter>
-      <div className="app">
-        <Sidebar />
-        <main className="main">
-          <Routes>
-            <Route path="/" element={<ScansList />} />
-            <Route path="/scans/:id" element={<ScanDetail />} />
-          </Routes>
-        </main>
-      </div>
+      <Band />
+      <main className="main">
+        <Routes>
+          <Route path="/" element={<ScansList />} />
+          <Route path="/scans/:id" element={<ScanDetail />} />
+        </Routes>
+      </main>
     </BrowserRouter>
   )
 }

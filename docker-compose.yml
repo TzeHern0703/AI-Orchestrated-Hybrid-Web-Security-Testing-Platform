@@ -31,6 +31,11 @@ x-app-env: &app-env
   # talks to the backend proxy. The worker never reaches the host/internet directly.
   OLLAMA_URL: http://host.docker.internal:11434
   LLM_PROXY_URL: http://backend:8000/internal/llm
+  # Per-host model choice (set in .env). Defaults suit a CPU-only host; on a GPU host
+  # (>= 8 GB VRAM) use qwen2.5:7b for Hepu too, so one model stays resident.
+  OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
+  HEPU_MODEL: ${HEPU_MODEL:-qwen2.5:3b-instruct}
+  HEPU_NUM_CTX: ${HEPU_NUM_CTX:-4096}
 
 services:
   postgres:

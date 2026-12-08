@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react'
+import Icon from './Icon.jsx'
 
 // Appearance: light / dark / auto (follow the OS). The choice is a per-viewer convenience
 // kept in localStorage; index.html applies it before first paint, so there is no flash.
 const KEY = 'theme'
 const OPTIONS = [
-  ['light', '☀', 'Light'],
-  ['dark', '☾', 'Dark'],
-  ['system', '◐', 'Auto'],
+  ['light', 'sun', 'Light'],
+  ['dark', 'moon', 'Dark'],
+  ['system', 'auto', 'Auto'],
 ]
 
 function readTheme() {
@@ -36,7 +37,7 @@ export function ThemeSwitch() {
       {OPTIONS.map(([value, icon, label]) => (
         <button key={value} type="button" role="radio" aria-checked={theme === value}
           className={'theme-opt' + (theme === value ? ' theme-on' : '')} onClick={() => setTheme(value)}>
-          <span aria-hidden>{icon}</span> {label}
+          <Icon name={icon} /> <span className="theme-label">{label}</span>
         </button>
       ))}
     </div>

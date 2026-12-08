@@ -1,0 +1,60 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+- **Primary moment: the final-year demo and viva.** The student author runs and explains scans live in front of a supervisor and examiners. They must see the research contribution on screen without a lecture.
+- **Daily use: the author themselves**, launching scans against the sealed lab, watching progress, and digging into findings, traffic and AI decisions while developing and evaluating the system.
+
+## Product Purpose
+
+An "AI commander" drives off-the-shelf pentest tools to run black-box testing (attacking a running web app) and white-box testing (analysing its source), then correlates the two sets of findings to confirm real, exploitable vulnerabilities and cut false positives. The dashboard is the read/trigger window onto that pipeline.
+
+Success: after one look at a finished scan, a viewer understands that **correlation cuts noise**: many raw tool hits collapse into a few confirmed vulnerabilities, each one linking a runtime endpoint to the source line behind it.
+
+## Positioning
+
+The black-box ↔ white-box correlation engine is the contribution. A runtime finding (e.g. sqli on `GET /rest/products/search`, param `q`, proven by sqlmap) is joined to the white-box source finding (`routes/search.ts:23`, Semgrep) through a pluggable file→endpoint bridge, yielding `confirmed` / `blackbox_only` / `whitebox_only` with explainable, rule-based confidence. Ordinary scanners report raw hits; this one shows which hits are corroborated from both sides.
+
+## Operating Context
+
+- Runs locally: React/Vite dashboard at `127.0.0.1:5173`, FastAPI backend, Celery worker, Docker lab. Everything is loopback-only; the lab has no internet egress.
+- Targets are deliberately vulnerable practice apps only: OWASP Juice Shop, VAmPI, NodeGoat (held-out).
+- A full scan takes roughly 12-20 minutes; the detail page polls while running.
+- Two scan modes: `fixed` pipeline and `ai` (local LLM chooses tools, with rule-based fallback and a decision log).
+- Demo setting: likely a laptop on a projector or a shared screen, viewed from a distance.
+
+## Capabilities and Constraints
+
+Must keep (confirmed): every current feature and tab: scans list and new-scan form (target + mode); scan detail with KPIs and tabs Overview · Live console · Correlation · Traffic · Findings · Methodology; pipeline flow, severity and type charts, FP-reduction view, correlation graph (runtime endpoint ↔ source file), correlation buckets with confidence and rationale, AI decision log, per-tool outcomes, bridge comparison, findings table with evidence drawer (evidence + raw output), captured traffic summary and pcap download, Hepu slide-in chat (read-only explainer, plain-text answers), Light / Dark / Auto appearance switch. Add-ons are welcome.
+
+Constraints: the dashboard is read/trigger only over the existing API; it adds no engine, tool, orchestrator or correlation behaviour. React 18 + Vite + react-router, no UI framework. Light frontend tests (vitest) must keep passing.
+
+Terminology: finding, correlation, confirmed / blackbox_only / whitebox_only, bridge, endpoint (`METHOD /path`), locator, tool run, decision log, Hepu.
+
+## Brand Commitments
+
+- Name in UI: SecPlat.
+- The author dislikes "AI-looking" UI: no glassmorphism, neon-on-black, or bracketed sci-fi/hacker styling. The design language should come from the subject's own world, not from a generic security-tool costume.
+
+## Evidence on Hand
+
+- Real scan results from the lab (Juice Shop: ~106 findings → 2 confirmed sqli + 4 whitebox_only; VAmPI: confirmed sqli linking ZAP + Semgrep + Bandit; NodeGoat held-out: 0 confirmed, documented honestly).
+- Raw eval output: `eval/results/2026-11-26_nodegoat_heldout_frozen.json`.
+- No logo, testimonials, or external users. Do not invent any.
+
+## Product Principles
+
+1. Show the correlation, don't describe it: the confirmed link between runtime and source is the hero of every scan.
+2. Transparency over polish: every number traces back to a tool, a command, a packet, or a rationale.
+3. Honest results: zero confirmed is a valid, shown outcome; never dress up weak results.
+4. Safe by construction: the UI never suggests it can reach beyond the sealed lab.
+
+## Accessibility & Inclusion
+
+Must read from a distance on a projector: strong contrast, large key numbers, status never conveyed by colour alone.

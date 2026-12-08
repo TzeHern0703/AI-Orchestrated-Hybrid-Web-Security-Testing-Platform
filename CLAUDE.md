@@ -142,6 +142,9 @@ docker-compose.yml, backend/Dockerfile).
   then purged). Same `python:3.12.7-slim` base as the backend.
 - **Hepu model** `qwen2.5:3b-instruct` (`HEPU_MODEL`): smaller than the orchestrator's 7B
   because the host Ollama is CPU-only (7B is too slow for chat). Swap to 7B on a GPU host.
+  Models are per-host `.env` settings (`OLLAMA_MODEL`, `HEPU_MODEL`, `HEPU_NUM_CTX`, passed via
+  `x-app-env`). On the GPU host (RTX 4060 8 GB) `.env` sets `HEPU_MODEL=qwen2.5:7b` and
+  `HEPU_NUM_CTX=8192`, so one 7B model stays resident in VRAM for both roles; a 14B would not fit.
 - `kombu==5.4.2` is pinned explicitly. Newer kombu needs redis-py ≥ 6.1 and crashes
   the worker on startup.
 
