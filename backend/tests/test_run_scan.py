@@ -181,7 +181,7 @@ def test_whitebox_tool_noops_when_target_has_no_source(scan_id, monkeypatch):
 def test_ai_mode_orchestrates_then_safety_net_runs_the_rest(ai_scan_id, monkeypatch):
     # AI picks tool_a, then finishes; the safety net runs tool_b.
     llm = ScriptedLLM([LLMResponse(ToolCall("run_tool_a"), "start with a"), LLMResponse(ToolCall("finish"), "done")])
-    monkeypatch.setattr(tasks, "OllamaClient", lambda *a, **k: llm)
+    monkeypatch.setattr(tasks, "_build_llm", lambda settings: llm)  # pin the LLM regardless of LLM_PROVIDER
 
     assert tasks.run_scan(str(ai_scan_id), tools=["tool_a", "tool_b"]) == "done"
     scan, tools = _load(ai_scan_id)
@@ -192,7 +192,7 @@ def test_ai_mode_orchestrates_then_safety_net_runs_the_rest(ai_scan_id, monkeypa
 
 
 def test_ai_mode_falls_back_when_llm_unavailable(ai_scan_id, monkeypatch):
-    monkeypatch.setattr(tasks, "OllamaClient", lambda *a, **k: ScriptedLLM([LLMError("ollama down")]))
+    monkeypatch.setattr(tasks, "_build_llm", lambda settings: ScriptedLLM([LLMError("ollama down")]))
 
     assert tasks.run_scan(str(ai_scan_id), tools=["tool_a", "tool_b"]) == "done"
     scan, tools = _load(ai_scan_id)

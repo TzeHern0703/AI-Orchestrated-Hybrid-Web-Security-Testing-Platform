@@ -387,7 +387,9 @@ export function AiTerminal({ scan, wire }) {
     steps = scan.decision_log.map((d, i) => {
       const tool = d.tool || (d.action || '').replace(/^run_/, '')
       return {
-        n: d.step ?? i + 1, source: d.source, action: d.action, reason: d.reason,
+        n: d.step ?? i + 1, source: d.source, action: d.action,
+        reason: d.narration || d.reason,  // plain-language "why" when present
+        say: d.result_summary,            // plain-language "what it found"
         tool, outcome: d.outcome, commands: cmdsFor(tool),
         ok: !/fail|error/i.test(d.outcome || ''),
       }
@@ -403,7 +405,10 @@ export function AiTerminal({ scan, wire }) {
   // auto-scroll to the newest line as the scan streams in
   useEffect(() => { if (ref.current) ref.current.scrollTop = ref.current.scrollHeight }, [steps.length, scan.status])
 
-  const model = aiMode ? 'qwen2.5:7b' : 'fixed-pipeline'
+  // the model actually in use, recorded on the decision log at run time (not hard-coded)
+  const model = aiMode
+    ? ((scan.decision_log || []).find((d) => d.model)?.model || 'AI commander')
+    : 'fixed-pipeline'
   return (
     <div className="term" ref={ref}>
       <div className="term-head">
@@ -422,6 +427,7 @@ export function AiTerminal({ scan, wire }) {
             {s.commands.map((c, j) => <div className="t-line t-cmd" key={j}><span className="t-c">$</span> {c}</div>)}
             <div className={'t-line t-out ' + (s.ok ? 't-ok' : 't-bad')}>
               <span className="t-c"><Icon name={s.ok ? 'check' : 'cross'} /></span> {s.outcome}</div>
+            {s.say && <div className="t-line t-res"><span className="t-c"><Icon name="corner" /></span> {s.say}</div>}
             {(() => {
               const res = resultFor(s.tool)
               return (<>

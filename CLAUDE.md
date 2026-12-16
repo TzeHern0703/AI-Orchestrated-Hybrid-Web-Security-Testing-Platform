@@ -500,8 +500,24 @@ backend/
     pipeline runs whatever tools the AI didn't — so AI-mode coverage is always ≥ fixed mode.
     A scan-wide timeout (`SoftTimeLimitExceeded`) still fails the scan (not caught here).
   - **Decision log:** every step (AI-chosen or fallback) records `{step, action, reason,
-    tool, outcome, source: ai|fallback}` → `scans.decision_log` (migration 0007), in
+    tool, outcome, source: ai|fallback, narration, result_summary, model, provider}` →
+    `scans.decision_log` (migration 0007; all additive JSONB keys, no schema change), in
     `GET /scans/{id}`. Thesis evidence + debugging.
+  - **Plain-language narration (Phase N, ADDITIVE — tool selection unchanged):** each step
+    also carries a short, first-person, human `narration` (WHY) and a plain-language
+    `result_summary` (WHAT it found). The model supplies the narration via an optional
+    `narration` function-call argument (prompted for it); the orchestrator reads that arg for
+    DISPLAY ONLY — it never influences which tool runs, so the action space and safety guards
+    are unchanged. If the model omits it, narration falls back to the message content, then to a
+    canned line. `result_summary` is built from finding counts with no extra LLM call
+    (`orchestrator.summarize_result`, phrases in `_TYPE_PHRASE`, verb = flagged / confirmed /
+    found). The rule-based fallback emits canned narration (`orchestrator.fallback_narration`,
+    e.g. "Falling back to the standard checklist — running the web scanner next"). The
+    provider+model that drove the run are stamped on each step at run time, so the dashboard
+    shows the model actually in use (Groq vs Ollama) rather than a hard-coded label.
+    **Honesty note for the write-up: narration was added AFTER the RQ3 runs, so the RQ3 numbers
+    are on the pre-narration orchestrator** (the narration arg adds tokens and can cause minor
+    behavioural drift; it does not change the selection logic).
   - **LLM interface** (`core/llm/`): provider-agnostic `LLMClient.chat(messages, tools)`.
     `LLM_PROVIDER` selects it per run (`_build_llm` in `tasks.py`): `OllamaClient` (local
     `qwen2.5:7b`, `OLLAMA_MODEL`, via `/internal/llm/chat`) or `GroqClient` (cloud,
@@ -712,6 +728,15 @@ Gotchas:
   Presentation layer only — engine/correlation/tools/data and the backend are unchanged; all prior
   tabs (Overview, Correlation, Traffic, Findings, Methodology, Live console) are kept as secondary
   technical detail.
+- **Phase N (done): the AI narrates in plain language.** The orchestrator now attaches, per step,
+  a first-person human `narration` (why) + a plain-language `result_summary` (what it found), the
+  fallback path emits canned narration, and the provider/model is stamped per step so the console
+  shows the real model (Groq vs Ollama, no more hard-coded `qwen2.5:7b`). ADDITIVE only — tool
+  selection, correlation, tools and safety guards are unchanged; the narration arg is read for
+  display, never for control flow. Exposed via the existing `scans.decision_log` (no schema
+  change). Cleanups folded in: the AI-mode backend tests pin the LLM via `_build_llm` so pytest is
+  green regardless of `LLM_PROVIDER`. **Narration was added AFTER the RQ3 runs — RQ3 numbers are on
+  the pre-narration orchestrator (kept honest for the write-up).**
 - **Phase 8c (done): held-out test on NodeGoat, code + rules FROZEN** (only config added).
   Raw results: `eval/results/2026-11-26_nodegoat_heldout_frozen.json` (`eval/run_eval.py`).
   - fixed 12m19s, 215 findings, 34.3k HTTP requests; ai 15m55s, 157 findings, 25.8k requests.
