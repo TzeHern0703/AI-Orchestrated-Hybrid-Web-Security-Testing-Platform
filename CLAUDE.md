@@ -528,6 +528,23 @@ backend/
   **evidence drawer** with the finding's `evidence` + raw tool output. The only backend
   additions are the read-only `GET /scans` (list, with bucket counts) and `GET /targets`,
   plus the additive per-tool `commands` recording.
+  - **Legible report (Phase R, the default scan view):** a plain-language, impact-first report a
+    non-expert can read at a glance, built **purely in the frontend** from the existing
+    `GET /scans/{id}` data — no new scanning, no backend/engine/correlation change. `buildReport(scan)`
+    (`frontend/src/report.js`, a pure, vitest-tested function) turns the raw data into a VERDICT
+    (`action_required` when any correlation is `confirmed`, else `clear`; `pending` while running) and
+    one card per CONFIRMED vulnerability: a human name, "what an attacker can do", the concrete
+    **proof** (the strongest runtime finding's evidence — the sqlmap-extracted value / executed
+    command, with `exploit_proven` true for sqlmap or confidence ≥ 0.9), "where" (endpoint ↔
+    `file:line`), "how to fix", and a trust line. It also reports `screened_out` = correlatable
+    findings (vuln classes, i.e. NOT in `NON_CORRELATABLE` — recon/discovery/tech/`unclassified`) that
+    did NOT reach a confirmed correlation — the false-alarm reduction, stated as a user benefit. The
+    **type → {name, impact, fix, verdict-fragment} mapping** lives in `report.js::IMPACT_FIX` (with a
+    `FALLBACK` for unmapped types); keep its keys aligned with `core/taxonomy.py`. Rendered by
+    `components/ReportView.jsx`; full technical detail stays available but SECONDARY (a collapsible
+    per-card `<details>` + the existing tabs). A **Print / Save as PDF** button + an `@media print`
+    block (`styles.css`) produce a clean plain-language handout (chrome, tabs and the dark proof
+    terminal are restyled/hidden for paper).
 - Enums are stored as strings with CHECK constraints (no native PG enums).
 - Migrations are hand-reviewed. Constraint names follow `app/db/base.py`'s convention.
   In migrations, wrap full constraint names in `op.f("ck_findings_x")`. Without it,
@@ -686,6 +703,15 @@ Gotchas:
   - Dashboard: sidebar shell, light/dark theme (system default), a scan detail with KPIs +
     tabs (Overview · Live console · Correlation · Traffic · Findings · Methodology), and the
     Hepu slide-in panel. All earlier features kept.
+- **Phase R (done): the legible report.** A plain-language, impact-first report is now the DEFAULT
+  scan view: a verdict (N confirmed, exploitable vulns — what an attacker could do — fix before
+  deploying), one card per confirmed vuln (human name · impact · concrete proof · endpoint↔source ·
+  fix · trust line), and the false-alarm reduction stated as a benefit (lower-priority findings
+  screened out). Built purely in the frontend from existing `GET /scans/{id}` data (`report.js`
+  generator + `ReportView.jsx`), vitest-tested; a Print/Save-as-PDF layout makes it a handout.
+  Presentation layer only — engine/correlation/tools/data and the backend are unchanged; all prior
+  tabs (Overview, Correlation, Traffic, Findings, Methodology, Live console) are kept as secondary
+  technical detail.
 - **Phase 8c (done): held-out test on NodeGoat, code + rules FROZEN** (only config added).
   Raw results: `eval/results/2026-11-26_nodegoat_heldout_frozen.json` (`eval/run_eval.py`).
   - fixed 12m19s, 215 findings, 34.3k HTTP requests; ai 15m55s, 157 findings, 25.8k requests.

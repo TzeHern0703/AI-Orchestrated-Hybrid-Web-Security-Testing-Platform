@@ -1,0 +1,43 @@
+{
+  "scan_id": "11111111-1111-1111-1111-111111111111",
+  "target": "juiceshop",
+  "status": "done",
+  "mode": "fixed",
+  "started_at": "2026-12-01T10:00:00Z",
+  "finished_at": "2026-12-01T10:15:30Z",
+  "findings": [
+    { "id": "f-zap-sqli", "type": "sqli", "source": "blackbox", "tool": "zap",
+      "endpoint": "GET /rest/products/search", "http_param": "q", "severity": "high", "confidence": 0.3,
+      "evidence": "SQL injection (boolean-based) via q: q=test')--" },
+    { "id": "f-sqlmap-sqli", "type": "sqli", "source": "blackbox", "tool": "sqlmap",
+      "endpoint": "GET /rest/products/search", "http_param": "q", "severity": "high", "confidence": 0.9,
+      "evidence": "Parameter: q (GET)\n  Type: boolean-based blind; error-based\n  DBMS: SQLite" },
+    { "id": "f-semgrep-sqli", "type": "sqli", "source": "whitebox", "tool": "semgrep",
+      "file_path": "routes/search.ts", "line_no": 23, "severity": "high", "confidence": 0.8,
+      "evidence": "models.sequelize.query(`... ${criteria} ...`)" },
+    { "id": "f-zap-xss", "type": "xss", "source": "blackbox", "tool": "zap",
+      "endpoint": "GET /profile", "http_param": "username", "severity": "medium", "confidence": 0.5,
+      "evidence": "reflected value in response" },
+    { "id": "f-semgrep-codefix", "type": "sqli", "source": "whitebox", "tool": "semgrep",
+      "file_path": "data/static/codefixes/searchChallenge_3.ts", "line_no": 10, "severity": "high", "confidence": 0.6,
+      "evidence": "raw query (challenge fixture code)" },
+    { "id": "f-nmap-port", "type": "open_port", "source": "blackbox", "tool": "nmap",
+      "service": "juiceshop:3000/tcp http", "severity": "info", "confidence": 0.5, "evidence": "3000/tcp open" }
+  ],
+  "correlations": [
+    { "id": "c1", "type": "sqli", "status": "confirmed", "confidence": 0.95,
+      "rationale": "confirmed: source matches a runtime finding proven by a real exploit (sqlmap)",
+      "endpoint": "GET /rest/products/search", "http_param": "q",
+      "file_path": "routes/search.ts", "line_no": 23,
+      "finding_ids": ["f-zap-sqli", "f-sqlmap-sqli", "f-semgrep-sqli"] },
+    { "id": "c2", "type": "xss", "status": "blackbox_only", "confidence": 0.5,
+      "rationale": "blackbox_only: runtime detector finding, no white-box source match",
+      "endpoint": "GET /profile", "http_param": "username", "file_path": null, "line_no": null,
+      "finding_ids": ["f-zap-xss"] },
+    { "id": "c3", "type": "sqli", "status": "whitebox_only", "confidence": 0.30,
+      "rationale": "whitebox_only: source serves no known endpoint (e.g. example/fixture code)",
+      "endpoint": null, "http_param": null,
+      "file_path": "data/static/codefixes/searchChallenge_3.ts", "line_no": 10,
+      "finding_ids": ["f-semgrep-codefix"] }
+  ]
+}

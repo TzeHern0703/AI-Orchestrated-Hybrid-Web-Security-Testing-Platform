@@ -47,11 +47,22 @@ function renderDetail(path = '/scans/x') {
 }
 const openTab = (name) => fireEvent.click(screen.getByRole('tab', { name }))
 
-test('overview gives the plain-English summary and key numbers', async () => {
+test('report tab (the default) shows the verdict, the confirmed vuln and key numbers', async () => {
   renderDetail()
-  expect(await screen.findByText('1 was confirmed')).toBeDefined()
+  // plain-language verdict + the one confirmed vulnerability as a card
+  expect(await screen.findByText(/an attacker could steal the entire database\. Fix before deploying\./i)).toBeDefined()
+  expect(screen.getByRole('heading', { name: 'SQL injection' })).toBeDefined()
+  expect(screen.getByText('What an attacker can do')).toBeDefined()
+  // KPI strip + header are always visible regardless of tab
   expect(screen.getByText('Confirmed vulnerabilities')).toBeDefined()
   expect(screen.getByText('took 8m 30s', { exact: false })).toBeDefined()
+})
+
+test('the analyst overview is still available on its own tab', async () => {
+  renderDetail()
+  await screen.findByText('Overview')
+  openTab('Overview')
+  expect(await screen.findByText('1 was confirmed')).toBeDefined()
 })
 
 test('correlation tab groups all three contributing tools + shows the rationale', async () => {

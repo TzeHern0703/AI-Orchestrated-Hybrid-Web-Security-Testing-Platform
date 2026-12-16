@@ -425,6 +425,62 @@ tr.seen td { color: var(--ink-2); }
 .t-cursor { color: var(--log-ok); animation: blink 1s step-start infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
+/* ============ the legible report (Phase R): plain-language, impact-first ============ */
+.report { min-width: 0; }
+.verdict { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px 18px; align-items: start;
+  background: var(--paper); border: 1px solid var(--rule); border-left: 5px solid var(--rule-2); box-shadow: var(--shadow);
+  padding: 18px 20px; margin: 0 0 18px; }
+.verdict-icon { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.verdict-icon .icon { width: 24px; height: 24px; }
+.verdict-bad { border-left-color: var(--flag); } .verdict-bad .verdict-icon { background: var(--flag-bg); color: var(--flag); }
+.verdict-ok { border-left-color: var(--ok); } .verdict-ok .verdict-icon { background: var(--ok-bg); color: var(--ok); }
+.verdict-pending { border-left-color: var(--amber); } .verdict-pending .verdict-icon { background: var(--amber-bg); color: var(--amber); }
+.verdict-kicker { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+.verdict-bad .verdict-kicker { color: var(--flag); } .verdict-ok .verdict-kicker { color: var(--ok); }
+.verdict-head { font-size: 20px; line-height: 1.3; font-weight: 750; margin: 4px 0 0; max-width: 70ch; text-wrap: balance; }
+.report-stats { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 14px 0 0; }
+.report-stats div { display: flex; flex-direction: column; }
+.report-stats dt { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+.report-stats dd { margin: 1px 0 0; font-size: 22px; font-weight: 800; line-height: 1.1; }
+.print-btn { align-self: start; white-space: nowrap; }
+.report-benefit { background: var(--ok-bg); border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); border-radius: 4px;
+  padding: 11px 14px; margin: 0 0 18px; font-size: 14.5px; display: flex; gap: 10px; align-items: flex-start; }
+.report-benefit .icon { color: var(--ok); margin-top: 3px; flex-shrink: 0; }
+.report-benefit b { font-weight: 800; }
+
+.vulns { display: flex; flex-direction: column; gap: 16px; }
+.vuln { background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--flag); box-shadow: var(--shadow); break-inside: avoid; }
+.vuln-h { display: flex; align-items: center; gap: 12px; padding: 13px 18px; background: var(--tint-2); border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+.vuln-h h3 { font-size: 18px; flex: 1; min-width: 0; }
+.vuln-h .flag { margin-left: auto; }
+.vuln-b { padding: 4px 18px 16px; }
+.vuln-field { padding: 12px 0; border-top: 1px solid var(--rule); }
+.vuln-field:first-child { border-top: none; }
+.vuln-field h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2);
+  display: flex; align-items: center; gap: 8px; }
+.vuln-field p { margin: 0; max-width: 78ch; }
+.impact { font-size: 15.5px; }
+.proof-tag { font-size: 11px; font-weight: 750; text-transform: none; letter-spacing: 0; color: var(--slate);
+  background: var(--slate-bg); border-radius: 3px; padding: 1px 7px; display: inline-flex; align-items: center; gap: 4px; }
+.proof-tag .icon { width: 13px; height: 13px; }
+.proof-live { background: var(--flag-bg); color: var(--flag); }
+.proof-label { margin: 0 0 5px; }
+.proof-detail { background: var(--log-bg); color: var(--log-ink); border-radius: 4px; padding: 11px 13px; margin: 0;
+  font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: auto; }
+.where { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 14px; }
+.where-side { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.where code { background: var(--tint-2); overflow-wrap: anywhere; }
+.where-arrow { color: var(--ink-3); font-weight: 700; }
+.trust { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 9px 12px; font-size: 13.5px; font-weight: 650;
+  color: var(--ok); background: var(--ok-bg); border-radius: 4px; }
+.trust .icon { flex-shrink: 0; }
+.tech { margin: 12px 0 0; border-top: 1px solid var(--rule); padding-top: 10px; }
+.tech summary { cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--teal); }
+.tech summary:hover { text-decoration: underline; }
+.tech-b { padding: 8px 0 2px; }
+.empty-report { display: flex; gap: 12px; align-items: flex-start; margin: 0; font-size: 15px; }
+.empty-report .icon { color: var(--ok); margin-top: 3px; flex-shrink: 0; width: 22px; height: 22px; }
+
 /* ============ Hepu: the consultant's desk ============ */
 .hepu-avatar { width: 34px; height: 34px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;
   font-weight: 850; color: var(--teal-ink); background: var(--teal-fill); flex-shrink: 0; font-size: 16px; }
@@ -490,6 +546,9 @@ tr.seen td { color: var(--ink-2); }
   .sec-h, .sec-b { padding-left: 16px; padding-right: 16px; }
   .sheet table th:first-child, .sheet table td:first-child { padding-left: 16px; }
   .hide-sm { display: none; }
+  .verdict { grid-template-columns: auto minmax(0, 1fr); }
+  .verdict-head { font-size: 18px; }
+  .print-btn { grid-column: 1 / -1; justify-self: start; }
   .band-right { width: auto; margin-left: auto; }
   .theme-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .theme-opt { padding: 6px 8px; }
@@ -511,4 +570,19 @@ tr.seen td { color: var(--ink-2); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ============ print / Save as PDF: a clean plain-language handout ============ */
+@media print {
+  /* on-screen chrome, navigation and screen-only panels have no place on paper */
+  .band, .crumbs, .tabs, .tab-help, .flow, .head-actions, .banner, .kpis,
+  .hepu, .drawer-bg, .print-btn, .tech { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; }
+  html, body { background: #fff; }
+  .page, .page-with-hepu { max-width: none; margin: 0; padding: 0; }
+  .sheet, .vuln, .verdict, .req { border: 1px solid #999; break-inside: avoid; }
+  .vuln, .verdict, .report-benefit { page-break-inside: avoid; }
+  /* the proof block is a dark terminal on screen; print it as light so it reads on paper */
+  .proof-detail { background: #f4f4f4; color: #111; border: 1px solid #ccc; max-height: none; overflow: visible; }
+  a[href]::after { content: ""; }  /* don't append raw URLs after links */
 }

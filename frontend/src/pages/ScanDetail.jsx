@@ -7,6 +7,8 @@ import {
 } from '../components/viz.jsx'
 import Hepu from '../components/Hepu.jsx'
 import Icon from '../components/Icon.jsx'
+import ReportView from '../components/ReportView.jsx'
+import { buildReport } from '../report.js'
 import { StatusPill, Flag, took, TARGET_INFO, MODE_INFO } from './ScansList.jsx'
 
 const RUNNING = new Set(['queued', 'running'])
@@ -16,6 +18,7 @@ const BUCKETS = [
   ['whitebox_only', 'Flagged in the source code but never reached at runtime (possible false alarm).'],
 ]
 const TABS = [
+  ['report', 'Report', 'Plain language: the verdict, what an attacker could do, the proof, and how to fix it — with the technical detail available but secondary.'],
   ['overview', 'Overview', 'The result report: every vulnerability class, the evidence from each side, and which were confirmed.'],
   ['console', 'Live console', 'Step by step: what the commander decided, the exact command it ran, and what came back.'],
   ['correlation', 'Correlation', 'The core idea: matching runtime attacks to the source code that caused them.'],
@@ -62,8 +65,8 @@ function fmtTime(iso) {
 export default function ScanDetail() {
   const { id } = useParams()
   const [params, setParams] = useSearchParams()
-  const tab = TABS.some(([k]) => k === params.get('tab')) ? params.get('tab') : 'overview'
-  const setTab = (k) => setParams(k === 'overview' ? {} : { tab: k }, { replace: true })
+  const tab = TABS.some(([k]) => k === params.get('tab')) ? params.get('tab') : 'report'
+  const setTab = (k) => setParams(k === 'report' ? {} : { tab: k }, { replace: true })
   const [scan, setScan] = useState(null)
   const [error, setError] = useState(null)
   const [hepuOpen, setHepuOpen] = useState(false)
@@ -105,6 +108,7 @@ export default function ScanDetail() {
   }, [id, scanStatus])
 
   const byId = useMemo(() => Object.fromEntries((scan?.findings || []).map((f) => [f.id, f])), [scan])
+  const report = useMemo(() => buildReport(scan), [scan])
   if (error) return <div className="page"><div className="error" role="alert"><Icon name="alert" /><span>Couldn't load this scan ({error}). <Link to="/">Back to all scans</Link></span></div></div>
   if (!scan) return <div className="page"><p className="muted">Loading the report…</p></div>
 
@@ -172,6 +176,8 @@ export default function ScanDetail() {
         ))}
       </nav>
       <p className="tab-help">{TABS.find(([k]) => k === tab)[2]}</p>
+
+      {tab === 'report' && <ReportView report={report} running={running} onOpenFinding={openFinding} byId={byId} />}
 
       {tab === 'overview' && (
         <>
