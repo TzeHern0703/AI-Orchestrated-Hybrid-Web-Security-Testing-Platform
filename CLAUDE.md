@@ -165,7 +165,7 @@ sniffer/                  packet-capture sidecar: Dockerfile (pinned tcpdump) + 
 juiceshop-cov/            instrumented Juice Shop (bridge C): Dockerfile (build from source) + cov-preload.js
 vampi/                    VAmPI target (Python/Flask-connexion): Dockerfile (build from pinned commit) + entrypoint.sh
 nodegoat/                 NodeGoat held-out target (Node/Express): Dockerfile (pinned commit) + entrypoint.sh (seed + start)
-frontend/                 React/Vite management dashboard (reads/triggers the API; src/pages, Dockerfile)
+frontend/                 React/Vite dashboard (reads/triggers the API; src/pages, forecast.js, targets.js, Dockerfile)
 backend/
   Dockerfile              2-stage: fetch+verify nuclei/templates, then app image
   requirements.txt        pinned
@@ -561,6 +561,23 @@ backend/
     per-card `<details>` + the existing tabs). A **Print / Save as PDF** button + an `@media print`
     block (`styles.css`) produce a clean plain-language handout (chrome, tabs and the dark proof
     terminal are restyled/hidden for paper).
+  - **Security forecast redesign (Phase D, the current look):** the dashboard is written for
+    NON-TECHNICAL readers first. Routes: `/` = **Apps** home (`pages/Home.jsx`: one card per lab
+    target with a plain description, tech, documented flaw kinds and its latest warning, plus a
+    mode switch and "Check this app"), `/scans` = all checks (`ScansList.jsx`), `/scans/:id` =
+    detail. Every scan leads with a **warning level** and the **impact matrix**, built purely in
+    the frontend by `forecast.js::forecast(scan)` (pure, vitest-tested): each correlation is placed
+    by how sure (its engine status: in the code only / seen while attacking / both checks agree) ×
+    how bad (worst linked severity: minor / moderate / serious); cells carry red / amber / yellow /
+    none, and the scan's level is the highest non-empty cell (`clear` if none, `pending` while
+    running). Red = a serious problem both checks agree on. This is a PRESENTATION of the engine's
+    output, not a new engine claim. App descriptions live in `targets.js::TARGETS` (facts from each
+    app's docs + `eval/ground_truth/`; `known` = answer-key entries) because `GET /targets` returns
+    names only; add a target there when adding one to the lab. Tabs keep their URL keys
+    (`report`, `console`, `overview`, `correlation`, `traffic`, `findings`, `method`) but read
+    What to fix · Step by step · Full results | Technical: Cross-check · Network traffic · Every
+    finding · Commands. Type: Atkinson Hyperlegible Next/Mono (self-hosted, OFL). Still
+    read/trigger only — no backend, engine, tool or correlation change.
 - Enums are stored as strings with CHECK constraints (no native PG enums).
 - Migrations are hand-reviewed. Constraint names follow `app/db/base.py`'s convention.
   In migrations, wrap full constraint names in `op.f("ck_findings_x")`. Without it,
@@ -737,6 +754,12 @@ Gotchas:
   change). Cleanups folded in: the AI-mode backend tests pin the LLM via `_build_llm` so pytest is
   green regardless of `LLM_PROVIDER`. **Narration was added AFTER the RQ3 runs — RQ3 numbers are on
   the pre-narration orchestrator (kept honest for the write-up).**
+- **Phase D (done): "Security forecast" dashboard redesign for non-technical readers.** Replaces
+  the lab-report look: Apps home with friendly target cards, a warning banner + 3×3 impact matrix
+  (how sure × how bad) on every scan, plain-language tab names and step names, the live console
+  as a step-by-step timeline, and "seen while attacking ↔ found in the code" evidence links on
+  each confirmed problem. Frontend only (`forecast.js`, `targets.js`, `Home.jsx`,
+  `Forecast.jsx` new); every earlier tab and feature kept; vitest 25/25.
 - **Phase 8c (done): held-out test on NodeGoat, code + rules FROZEN** (only config added).
   Raw results: `eval/results/2026-11-26_nodegoat_heldout_frozen.json` (`eval/run_eval.py`).
   - fixed 12m19s, 215 findings, 34.3k HTTP requests; ai 15m55s, 157 findings, 25.8k requests.

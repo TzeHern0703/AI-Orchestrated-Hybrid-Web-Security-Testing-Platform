@@ -18,6 +18,12 @@ const PATHS = {
   shield: <><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z" /><path d="M8.8 12.2l2.2 2.2 4.2-4.4" /></>,
   pulse: <path d="M3 12h4l2.5-6.5 5 13 2.5-6.5h4" />,                                   // traffic on the wire
   corner: <><path d="M6 4.5v7a3 3 0 003 3h10" /><path d="M15 10.5l4 4-4 4" /></>,         // result of the line above
+  arrow: <><path d="M4.5 12h15" /><path d="M14 6.5l5.5 5.5-5.5 5.5" /></>,
+  info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 7.9v.1" /></>,
+  play: <path d="M8 5.5v13l10.5-6.5z" />,
+  link: <><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" /></>,
+  code: <><path d="M8.5 7L3.5 12l5 5" /><path d="M15.5 7l5 5-5 5" /></>,
+  globe: <><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5s1.1-5.9 3.6-8.5z" /></>,
 }
 
 export default function Icon({ name, className = '', label }) {

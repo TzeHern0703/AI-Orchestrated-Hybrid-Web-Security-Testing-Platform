@@ -10,6 +10,7 @@ web
 
 - **Primary moment: the final-year demo and viva.** The student author runs and explains scans live in front of a supervisor and examiners. They must see the research contribution on screen without a lecture.
 - **Daily use: the author themselves**, launching scans against the sealed lab, watching progress, and digging into findings, traffic and AI decisions while developing and evaluating the system.
+- **Non-technical viewers (added 2026-12-16):** examiners, managers or anyone watching who doesn't know security terms. The default views must answer, without jargon: is this app safe, what's wrong, how bad is it, what should be done. Technical detail stays available, one click away.
 
 ## Product Purpose
 
@@ -31,7 +32,7 @@ The black-box ↔ white-box correlation engine is the contribution. A runtime fi
 
 ## Capabilities and Constraints
 
-Must keep (confirmed): every current feature and tab: scans list and new-scan form (target + mode); scan detail with KPIs and tabs Overview · Live console · Correlation · Traffic · Findings · Methodology; pipeline flow, severity and type charts, FP-reduction view, correlation graph (runtime endpoint ↔ source file), correlation buckets with confidence and rationale, AI decision log, per-tool outcomes, bridge comparison, findings table with evidence drawer (evidence + raw output), captured traffic summary and pcap download, Hepu slide-in chat (read-only explainer, plain-text answers), Light / Dark / Auto appearance switch. Add-ons are welcome.
+Must keep (confirmed): every current feature and tab: scans list and new-scan form (target + mode); scan detail with KPIs and tabs Overview · Live console · Correlation · Traffic · Findings · Methodology; pipeline flow, severity and type charts, FP-reduction view, correlation graph (runtime endpoint ↔ source file), correlation buckets with confidence and rationale, AI decision log, per-tool outcomes, bridge comparison, findings table with evidence drawer (evidence + raw output), captured traffic summary and pcap download, Hepu slide-in chat (read-only explainer, plain-text answers), Light / Dark / Auto appearance switch. Add-ons are welcome. Added 2026-12-16: friendly target cards (each lab app with a plain description, its tech, the kinds of flaws it is known to have, and its latest result).
 
 Constraints: the dashboard is read/trigger only over the existing API; it adds no engine, tool, orchestrator or correlation behaviour. React 18 + Vite + react-router, no UI framework. Light frontend tests (vitest) must keep passing.
 

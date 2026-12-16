@@ -1,71 +1,49 @@
 import React, { useState } from 'react'
 import Icon from './Icon.jsx'
+import { WarningBadge } from './Forecast.jsx'
+import { levelOf } from '../forecast.js'
 
-// The legible report (Phase R): a plain-language, impact-first view. It renders the object
-// from buildReport(scan) — a verdict, then one card per CONFIRMED vulnerability with impact /
-// proof / where / fix. Full technical detail stays available but secondary (collapsible per
-// card + the other tabs). Printable: the Print button + @media print give a clean handout.
+// The plain-language problem list (Phase R, restyled for the forecast). Renders buildReport(scan):
+// one card per CONFIRMED problem with impact / proof / where / fix. The warning banner above
+// the tabs carries the verdict. Technical detail stays available but secondary (collapsible
+// per card + the technical tabs). Printable via the banner's Print button + @media print.
 
-const VERDICT = {
-  action_required: { cls: 'verdict-bad', icon: 'alert', kicker: 'Action required' },
-  clear: { cls: 'verdict-ok', icon: 'shield', kicker: 'No confirmed vulnerabilities' },
-  pending: { cls: 'verdict-pending', icon: 'clock', kicker: 'Scan in progress' },
-}
-
-function fmtDuration(seconds) {
-  if (seconds == null) return '—'
-  if (seconds < 60) return seconds + 's'
-  const m = Math.floor(seconds / 60)
-  const s = seconds % 60
-  return s ? `${m}m ${s}s` : `${m}m`
-}
-
-export default function ReportView({ report, running, onOpenFinding, byId }) {
+export default function ReportView({ report, running, onOpenFinding, byId, notConfirmed = 0 }) {
   if (!report) {
-    return <p className="muted">{running ? 'The report is generated once the scan finishes.' : 'Loading the report…'}</p>
+    return <p className="muted">{running ? 'The problem list is ready once the check finishes.' : 'Loading…'}</p>
   }
-  const v = VERDICT[report.verdict_level] || VERDICT.clear
+  if (running) {
+    return (
+      <section className="panel"><div className="panel-b">
+        <p className="empty-report"><Icon name="clock" /><span>The check is still running. Confirmed problems appear here once every step has
+          run and both sides have been cross-checked. Meanwhile, “Step by step” shows what is happening.</span></p>
+      </div></section>
+    )
+  }
   return (
     <div className="report">
-      <section className={'verdict ' + v.cls}>
-        <div className="verdict-icon" aria-hidden><Icon name={v.icon} /></div>
-        <div className="verdict-main">
-          <div className="verdict-kicker">{v.kicker}</div>
-          <p className="verdict-head">{report.headline}</p>
-          <dl className="report-stats">
-            <div><dt>Confirmed &amp; exploitable</dt><dd>{report.confirmed_count}</dd></div>
-            <div><dt>Screened out as not exploitable</dt><dd>{report.screened_out}</dd></div>
-            <div><dt>Findings reviewed</dt><dd>{report.total_findings}</dd></div>
-            <div><dt>Scan time</dt><dd>{fmtDuration(report.scan_seconds)}</dd></div>
-          </dl>
-        </div>
-        <button className="btn btn-ghost print-btn" onClick={() => window.print()}>
-          <Icon name="download" /> Print / Save as PDF
-        </button>
-      </section>
-
-      {report.screened_out > 0 && report.confirmed_count > 0 && (
+      {notConfirmed > 0 && report.confirmed_count > 0 && (
         <p className="report-benefit">
-          <Icon name="shield" /> Cross-checking runtime attacks against the source code screened out{' '}
-          <b>{report.screened_out}</b> lower-priority finding{report.screened_out !== 1 ? 's' : ''} that
-          could not be confirmed exploitable — so you can focus on the{' '}
-          <b>{report.confirmed_count}</b> that matter.
+          <Icon name="shield" /><span>Cross-checking the attacks against the code set aside{' '}
+          <b>{notConfirmed}</b> lower-priority issue{notConfirmed !== 1 ? 's' : ''} that
+          could not be confirmed, so you can focus on the{' '}
+          <b>{report.confirmed_count}</b> that matter.</span>
         </p>
       )}
 
       {report.vulns.length > 0 ? (
         <div className="vulns">
           {report.vulns.map((vuln, i) => (
-            <VulnCard key={i} vuln={vuln} onOpenFinding={onOpenFinding} byId={byId} />
+            <VulnCard key={i} id={'vuln-' + i} vuln={vuln} onOpenFinding={onOpenFinding} byId={byId} />
           ))}
         </div>
-      ) : !running && (
-        <section className="sheet"><div className="sec-b">
+      ) : (
+        <section className="panel"><div className="panel-b">
           <p className="empty-report">
             <Icon name="shield" />
-            <span>No vulnerability was confirmed by both a live attack <i>and</i> the source code.
-              {report.screened_out > 0 && ` ${report.screened_out} lower-priority finding${report.screened_out !== 1 ? 's were' : ' was'} reviewed and set aside.`}
-              {' '}This does not prove the app is safe — only that the automated tools confirmed nothing exploitable in scope.</span>
+            <span>No problem was confirmed by both an attack on the running app <i>and</i> the code.
+              {notConfirmed > 0 && ` ${notConfirmed} lower-priority issue${notConfirmed !== 1 ? 's were' : ' was'} reviewed and set aside.`}
+              {' '}This does not prove the app is safe, only that the automated checks confirmed nothing they can test.</span>
           </p>
         </div></section>
       )}
@@ -73,15 +51,17 @@ export default function ReportView({ report, running, onOpenFinding, byId }) {
   )
 }
 
-function VulnCard({ vuln, onOpenFinding, byId }) {
+const SEV_WORD = { critical: 'Critical', high: 'Serious', medium: 'Moderate', low: 'Minor', info: 'Minor' }
+
+function VulnCard({ id, vuln, onOpenFinding, byId }) {
   const [open, setOpen] = useState(false)
-  const linked = (vuln.finding_ids || []).map((id) => byId?.[id]).filter(Boolean)
+  const linked = (vuln.finding_ids || []).map((fid) => byId?.[fid]).filter(Boolean)
   return (
-    <article className="vuln">
+    <article className="vuln" id={id}>
       <header className="vuln-h">
-        <span className={'sev sev-' + vuln.severity}>{vuln.severity}</span>
-        <h3>{vuln.name}</h3>
-        <span className="flag flag-confirmed"><Icon name="flag" />confirmed</span>
+        <WarningBadge level={levelOf('confirmed', vuln.severity)} size="sm" />
+        <h3>{vuln.plain || vuln.name} <span className="tech-name">{vuln.plain && vuln.plain !== vuln.name ? '(' + vuln.name + ')' : ''}</span></h3>
+        <span className="vuln-sev">{SEV_WORD[vuln.severity] || vuln.severity} · both checks agree</span>
       </header>
       <div className="vuln-b">
         <div className="vuln-field">
@@ -92,25 +72,29 @@ function VulnCard({ vuln, onOpenFinding, byId }) {
         {vuln.proof && (
           <div className="vuln-field">
             <h4>Proof {vuln.proof.exploit_proven
-              ? <span className="proof-tag proof-live"><Icon name="bolt" /> live exploit</span>
-              : <span className="proof-tag">runtime detection</span>}</h4>
+              ? <span className="proof-tag proof-live"><Icon name="bolt" /> proven by a real attack</span>
+              : <span className="proof-tag">spotted while attacking</span>}</h4>
             <p className="muted small proof-label">{vuln.proof.label}</p>
             <pre className="proof-detail">{vuln.proof.detail}</pre>
           </div>
         )}
 
         <div className="vuln-field">
-          <h4>Where</h4>
+          <h4>Where: the two pieces of evidence</h4>
           <div className="where">
-            {vuln.endpoint && (
-              <span className="where-side"><span className="src src-blackbox">runtime</span>
-                <code>{vuln.endpoint}{vuln.http_param ? ` (${vuln.http_param})` : ''}</code></span>
-            )}
-            {vuln.endpoint && vuln.file_path && <span className="where-arrow" aria-hidden>→</span>}
-            {vuln.file_path && (
-              <span className="where-side"><span className="src src-whitebox">source</span>
-                <code>{vuln.file_path}{vuln.line_no ? `:${vuln.line_no}` : ''}</code></span>
-            )}
+            <div className="where-side where-live">
+              <span className="where-k">Seen while attacking</span>
+              {vuln.endpoint
+                ? <code>{vuln.endpoint}{vuln.http_param ? ` (${vuln.http_param})` : ''}</code>
+                : <span className="muted">no page recorded</span>}
+            </div>
+            <span className="where-link" aria-label="matches"><Icon name="link" /></span>
+            <div className="where-side where-code">
+              <span className="where-k">Found in the code</span>
+              {vuln.file_path
+                ? <code>{vuln.file_path}{vuln.line_no ? `:${vuln.line_no}` : ''}</code>
+                : <span className="muted">no file recorded</span>}
+            </div>
           </div>
         </div>
 

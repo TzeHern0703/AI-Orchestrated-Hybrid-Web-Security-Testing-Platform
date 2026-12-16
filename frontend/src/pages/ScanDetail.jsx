@@ -8,23 +8,29 @@ import {
 import Hepu from '../components/Hepu.jsx'
 import Icon from '../components/Icon.jsx'
 import ReportView from '../components/ReportView.jsx'
+import WatchView from '../components/Watch.jsx'
+import { WarningBanner, ImpactMatrix } from '../components/Forecast.jsx'
 import { buildReport } from '../report.js'
-import { StatusPill, Flag, took, TARGET_INFO, MODE_INFO } from './ScansList.jsx'
+import { forecast } from '../forecast.js'
+import { targetInfo, MODES } from '../targets.js'
+import { StatusPill, Flag, took } from './ScansList.jsx'
 
 const RUNNING = new Set(['queued', 'running'])
 const BUCKETS = [
-  ['confirmed', 'Found at runtime AND in the source code: a real, cross-checked vulnerability.'],
-  ['blackbox_only', 'Seen while attacking the running app, with no matching source code.'],
-  ['whitebox_only', 'Flagged in the source code but never reached at runtime (possible false alarm).'],
+  ['confirmed', 'Seen while attacking AND found in the code: a real, cross-checked problem.'],
+  ['blackbox_only', 'Seen while attacking the running app, but no matching code was found.'],
+  ['whitebox_only', 'Found in the code but never reached while attacking (possibly a false alarm).'],
 ]
+// [key, label, help, technical?] The plain tabs come first; the technical ones follow a divider.
 const TABS = [
-  ['report', 'Report', 'Plain language: the verdict, what an attacker could do, the proof, and how to fix it — with the technical detail available but secondary.'],
-  ['overview', 'Overview', 'The result report: every vulnerability class, the evidence from each side, and which were confirmed.'],
-  ['console', 'Live console', 'Step by step: what the commander decided, the exact command it ran, and what came back.'],
-  ['correlation', 'Correlation', 'The core idea: matching runtime attacks to the source code that caused them.'],
-  ['traffic', 'Traffic', 'What actually crossed the network to the target (captured packets) and the request behind each finding.'],
-  ['findings', 'Findings', 'Every individual result from every tool. Click a row to see its evidence.'],
-  ['method', 'Methodology', 'The exact commands each tool ran, and how the file-to-endpoint bridges compared.'],
+  ['report', 'What to fix', 'Each confirmed problem in plain words: what an attacker could do, the proof, where it is and how to fix it.'],
+  ['watch', 'Watch it work', 'A replay of this check, one step at a time (or followed live while it runs), ending with the cross-check that decides what is real.'],
+  ['console', 'Step by step', 'What the check did, in order: why each step was chosen, what ran, and what it found.'],
+  ['overview', 'Full results', 'Every kind of problem found, the evidence from each side, and which ones both checks agreed on.'],
+  ['correlation', 'Cross-check', 'How attacks on the running app were matched to the code that caused them.', true],
+  ['traffic', 'Network traffic', 'What actually crossed the network to the app (captured packets), and the request behind each finding.', true],
+  ['findings', 'Every finding', 'Every individual result from every tool. Select a row to see its evidence.', true],
+  ['method', 'Commands', 'The exact commands each tool ran, and how the two code-to-page mapping methods compared.', true],
 ]
 
 export function locator(f) {
@@ -109,8 +115,9 @@ export default function ScanDetail() {
 
   const byId = useMemo(() => Object.fromEntries((scan?.findings || []).map((f) => [f.id, f])), [scan])
   const report = useMemo(() => buildReport(scan), [scan])
-  if (error) return <div className="page"><div className="error" role="alert"><Icon name="alert" /><span>Couldn't load this scan ({error}). <Link to="/">Back to all scans</Link></span></div></div>
-  if (!scan) return <div className="page"><p className="muted">Loading the report…</p></div>
+  const fc = useMemo(() => forecast(scan), [scan])
+  if (error) return <div className="page"><div className="error" role="alert"><Icon name="alert" /><span>Couldn't load this check ({error}). <Link to="/scans">Back to all checks</Link></span></div></div>
+  if (!scan) return <div className="page"><p className="muted">Loading the result…</p></div>
 
   const cs = scan.correlation_summary || { by_status: {}, by_type: {} }
   const corrOf = (b) => (scan.correlations || []).filter((c) => c.status === b)
@@ -118,27 +125,39 @@ export default function ScanDetail() {
   const high = scan.findings.filter((f) => f.severity === 'high' || f.severity === 'critical').length
   const toolsRun = (scan.tool_runs || []).filter((r) => r.tool !== 'correlation').length
   const running = RUNNING.has(scan.status)
-  const targetName = TARGET_INFO[scan.target]?.name || scan.target
-  const modeName = scan.mode === 'ai' ? 'AI commander' : 'Fixed pipeline'
+  const info = targetInfo(scan.target)
+  const modeName = MODES[scan.mode]?.name || scan.mode
+  const tookStr = took(scan.started_at, scan.finished_at)
+  // One unit on this page: findings (raw tool results) are grouped into issues (correlations);
+  // an issue is either confirmed by both checks or not confirmed.
+  const notConfirmed = fc.total - confirmed
+  const a = fc.counts.amber
+  const headline = running || report.vulns.length ? report.headline
+    : 'Nothing was confirmed by both checks. ' + (a
+      ? `${a} serious ${a === 1 ? 'alert was' : 'alerts were'} seen while attacking and ${a === 1 ? 'is' : 'are'} worth checking by hand.`
+      : fc.total ? `${fc.total} lower-priority ${fc.total === 1 ? 'issue was' : 'issues were'} noted, none proven from both sides.`
+      : 'The checks raised nothing.')
+  const showVuln = (i) => {
+    setTab('report')
+    setTimeout(() => document.getElementById('vuln-' + i)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 60)
+  }
 
   return (
     <div className={'page' + (hepuOpen ? ' page-with-hepu' : '')}>
-      <div className="crumbs"><Link to="/"><Icon name="back" /> All scans</Link></div>
+      <div className="crumbs"><Link to="/"><Icon name="back" /> Apps</Link><span aria-hidden>/</span><Link to="/scans">All checks</Link></div>
 
       <header className="page-head">
         <div>
-          <h1>{targetName}: result report</h1>
+          <h1>{info.name} check</h1>
           <p className="lead">
-            {modeName}
-            {scan.started_at ? ' · started ' + new Date(scan.started_at).toLocaleString() : ''}
-            {took(scan.started_at, scan.finished_at) ? ' · took ' + took(scan.started_at, scan.finished_at) : ''}
+            {modeName}{scan.started_at ? ' · started ' + fmtTime(scan.started_at) : ''}{tookStr ? ' · took ' + tookStr : ''}
           </p>
         </div>
         <div className="head-actions">
           <StatusPill status={scan.status} />
           {running && (
             <button className="btn btn-ghost" onClick={cancel} disabled={canceling}>
-              {canceling ? 'Cancelling…' : 'Cancel scan'}
+              {canceling ? 'Cancelling…' : 'Cancel check'}
             </button>
           )}
           <button className="btn btn-hepu" onClick={() => setHepuOpen((o) => !o)}>
@@ -147,54 +166,88 @@ export default function ScanDetail() {
         </div>
       </header>
 
-      <dl className="req">
-        <div><dt>Scan</dt><dd className="mono">{String(scan.scan_id).slice(0, 8)}</dd></div>
-        <div><dt>Target</dt><dd>{targetName}</dd></div>
-        <div><dt>Mode</dt><dd>{MODE_INFO[scan.mode]?.name || scan.mode}</dd></div>
-        <div><dt>Collected</dt><dd>{fmtTime(scan.started_at)}</dd></div>
-        <div><dt>Reported</dt><dd>{running ? 'in progress' : fmtTime(scan.finished_at)}</dd></div>
-        <div><dt>Tools run</dt><dd>{toolsRun}</dd></div>
-      </dl>
+      {scan.error && <div className="error" role="alert"><Icon name="alert" /><span>Something went wrong: {scan.error}</span></div>}
 
-      {running && <div className="banner"><span className="pulse" aria-hidden />Scan in progress. This report updates live, and Hepu can tell you what's happened so far.</div>}
-      {scan.error && <div className="error" role="alert"><Icon name="alert" /><span>Scan error: {scan.error}</span></div>}
+      <WarningBanner level={fc.level} headline={headline}
+        actions={!running && <button className="btn btn-ghost print-btn" onClick={() => window.print()}><Icon name="download" /> Print / Save as PDF</button>}>
+        <dl className="facts">
+          <div><dt>Findings collected</dt><dd>{scan.findings.length}</dd></div>
+          <div><dt>Grouped into issues</dt><dd>{fc.total}</dd></div>
+          <div className="facts-key"><dt>Confirmed by both checks</dt><dd>{confirmed}</dd></div>
+          <div><dt>Not confirmed</dt><dd>{notConfirmed}</dd></div>
+        </dl>
+        <p className="facts-aside">{wire && !wire.error && wire.http_requests
+          ? <><b>{wire.http_requests.toLocaleString()}</b> requests were sent to the app during this check (captured on its network).</>
+          : 'The network capture for this check is no longer available, so the number of requests sent is not recorded.'}</p>
+        {running && <p className="banner-live"><span className="pulse" aria-hidden />This page updates as the check runs. Hepu can tell you what has happened so far.</p>}
+      </WarningBanner>
 
-      <div className="kpis">
-        <Kpi label="Confirmed vulnerabilities" value={confirmed} hint={`of ${scan.findings.length} raw findings · runtime + source agree`} highlight />
-        <Kpi label="Findings" value={scan.findings.length} hint={`${high} high severity`} />
-        <Kpi label="Runtime only" value={cs.by_status.blackbox_only || 0} hint="no source match" />
-        <Kpi label="Source only" value={cs.by_status.whitebox_only || 0} hint="not reached at runtime" />
-        <Kpi label="Requests on the wire" value={wire && !wire.error ? wire.http_requests.toLocaleString() : '—'} hint="HTTP requests captured" />
+      <div className="glance">
+        <section className="panel">
+          <div className="panel-h"><h2>Where everything landed</h2><span className="muted">{fc.total} {fc.total === 1 ? 'issue' : 'issues'}, by how sure and how bad</span></div>
+          <div className="panel-b"><ImpactMatrix fc={fc} onOpen={openFinding} byId={byId} /></div>
+        </section>
+        <section className="panel">
+          <div className="panel-h"><h2>What we found</h2></div>
+          <div className="panel-b found">
+            {report.vulns.length > 0 ? (
+              <ol className="found-list">
+                {report.vulns.map((v, i) => (
+                  <li key={i}>
+                    <button type="button" className="found-item" onClick={() => showVuln(i)}>
+                      <b>{v.plain} <span className="tech-name">({v.name})</span></b>
+                      <span>An attacker could {v.verdict}.</span>
+                      {v.endpoint && <code>{v.endpoint}</code>}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="found-none">{running ? 'Results appear here once every step has run and both sides are cross-checked.'
+                : 'Nothing was confirmed by both checks.'}</p>
+            )}
+            {!running && (
+              <ul className="found-notes">
+                {notConfirmed > 0 && <li><Icon name="shield" /><span><b>{notConfirmed}</b> other {notConfirmed === 1 ? 'issue was' : 'issues were'} not confirmed by both checks, so {notConfirmed === 1 ? 'it is' : 'they are'} set aside as lower priority:{' '}
+                  {cs.by_status.blackbox_only || 0} seen while attacking only, {cs.by_status.whitebox_only || 0} in the code only.</span></li>}
+                {!report.vulns.length && a > 0 && <li><Icon name="alert" /><span><b>{a}</b> amber {a === 1 ? 'warning is' : 'warnings are'} worth checking by hand. Select the amber squares to see {a === 1 ? 'it' : 'them'}.</span></li>}
+              </ul>
+            )}
+          </div>
+        </section>
       </div>
 
       <PipelineFlow toolRuns={scan.tool_runs} running={running} />
 
-      <nav className="tabs" role="tablist" aria-label="Report sections">
-        {TABS.map(([k, label]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={'tab' + (tab === k ? ' tab-on' : '')}
-            onClick={() => setTab(k)}>{label}</button>
+      <nav className="tabs" role="tablist" aria-label="Result sections">
+        {TABS.map(([k, label, , technical], i) => (
+          <React.Fragment key={k}>
+            {technical && !TABS[i - 1][3] && <span className="tab-group" aria-hidden>Technical</span>}
+            <button role="tab" aria-selected={tab === k} className={'tab' + (tab === k ? ' tab-on' : '') + (technical ? ' tab-tech' : '')}
+              onClick={() => setTab(k)}>{label}</button>
+          </React.Fragment>
         ))}
       </nav>
       <p className="tab-help">{TABS.find(([k]) => k === tab)[2]}</p>
 
-      {tab === 'report' && <ReportView report={report} running={running} onOpenFinding={openFinding} byId={byId} />}
+      {tab === 'report' && <ReportView report={report} running={running} onOpenFinding={openFinding} byId={byId} notConfirmed={notConfirmed} />}
 
       {tab === 'overview' && (
         <>
           <section className="sheet">
             <div className="sec">
-              <div className="sec-h"><h2>Result report</h2><span className="muted">each vulnerability class, with the evidence from each side</span></div>
+              <div className="sec-h"><h2>All results</h2><span className="muted">each kind of problem, with the evidence from each side</span></div>
               <ResultReport correlations={scan.correlations || []} byId={byId} onOpen={openFinding} seen={seen} running={running} />
             </div>
             <div className="sec interp">
-              <div className="sec-h"><h2>Interpretation</h2></div>
+              <div className="sec-h"><h2>What this means</h2></div>
               <div className="sec-b">
                 <p>
-                  {toolsRun} tools {running ? 'have run' : 'ran'} against <b>{scan.target}</b> and reported{' '}
+                  {toolsRun} tools {running ? 'have run' : 'ran'} against <b>{info.short}</b> and reported{' '}
                   <b>{scan.findings.length} findings</b> ({high} high severity). Most findings are informational.{' '}
                   {confirmed > 0
-                    ? <><b className="ok-text">{confirmed} {confirmed === 1 ? 'was' : 'were'} confirmed</b> as real vulnerabilities, because the attack worked at runtime <i>and</i> the vulnerable code was found in the source.</>
-                    : running ? 'Correlation runs at the end, after every tool has finished.' : 'Nothing was confirmed by both runtime and source.'}
+                    ? <><b className="ok-text">{confirmed} {confirmed === 1 ? 'was' : 'were'} confirmed</b> as real problems, because the attack worked on the running app <i>and</i> the faulty code was found.</>
+                    : running ? 'The cross-check runs at the end, after every tool has finished.' : 'Nothing was confirmed by both the attack and the code.'}
                 </p>
                 <button className="btn-ghost" onClick={() => setHepuOpen(true)}>Ask Hepu to explain it</button>
               </div>
@@ -202,11 +255,11 @@ export default function ScanDetail() {
           </section>
           <section className="sheet">
             <div className="sec">
-              <div className="sec-h"><h2>False-positive reduction</h2><span className="muted">raw results → confirmed, per type</span></div>
+              <div className="sec-h"><h2>False alarms filtered out</h2><span className="muted">raw results → confirmed, per kind of problem</span></div>
               <div className="sec-b"><FpReduction summary={cs} /></div>
             </div>
             <div className="sec">
-              <div className="sec-h"><h2>Confirmed links</h2><span className="muted">runtime endpoint ↔ source line</span></div>
+              <div className="sec-h"><h2>Confirmed links</h2><span className="muted">page that was attacked ↔ line of code behind it</span></div>
               <div className="sec-b"><CorrelationGraph correlations={scan.correlations || []} /></div>
             </div>
             <div className="sec sec-cols">
@@ -227,12 +280,13 @@ export default function ScanDetail() {
         </>
       )}
 
+      {tab === 'watch' && <WatchView scan={scan} report={report} fc={fc} />}
       {tab === 'console' && <AiTerminal scan={scan} wire={wire} />}
 
       {tab === 'correlation' && (
         <section className="sheet">
           <div className="sec">
-            <div className="sec-h"><h2>Confirmed links</h2><span className="muted">runtime endpoint ↔ source line</span></div>
+            <div className="sec-h"><h2>Confirmed links</h2><span className="muted">page that was attacked ↔ line of code behind it</span></div>
             <div className="sec-b"><CorrelationGraph correlations={scan.correlations || []} /></div>
           </div>
           <div className="sec buckets">
@@ -350,15 +404,5 @@ function FindingsTable({ findings, onOpen, seen }) {
         </table>
       </div>
     </section>
-  )
-}
-
-function Kpi({ label, value, hint, highlight }) {
-  return (
-    <div className={'kpi' + (highlight ? ' kpi-hi' : '')}>
-      <div className="kpi-v">{value}</div>
-      <div className="kpi-l">{label}</div>
-      {hint && <div className="kpi-h">{hint}</div>}
-    </div>
   )
 }

@@ -51,27 +51,38 @@ test('report tab (the default) shows the verdict, the confirmed vuln and key num
   renderDetail()
   // plain-language verdict + the one confirmed vulnerability as a card
   expect(await screen.findByText(/an attacker could steal the entire database\. Fix before deploying\./i)).toBeDefined()
-  expect(screen.getByRole('heading', { name: 'SQL injection' })).toBeDefined()
+  expect(screen.getByRole('heading', { name: /Database break-in.*SQL injection/ })).toBeDefined() // plain name first
   expect(screen.getByText('What an attacker can do')).toBeDefined()
-  // KPI strip + header are always visible regardless of tab
-  expect(screen.getByText('Confirmed vulnerabilities')).toBeDefined()
+  // the warning banner + header are always visible regardless of tab
+  expect(screen.getByText('Confirmed by both checks')).toBeDefined()
+  expect(screen.getAllByText('Red warning').length).toBeGreaterThan(0) // the forecast banner
   expect(screen.getByText('took 8m 30s', { exact: false })).toBeDefined()
 })
 
-test('the analyst overview is still available on its own tab', async () => {
+test('the full results view is still available on its own tab', async () => {
   renderDetail()
-  await screen.findByText('Overview')
-  openTab('Overview')
+  await screen.findByText('Full results')
+  openTab('Full results')
   expect(await screen.findByText('1 was confirmed')).toBeDefined()
 })
 
 test('correlation tab groups all three contributing tools + shows the rationale', async () => {
   renderDetail()
-  await screen.findByText('Overview')
-  openTab('Correlation')
+  await screen.findByText('Full results')
+  openTab('Cross-check')
   expect(screen.getByText(/source matches a runtime detector finding/)).toBeDefined()
   expect(screen.getAllByText('semgrep').length).toBeGreaterThan(0)
   expect(screen.getAllByText('bandit').length).toBeGreaterThan(0)
+})
+
+test('watch it work replays the real check and ends on the cross-check', async () => {
+  renderDetail('/scans/x?tab=watch')
+  fireEvent.click((await screen.findAllByRole('button', { name: /^Play$/ }))[0]) // the intro's Play
+  expect(await screen.findByText('Step 1 of 2')).toBeDefined()
+  expect(screen.getAllByText('Attack the website').length).toBeGreaterThan(0)
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+  expect(await screen.findByText(/Both sides agree on 1 problem/)).toBeDefined()
+  expect(screen.getAllByText('Found in the code').length).toBeGreaterThan(0) // the caught problem's evidence link
 })
 
 test('live console shows the AI decision and the captured request count', async () => {
@@ -85,15 +96,15 @@ test('live console shows the AI decision and the captured request count', async 
 
 test('traffic tab: captured payload request and pcap download', async () => {
   renderDetail()
-  await screen.findByText('Overview')
-  openTab('Traffic')
+  await screen.findByText('Full results')
+  openTab('Network traffic')
   expect(await screen.findByText('GET /users/v1/%27 HTTP/1.1')).toBeDefined()
   expect(screen.getByText(/Download .pcap/).closest('a').getAttribute('href')).toBe('/api/scans/x/pcap')
 })
 
 test('Hepu: warms up, streams an answer, and renders it as text (never HTML)', async () => {
   const { container } = renderDetail()
-  await screen.findByText('Overview')
+  await screen.findByText('Full results')
   fireEvent.click(screen.getAllByRole('button', { name: /Ask Hepu/ })[0])
   await waitFor(() => expect(warmHepu).toHaveBeenCalledWith('x'))
   fireEvent.click(screen.getByRole('button', { name: 'Summarise this scan in plain English' }))
