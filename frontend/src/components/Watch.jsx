@@ -7,7 +7,7 @@ import { LEVELS } from '../forecast.js'
 // "Watch it work": the scan replayed step by step from its REAL record, or followed live while
 // it runs. Inspired by a scripted game demo, but every line here comes from the scan itself.
 
-const SRC = { ai: 'AI choice', fallback: 'standard checklist (fallback)', pipeline: 'standard checklist' }
+const SRC = { ai: 'AI choice', fallback: 'standard checklist (fallback)', pipeline: 'standard checklist', engine: 'always runs' }
 const BEAT_MS = 4200
 
 function useReducedMotion() {
@@ -69,7 +69,7 @@ export default function WatchView({ scan, report, fc }) {
   const collected = useCountUp(b ? b.collected : 0, reduced)
   const atEnd = !running && b?.kind === 'cross'
   const nowPhase = b ? b.phase : null
-  const donePhases = new Set(beats.slice(0, Math.max(0, idx)).map((x) => x.phase))
+  const nowAt = phases.findIndex((p) => p.key === nowPhase)
 
   if (!beats.length) {
     return <section className="panel"><div className="panel-b"><p className="empty-report"><Icon name="clock" />
@@ -79,8 +79,8 @@ export default function WatchView({ scan, report, fc }) {
   return (
     <section className="watch panel" aria-label="Watch the check, step by step">
       <ol className="w-phases">
-        {phases.map((p) => {
-          const state = p.key === nowPhase ? 'now' : donePhases.has(p.key) || (atEnd && p.key !== 'cross') ? 'done' : ''
+        {phases.map((p, i) => {
+          const state = p.key === nowPhase ? 'now' : i < nowAt ? 'done' : ''
           return (
             <li key={p.key} className={'w-phase' + (state ? ' w-' + state : '')}>
               <span className="w-pdot" aria-hidden>{state === 'done' ? <Icon name="check" /> : null}</span>
@@ -89,6 +89,7 @@ export default function WatchView({ scan, report, fc }) {
           )
         })}
       </ol>
+      {b && <p className="w-phase-now">Now: <b>{phases[nowAt]?.name}</b></p>}
 
       <div className="w-stage">
         <div className="w-say" aria-live="polite">
@@ -117,18 +118,18 @@ export default function WatchView({ scan, report, fc }) {
           )}
         </div>
 
-        <aside className="w-tally" aria-label="Findings so far">
-          <span className="w-tally-n">{collected}</span>
-          <span className="w-tally-l">findings collected so far</span>
-          {b && b.kind === 'step' && b.found > 0 && <span className="w-tally-plus" key={'p' + idx}>+{b.found} from this step</span>}
-          {atEnd && (
-            <ol className="w-chain" aria-label="How the findings were narrowed down">
-              <li><b>{scan.findings.length}</b> findings</li>
-              <li><Icon name="arrow" /><b>{b.issues}</b> issues</li>
-              <li className="w-chain-key"><Icon name="arrow" /><b>{b.found}</b> confirmed</li>
-            </ol>
-          )}
-        </aside>
+        {atEnd ? (
+          <aside className="w-tally w-tally-end" aria-label="What the cross-check decided">
+            <p className="w-lead" key="lead"><b>{scan.findings.length}</b> findings <Icon name="arrow" /> <b>{b.issues}</b> issues <Icon name="arrow" /></p>
+            <span className={'w-conf w-conf-' + (b.found ? fc.level : 'none')} key="conf">{b.found || 'None'}</span>
+            <span className="w-tally-l">{b.found === 1 ? 'problem' : 'problems'} confirmed by both checks</span>
+          </aside>
+        ) : b && (
+          <aside className="w-tally" aria-label="Findings so far">
+            <span className="w-tally-n">{collected}</span>
+            <span className="w-tally-l">{b.collected === 1 ? 'finding' : 'findings'} collected so far. Most will be set aside at the cross-check.</span>
+          </aside>
+        )}
       </div>
 
       {atEnd && (
@@ -159,15 +160,19 @@ export default function WatchView({ scan, report, fc }) {
         </div>
       )}
 
-      {!running && (
+      {!running && b && (
         <div className="w-controls">
           <div className="w-buttons">
-            <button className="btn-ghost" onClick={() => { setPlaying(false); setIdx(-1) }} aria-label="Back to the start"><Icon name="back" />Start</button>
-            <button className="btn-ghost" onClick={() => { setPlaying(false); setIdx((i) => Math.max(-1, i - 1)) }} disabled={idx < 0}>Previous</button>
-            <button className="btn" onClick={() => { if (idx >= beats.length - 1) setIdx(-1); setPlaying((p) => !p) }}>
-              <Icon name={playing ? 'clock' : 'play'} />{playing ? 'Pause' : idx >= beats.length - 1 ? 'Replay' : 'Play'}</button>
-            <button className="btn-ghost" onClick={() => { setPlaying(false); setIdx((i) => Math.min(beats.length - 1, i + 1)) }} disabled={idx >= beats.length - 1}>Next</button>
-            <button className="btn-ghost" onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))} aria-label={`Playback speed ${speed} times`}>{speed}× speed</button>
+            <div className="w-nav">
+              <button className="btn-ghost" onClick={() => { setPlaying(false); setIdx((i) => Math.max(-1, i - 1)) }} disabled={idx < 0}>Previous</button>
+              <button className="btn" onClick={() => { if (idx >= beats.length - 1) setIdx(-1); setPlaying((p) => !p) }}>
+                <Icon name={playing ? 'pause' : 'play'} />{playing ? 'Pause' : idx >= beats.length - 1 ? 'Replay' : 'Play'}</button>
+              <button className="btn-ghost" onClick={() => { setPlaying(false); setIdx((i) => Math.min(beats.length - 1, i + 1)) }} disabled={idx >= beats.length - 1}>Next</button>
+            </div>
+            <div className="w-extra">
+              <button className="btn-ghost" onClick={() => { setPlaying(false); setIdx(-1) }} aria-label="Back to the start"><Icon name="back" />Start</button>
+              <button className="btn-ghost" onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))} aria-label={`Playback speed ${speed} times`}>{speed}× speed</button>
+            </div>
           </div>
           <ol className="w-track" aria-label="Jump to a step">
             {beats.map((x, i) => (

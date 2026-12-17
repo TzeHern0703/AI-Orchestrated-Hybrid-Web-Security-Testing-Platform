@@ -59,6 +59,17 @@ describe('plain wording', () => {
     expect(plainSummary('zap', findings, 'done')).toBe('Found 3: 2 script injections, 1 database break-in.')
     expect(plainSummary('gobuster', findings, 'failed')).toBe("This step didn't finish.")
     expect(plainSummary('hydra', findings, 'done')).toBe('Nothing found here.')
+    // singular forms for kinds whose plain name is a phrase ("1 leaky detail", not "1 leaky details")
+    expect(plainSummary('g', [{ tool: 'g', type: 'info_disclosure' }, { tool: 'g', type: 'content_discovery' },
+      { tool: 'g', type: 'content_discovery' }], 'done')).toBe('Found 3: 2 hidden pages, 1 leaky detail.')
+  })
+
+  it('lists phases in the order an AI run actually took them, and labels the cross-check as always running', () => {
+    const beats = buildBeats({ ...base, mode: 'ai', decision_log: [
+      { tool: 'semgrep', source: 'ai' }, { tool: 'nmap', source: 'ai' }, { tool: 'zap', source: 'ai' },
+    ] })
+    expect(phasesUsed(beats).map((p) => p.name)).toEqual(['Read the code', 'Look around', 'Hunt for weak spots', 'Cross-check'])
+    expect(beats.at(-1).source).toBe('engine')
   })
 
   it('keeps narration to two sentences', () => {

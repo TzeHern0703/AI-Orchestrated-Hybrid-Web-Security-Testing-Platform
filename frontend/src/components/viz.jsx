@@ -23,7 +23,7 @@ export function PipelineFlow({ toolRuns, running }) {
           <li key={i} className={'flow-node flow-' + (r.status === 'failed' ? 'failed' : (r.finished_at || r.status === 'done') ? 'done' : 'running')}
             title={(r.commands || []).join('\n')}>
             <div className="flow-tool"><Icon name={icon(r)} label={r.status} />{stepName(r.tool)}</div>
-            <div className="flow-meta"><span className="flow-t">{r.tool}</span> · {r.findings} found{took(r) ? ' · ' + took(r) : ''}</div>
+            <div className="flow-meta"><span className="flow-t">{r.tool}</span><br /><span className="nw">{r.findings} found{took(r) ? ' · ' + took(r) : ''}</span></div>
           </li>
         ))}
         {running && <li className="flow-node flow-running">
@@ -190,7 +190,7 @@ export function CorrelationGraph({ correlations }) {
       <text x="480" y="18" textAnchor="middle" className="g-head">found in the code</text>
       {confirmed.map((c, i) => (
         <g key={c.id}>
-          <line x1="230" y1={y(i)} x2="370" y2={y(i)} style={{ stroke: 'var(--red)' }} strokeWidth="2" />
+          <line x1="230" y1={y(i)} x2="370" y2={y(i)} style={{ stroke: 'var(--btn)' }} strokeWidth="2" />
           <circle cx="230" cy={y(i)} r="4" style={{ fill: 'var(--bb)' }} />
           <circle cx="370" cy={y(i)} r="4" style={{ fill: 'var(--wb)' }} />
           <text x="300" y={y(i) - 8} textAnchor="middle" className="g-type">{c.type}</text>

@@ -28,14 +28,23 @@ const WHY = {
   correlation: 'Compare both sides: does the attack on the running app match a faulty line in the code?',
 }
 
-// Plain nouns for the kinds of result a step can return (vuln classes reuse the report's plain names).
-const EXTRA = {
-  open_port: 'open door', content_discovery: 'hidden page', technology: 'technology detail',
-  unclassified: 'unclassified alert',
+// Plain nouns for the kinds of result a step can return, as [one, many]. Most reuse the
+// report's plain names; the ones whose plain name is a phrase get a countable noun here.
+const KIND = {
+  open_port: ['open door', 'open doors'], content_discovery: ['hidden page', 'hidden pages'],
+  technology: ['technology detail', 'technology details'], unclassified: ['unclassified alert', 'unclassified alerts'],
+  info_disclosure: ['leaky detail', 'leaky details'], csrf: ['forged request', 'forged requests'],
+  cors_misconfig: ['over-open sharing setting', 'over-open sharing settings'],
+  command_injection: ['server-command hole', 'server-command holes'], rce: ['code-running hole', 'code-running holes'],
+  auth_bypass: ['way in without logging in', 'ways in without logging in'],
+  directory_listing: ['exposed folder', 'exposed folders'], path_traversal: ['hidden-file leak', 'hidden-file leaks'],
+  file_inclusion: ['file-loading hole', 'file-loading holes'], ssrf: ['server-fetch trick', 'server-fetch tricks'],
+  crlf_injection: ['tampered-response hole', 'tampered-response holes'], exposed_panel: ['exposed admin page', 'exposed admin pages'],
 }
 export function plainKind(type, n = 1) {
-  const base = IMPACT_FIX[type]?.plain?.toLowerCase() || EXTRA[type] || type.replace(/_/g, ' ')
-  return n === 1 ? base : base.replace(/(s?)$/, (m) => (m ? m : 's'))
+  if (KIND[type]) return KIND[type][n === 1 ? 0 : 1]
+  const one = IMPACT_FIX[type]?.plain?.toLowerCase() || type.replace(/_/g, ' ')
+  return n === 1 ? one : one + 's'
 }
 
 function kindsOf(findings) {
@@ -76,7 +85,7 @@ export function buildBeats(scan) {
   if (!running && (corr.length || runOf('correlation'))) {
     const confirmed = corr.filter((c) => c.status === 'confirmed').length
     beats.push({
-      kind: 'cross', tool: 'correlation', name: stepName('correlation'), phase: 'cross', source: 'pipeline',
+      kind: 'cross', tool: 'correlation', name: stepName('correlation'), phase: 'cross', source: 'engine',
       why: WHY.correlation, outcome: confirmed ? 'found' : 'nothing',
       found: confirmed, issues: corr.length, collected, kinds: [],
     })
@@ -106,7 +115,9 @@ export function brief(text) {
   return { short: out || t, more: out.length < t.length }
 }
 
+// The phases that ran, in the order they FIRST happened (an AI run picks its own order).
 export function phasesUsed(beats) {
-  const keys = new Set(beats.map((b) => b.phase))
-  return PHASES.filter((p) => keys.has(p.key))
+  const seen = []
+  beats.forEach((b) => { if (!seen.includes(b.phase)) seen.push(b.phase) })
+  return seen.map((k) => PHASES.find((p) => p.key === k))
 }

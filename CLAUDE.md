@@ -575,9 +575,15 @@ backend/
     app's docs + `eval/ground_truth/`; `known` = answer-key entries) because `GET /targets` returns
     names only; add a target there when adding one to the lab. Tabs keep their URL keys
     (`report`, `console`, `overview`, `correlation`, `traffic`, `findings`, `method`) but read
-    What to fix · Step by step · Full results | Technical: Cross-check · Network traffic · Every
-    finding · Commands. Type: Atkinson Hyperlegible Next/Mono (self-hosted, OFL). Still
-    read/trigger only — no backend, engine, tool or correlation change.
+    What to fix · Watch it work · Step by step · Full results | Technical: Cross-check · Network
+    traffic · Every finding · Commands. **Watch it work** (`watch.js::buildBeats`, pure + tested;
+    `components/Watch.jsx`) replays a finished check step by step, or follows a running one live,
+    built ONLY from the scan record (decision log or tool runs, findings, correlations) and ending
+    on the cross-check (findings → issues → confirmed). No invented score/rank. Step result lines
+    are rebuilt in the frontend from real finding counts (`plainSummary`) so the vocabulary stays
+    plain. The design system is documented in DESIGN.md (+ `.impeccable/design.json`). Type:
+    Atkinson Hyperlegible Next/Mono (self-hosted, OFL). Still read/trigger only — no backend,
+    engine, tool or correlation change.
 - Enums are stored as strings with CHECK constraints (no native PG enums).
 - Migrations are hand-reviewed. Constraint names follow `app/db/base.py`'s convention.
   In migrations, wrap full constraint names in `op.f("ck_findings_x")`. Without it,
@@ -758,8 +764,11 @@ Gotchas:
   the lab-report look: Apps home with friendly target cards, a warning banner + 3×3 impact matrix
   (how sure × how bad) on every scan, plain-language tab names and step names, the live console
   as a step-by-step timeline, and "seen while attacking ↔ found in the code" evidence links on
-  each confirmed problem. Frontend only (`forecast.js`, `targets.js`, `Home.jsx`,
-  `Forecast.jsx` new); every earlier tab and feature kept; vitest 25/25.
+  each confirmed problem, plus a **Watch it work** replay of the real check. Frontend only
+  (`forecast.js`, `targets.js`, `watch.js`, `Home.jsx`, `Forecast.jsx`, `Watch.jsx` new); every
+  earlier tab and feature kept; vitest 33/33. DESIGN.md rewritten for the new system. Design
+  review: every material fix resolved except one left open by choice: the impeccable
+  concept-seed roll never ran (engine download stalls here); retry it next session.
 - **Phase 8c (done): held-out test on NodeGoat, code + rules FROZEN** (only config added).
   Raw results: `eval/results/2026-11-26_nodegoat_heldout_frozen.json` (`eval/run_eval.py`).
   - fixed 12m19s, 215 findings, 34.3k HTTP requests; ai 15m55s, 157 findings, 25.8k requests.

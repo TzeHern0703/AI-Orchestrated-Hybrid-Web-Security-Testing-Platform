@@ -1,403 +1,362 @@
 ---
 name: SecPlat
-description: A clinical laboratory result report for black-box and white-box security scans.
+description: A security forecast for black-box and white-box scans. Many alerts, few warnings.
 colors:
-  ground: "#eef3f3"
+  ground: "#edf1f6"
   paper: "#ffffff"
-  tint: "#e3eff0"
-  tint-2: "#f3f8f8"
-  rule: "#cddbdd"
-  rule-2: "#9fb6b9"
-  ink: "#1c2428"
-  ink-2: "#4a585e"
-  ink-3: "#5f6c72"
-  band: "#0f5c66"
-  band-2: "#0a4a52"
-  band-ink: "#ffffff"
-  band-ink-2: "#c4e2e5"
-  teal: "#0d5761"
-  teal-fill: "#0f5c66"
-  teal-ink: "#ffffff"
-  flag: "#b0102c"
-  flag-bg: "#fbe8eb"
-  flag-ink: "#ffffff"
-  amber: "#885600"
-  amber-bg: "#fbefd6"
-  slate: "#44546a"
-  slate-bg: "#eaeef2"
-  ok: "#1b6a44"
-  ok-bg: "#e2f2ea"
-  bb: "#0d5761"
-  bb-bg: "#e3eff0"
-  wb: "#5a3f8c"
-  wb-bg: "#efeaf7"
-  track: "#e2eaeb"
-  sev-critical: "#7f0a1f"
-  sev-high: "#b0102c"
-  sev-medium: "#c07a0c"
-  sev-low: "#5d7f8b"
-  sev-info: "#b3c3c6"
-  log-bg: "#0f1a1c"
-  log-line: "#223236"
-  log-ink: "#d4e2e3"
-  log-dim: "#7d9396"
-  ground-dark: "#0b1214"
-  paper-dark: "#121c1f"
-  tint-dark: "#183034"
-  tint-2-dark: "#142326"
-  rule-dark: "#25393d"
-  rule-2-dark: "#3b565b"
-  ink-dark: "#e2ebec"
-  ink-2-dark: "#a9bbbe"
-  ink-3-dark: "#93a7aa"
-  band-dark: "#0b3f46"
-  band-2-dark: "#08333a"
-  band-ink-dark: "#f2fafa"
-  band-ink-2-dark: "#a8d3d8"
-  teal-dark: "#6cc3cd"
-  teal-fill-dark: "#1c7f8b"
-  flag-dark: "#ff7d90"
-  flag-bg-dark: "#3b1820"
-  flag-ink-dark: "#2a0710"
-  amber-dark: "#f0b552"
-  amber-bg-dark: "#33270f"
-  slate-dark: "#b1bfcf"
-  slate-bg-dark: "#1d2a33"
-  ok-dark: "#63d39f"
-  ok-bg-dark: "#11291f"
-  bb-dark: "#6cc3cd"
-  bb-bg-dark: "#163236"
-  wb-dark: "#c3a8f0"
-  wb-bg-dark: "#251d36"
-  track-dark: "#1c2c30"
-  sev-critical-dark: "#ff5a73"
-  sev-high-dark: "#ff7d90"
-  sev-medium-dark: "#f0b552"
-  sev-low-dark: "#7fa7b3"
-  sev-info-dark: "#45585c"
-  log-bg-dark: "#081012"
-  log-line-dark: "#1a292c"
+  tint: "#e4eaf3"
+  tint-2: "#f4f7fb"
+  rule: "#d5dde8"
+  rule-2: "#9eaec4"
+  ink: "#13202f"
+  ink-2: "#44536a"
+  ink-3: "#56657c"
+  navy: "#13294a"
+  navy-2: "#0b1b33"
+  navy-ink: "#ffffff"
+  navy-ink-2: "#b9c7dd"
+  btn: "#13294a"
+  btn-2: "#0b1b33"
+  btn-ink: "#ffffff"
+  link: "#1b56ad"
+  red: "#c8102e"
+  red-ink: "#ffffff"
+  red-text: "#b30d28"
+  red-bg: "#fde7ea"
+  amber: "#f2a900"
+  amber-ink: "#2a1c00"
+  amber-text: "#855400"
+  amber-bg: "#fdf0d1"
+  yellow: "#ffd83b"
+  yellow-ink: "#2b2500"
+  yellow-text: "#675500"
+  yellow-bg: "#fff7d0"
+  none: "#e1e7ef"
+  none-ink: "#3c4a5d"
+  none-text: "#4a586b"
+  none-bg: "#eef2f7"
+  clear: "#1d7a4b"
+  clear-ink: "#ffffff"
+  clear-text: "#1a6e44"
+  clear-bg: "#e1f3e9"
+  pending: "#dfe8f6"
+  pending-ink: "#1d3b66"
+  bb: "#1b56ad"
+  bb-bg: "#e3ecfa"
+  wb: "#6a3c9f"
+  wb-bg: "#f0e8f8"
+  track: "#e2e8f1"
+  sev-critical: "#8a0c22"
+  sev-high: "#c8102e"
+  sev-medium: "#d99300"
+  sev-low: "#6c809b"
+  sev-info: "#b8c3d2"
+  code-bg: "#0f1d33"
+  code-line: "#1f3250"
+  code-ink: "#dce6f5"
+  code-dim: "#8fa3c0"
+  code-accent: "#8fb9ff"
+  code-act: "#f5c04a"
 typography:
   display:
-    fontFamily: "Public Sans, system-ui, Segoe UI, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, Segoe UI, sans-serif"
     fontSize: "34px"
     fontWeight: 800
-    lineHeight: 1.05
+    lineHeight: 1.12
     letterSpacing: "-0.02em"
-    fontFeature: "tnum"
-  display-flagged:
-    fontFamily: "Public Sans, system-ui, Segoe UI, sans-serif"
-    fontSize: "52px"
-    fontWeight: 800
-    lineHeight: 1.05
-    letterSpacing: "-0.02em"
-    fontFeature: "tnum"
   headline:
-    fontFamily: "Public Sans, system-ui, Segoe UI, sans-serif"
-    fontSize: "30px"
-    fontWeight: 800
-    lineHeight: 1.15
-    letterSpacing: "-0.015em"
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, Segoe UI, sans-serif"
+    fontSize: "22px"
+    fontWeight: 700
+    lineHeight: 1.35
   title:
-    fontFamily: "Public Sans, system-ui, Segoe UI, sans-serif"
-    fontSize: "17px"
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, Segoe UI, sans-serif"
+    fontSize: "19px"
     fontWeight: 750
     lineHeight: 1.3
+    letterSpacing: "-0.005em"
   body:
-    fontFamily: "Public Sans, system-ui, Segoe UI, sans-serif"
-    fontSize: "15.5px"
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, Segoe UI, sans-serif"
+    fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.55
     fontFeature: "tnum"
-  table:
-    fontFamily: "Public Sans, system-ui, Segoe UI, sans-serif"
-    fontSize: "14.5px"
-    fontWeight: 400
-    lineHeight: 1.55
   label:
-    fontFamily: "Public Sans, system-ui, Segoe UI, sans-serif"
-    fontSize: "12px"
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, Segoe UI, sans-serif"
+    fontSize: "13.5px"
     fontWeight: 700
-    letterSpacing: "0.06em"
-  stamp:
-    fontFamily: "Public Sans, system-ui, Segoe UI, sans-serif"
-    fontSize: "12px"
-    fontWeight: 800
-    letterSpacing: "0.07em"
+    lineHeight: 1.3
   mono:
-    fontFamily: "ui-monospace, Cascadia Mono, Consolas, SF Mono, Menlo, monospace"
+    fontFamily: "Atkinson Hyperlegible Mono, ui-monospace, Cascadia Mono, Consolas, monospace"
     fontSize: "13px"
     fontWeight: 400
-    lineHeight: 1.45
+    lineHeight: 1.55
 rounded:
-  hairline: "2px"
-  stamp: "3px"
-  control: "4px"
-  bubble: "6px"
+  tag: "4px"
+  control: "6px"
+  panel: "8px"
+  pill: "999px"
 spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "12px"
+  xs: "6px"
+  sm: "10px"
+  md: "14px"
   lg: "20px"
   xl: "28px"
 components:
-  band:
-    backgroundColor: "{colors.band}"
-    textColor: "{colors.band-ink}"
-    height: "58px"
-    padding: "0 28px"
   button-primary:
-    backgroundColor: "{colors.teal-fill}"
-    textColor: "{colors.teal-ink}"
+    backgroundColor: "{colors.btn}"
+    textColor: "{colors.btn-ink}"
     rounded: "{rounded.control}"
-    padding: "8px 15px"
+    padding: "9px 16px"
   button-primary-hover:
-    backgroundColor: "{colors.band-2}"
-    textColor: "{colors.teal-ink}"
+    backgroundColor: "{colors.btn-2}"
+    textColor: "{colors.btn-ink}"
   button-ghost:
     backgroundColor: "{colors.paper}"
-    textColor: "{colors.teal}"
+    textColor: "{colors.link}"
     rounded: "{rounded.control}"
-    padding: "6px 12px"
+    padding: "7px 13px"
   button-ghost-hover:
-    backgroundColor: "{colors.tint}"
+    backgroundColor: "{colors.tint-2}"
+  warning-red:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.red-ink}"
+    rounded: "{rounded.tag}"
+    padding: "5px 12px 5px 10px"
+  warning-amber:
+    backgroundColor: "{colors.amber}"
+    textColor: "{colors.amber-ink}"
+    rounded: "{rounded.tag}"
+    padding: "5px 12px 5px 10px"
+  warning-yellow:
+    backgroundColor: "{colors.yellow}"
+    textColor: "{colors.yellow-ink}"
+    rounded: "{rounded.tag}"
+    padding: "5px 12px 5px 10px"
+  warning-none:
+    backgroundColor: "{colors.none-bg}"
+    textColor: "{colors.none-text}"
+    rounded: "{rounded.tag}"
+    padding: "5px 12px 5px 10px"
+  warning-clear:
+    backgroundColor: "{colors.clear-bg}"
+    textColor: "{colors.clear-text}"
+    rounded: "{rounded.tag}"
+    padding: "5px 12px 5px 10px"
+  warning-pending:
+    backgroundColor: "{colors.pending}"
+    textColor: "{colors.pending-ink}"
+    rounded: "{rounded.tag}"
+    padding: "5px 12px 5px 10px"
+  status-confirmed:
+    backgroundColor: "{colors.btn}"
+    textColor: "{colors.btn-ink}"
+    rounded: "{rounded.tag}"
+    padding: "3px 10px"
+  status-blackbox-only:
+    backgroundColor: "{colors.bb-bg}"
+    textColor: "{colors.bb}"
+    rounded: "{rounded.tag}"
+    padding: "3px 10px"
+  status-whitebox-only:
+    backgroundColor: "{colors.wb-bg}"
+    textColor: "{colors.wb}"
+    rounded: "{rounded.tag}"
+    padding: "3px 10px"
+  panel:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.panel}"
+  top-bar:
+    backgroundColor: "{colors.navy}"
+    textColor: "{colors.navy-ink}"
+    height: "60px"
+  code-surface:
+    backgroundColor: "{colors.code-bg}"
+    textColor: "{colors.code-ink}"
+    typography: "{typography.mono}"
+    rounded: "{rounded.control}"
+    padding: "10px 13px"
   input:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     rounded: "{rounded.control}"
-    padding: "7px 10px"
-  tab:
-    textColor: "{colors.ink-2}"
-    padding: "10px 16px"
-  tab-active:
-    backgroundColor: "{colors.band}"
-    textColor: "{colors.band-ink}"
-  sheet:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-  section-header:
-    backgroundColor: "{colors.tint-2}"
-    typography: "{typography.title}"
-    padding: "11px 20px"
-  table-header:
-    backgroundColor: "{colors.tint}"
-    textColor: "{colors.ink-2}"
-    typography: "{typography.label}"
-    padding: "10px 12px"
-  flag-confirmed:
-    backgroundColor: "{colors.flag}"
-    textColor: "{colors.flag-ink}"
-    typography: "{typography.stamp}"
-    rounded: "{rounded.stamp}"
-    padding: "3px 9px"
-  flag-runtime-only:
-    backgroundColor: "{colors.amber-bg}"
-    textColor: "{colors.amber}"
-    typography: "{typography.stamp}"
-    rounded: "{rounded.stamp}"
-    padding: "3px 9px"
-  flag-source-only:
-    backgroundColor: "{colors.slate-bg}"
-    textColor: "{colors.slate}"
-    typography: "{typography.stamp}"
-    rounded: "{rounded.stamp}"
-    padding: "3px 9px"
-  counts-cell-flagged:
-    backgroundColor: "{colors.flag-bg}"
-    textColor: "{colors.flag}"
-    typography: "{typography.display-flagged}"
-    padding: "14px 18px"
-  evidence-chip:
-    textColor: "{colors.ink}"
-    rounded: "{rounded.stamp}"
-    padding: "1px 7px"
-  live-log:
-    backgroundColor: "{colors.log-bg}"
-    textColor: "{colors.log-ink}"
-    typography: "{typography.mono}"
-    rounded: "{rounded.control}"
-    padding: "12px 16px"
-  hepu-message-user:
-    backgroundColor: "{colors.teal-fill}"
-    textColor: "{colors.teal-ink}"
-    rounded: "{rounded.bubble}"
-    padding: "10px 13px"
-  hepu-message-assistant:
-    backgroundColor: "{colors.tint-2}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.bubble}"
-    padding: "10px 13px"
+    padding: "8px 11px"
 ---
 
 # Design System: SecPlat
 
 ## Overview
 
-**Creative North Star: "The Pathology Lab Report"**
+**Creative North Star: "The Security Forecast"**
 
-A tool hit is a screening result; correlation is the confirmatory test that turns it into a diagnosis. SecPlat therefore looks like a clinical laboratory result report, not a security console: white report paper on a pale teal-grey ground, a deep lab-teal requisition band across the top, graphite ink, ruled tables with uppercase column headers, and a single red FLAG stamp reserved for results that both sides confirmed. Amber marks runtime-only results and slate marks source-only ones, the way a lab report separates abnormal, borderline and unremarkable.
+SecPlat reads a security scan the way a public weather-warning service reads the sky: many alerts, few warnings. Every view leads with one warning level, named in words, and an impact matrix that places each result by how sure the platform is (the correlation engine's own status) and how bad it is (the worst severity linked to it). The problems both checks agree on sit alone in the red corner; everything else is visibly set aside, not hidden. The audience is non-technical first (examiners, managers, anyone watching a demo), so plain-language names lead and the technical name follows in a quieter weight.
 
-The page reads top to bottom like a report: requisition strip (what was tested, how, when), counts strip with the confirmed cell flagged, the collection log of tools in order, then report sheets whose sections are separated by ruled header bars. Density is that of a printed form: compact rows, tabular figures, generous only where a number must read from across a room (the counts strip). One sans family, Public Sans, carries everything; monospace appears only where the content is literally code, paths or commands.
+The world is calm, public-service and legible. A deep forecast-navy top bar frames white panels on a pale blue-grey ground. Warning fills (red, amber, yellow) are a reserved vocabulary, clear green means only "no warnings", and the two sides of the evidence keep their own hues: blue for what was seen while attacking the running app, violet for what was found in the code, navy where both checks agree. Code (commands, captured traffic, proof) always sits on a deep navy surface, in both themes. One typeface family, Atkinson Hyperlegible Next with its Mono, carries everything. Surfaces are flat with hairline rules and soft ambient shadow; motion is short and explanatory (beats of the replay, a matrix cell lifting on hover) and fully suppressed under reduced motion.
 
-The world rejects the generic security-tool costume: no glass, no neon on black, no bracketed hacker styling, no gradients, no KPI cards floating over a severity donut. The only dark surface is the live log, because it is a command log printout.
+Provenance: this world replaced "The Pathology Lab Report" in the 2026-12-16 redesign. The concept-seed roll never ran (the impeccable engine download stalled, so the engine was unreachable); the user chose this direction, rank 1 "Security forecast", from a hand-built round of four directions presented through the question tool. Everything below is recorded from the shipped code in `frontend/src/`.
 
 **Key Characteristics:**
-- One paper sheet per report block; sections divided by ruled tinted header bars, never nested cards.
-- Ruled tables with a 2px band-teal underline beneath uppercase headers.
-- FLAG stamps are text first (CONFIRMED / RUNTIME ONLY / SOURCE ONLY); colour only reinforces.
-- Tabular figures everywhere; key numbers big, labels small and uppercase.
-- Square-ish corners (2 to 4px) throughout; nothing pill-round except status dots.
-- Light and dark themes share one token set; Auto follows the system.
+- One warning level per scan (red / amber / yellow / none / clear / pending), always named in words, never colour alone.
+- The 3×3 impact matrix (how sure × how bad) is the signature on every scan.
+- Blue = seen while attacking, violet = found in the code, navy = both checks agree.
+- Green is reserved for "no warnings" and things that completed cleanly.
+- Plain-language names first, technical names second.
+- Code surfaces are deep navy in both themes.
+- Light / Dark / Auto appearance, chosen in the top bar.
 
 ## Colors
 
-A clinical palette: one deep lab teal for structure and action, one red reserved for confirmation, amber and slate for the two unconfirmed outcomes, all on cool white paper.
+A cool, public-service palette: navy and blue-grey neutrals carry the frame, and saturated colour is spent only on warning levels and the two evidence sides.
 
 ### Primary
-- **Lab Teal Band** (band / teal-fill): the requisition band, active tab, primary buttons, the 2px rule under table headers and the top rule of the requisition strip. Structure and action, never status.
-- **Lab Teal Ink** (teal): links, ghost-button text, focus outline, selected radio, endpoint locators. Lightens to a readable aqua in dark mode.
+- **Forecast Navy** (navy / btn): the sticky top bar, primary buttons, the "Both checks agree" status, the numbered markers in "What we found", completed phases in the replay, the user's Hepu messages. In light theme the button and the bar share one navy; `btn-2` / `navy-2` is the pressed/hover depth and the theme switch's well.
+- **Link Blue** (link): links, ghost-button text, focus outlines (3px), the selected-tab-adjacent hover border.
 
-### Secondary
-- **Confirmation Red** (flag, flag-bg, flag-ink): the CONFIRMED stamp, the flagged counts cell, confirmed result rows (flag-bg at 55%), the confirmed segment of the false-positive bar, error states. Also the high-severity hue.
-- **Runtime Amber** (amber, amber-bg): RUNTIME ONLY stamps, running/queued status, the in-progress banner, 4xx traffic counts.
-- **Source Slate** (slate, slate-bg): SOURCE ONLY stamps, neutral counts and low/info severity chips.
+### Secondary: the warning levels
+Each level has four roles: a solid fill, the ink on that fill, the level as text on paper, and a quiet background.
+- **Warning Red** (red / red-ink / red-text / red-bg): the "Red warning: Act now" level. Serious and both checks agree.
+- **Warning Amber** (amber / amber-ink / amber-text / amber-bg): "Amber warning: Check soon". Also the active top-bar nav underline.
+- **Warning Yellow** (yellow / yellow-ink / yellow-text / yellow-bg): "Yellow warning: Keep an eye on it".
+- **No Warning** (none / none-ink / none-text / none-bg): "No warning: Noted", minor and unproven; the default for neutral pills and counts.
+- **Clear Green** (clear / clear-ink / clear-text / clear-bg): "No warnings: Nothing to act on", plus steps that finished cleanly.
+- **Pending Blue** (pending / pending-ink): "Check in progress", running pills, the live marker.
 
-### Tertiary
-- **Black-box Teal / White-box Violet** (bb, bb-bg / wb, wb-bg): the two evidence sides in source chips and the correlation graph's endpoint and source boxes. Violet appears nowhere else.
-- **Clear Green** (ok, ok-bg): DONE status, done tool runs, Hepu ready state, 2xx traffic.
-- **Severity ramp** (sev-critical through sev-info): severity bar fills and keys only.
+### Tertiary: the two sides of the evidence
+- **Attack Blue** (bb / bb-bg): anything seen while attacking the running app (black-box): source chips, the "Seen while attacking" status and matrix column, distribution bars, the "seen live" side of each confirmed problem.
+- **Code Violet** (wb / wb-bg): anything found by reading the code (white-box): source chips, the "In the code only" status, the "found in the code" side.
 
 ### Neutral
-- **Report Ground** (ground): page background behind the sheets.
-- **Report Paper** (paper): sheets, strips, drawer, Hepu panel, inputs.
-- **Requisition Tint** (tint, tint-2): table headers and hovered controls (tint); section header bars, drawer head, evidence blocks, row hover (tint-2).
-- **Rules** (rule, rule-2): hairline dividers (rule); control borders and scrollbar (rule-2).
-- **Graphite Ink** (ink, ink-2, ink-3): body text, secondary text, tertiary labels (requisition dt, step numbers).
-- **Track** (track): empty bar tracks.
-- **Log Printout** (log-bg, log-line, log-ink, log-dim): the live console, command blocks and wire log; dark in both themes. Every colour inside the printout (step heads, markers, status lines, source/severity chips, the wire log) is a `--log-*` token in the shared set, never a raw hex; markers are stroke icons from the one icon set (`pulse`, `corner`, `check`, `cross`), never text glyphs.
+- **Forecast Ground** (ground): the page background, a pale blue-grey.
+- **Panel White** (paper): every panel, card, drawer and the Hepu panel.
+- **Tints** (tint, tint-2): table heads, section header bars, hover rows, quiet wells.
+- **Hairlines** (rule, rule-2): 1px dividers; `rule-2` for control borders and inactive markers.
+- **Ink ramp** (ink, ink-2, ink-3): body text, secondary text, tertiary labels and axis titles.
+- **Track** (track): empty bar tracks, timeline spines, unplayed replay segments.
+- **Severity ramp** (sev-critical … sev-info): only on severity distribution keys; severity chips in tables reuse the warning `-bg` / `-text` pairs.
+- **Code Navy** (code-bg, code-line, code-ink, code-dim, code-accent, code-act): commands, captured traffic, request replays and proof blocks.
+
+### Dark theme
+Dark is a re-tinting of the same roles, applied under `prefers-color-scheme: dark` (Auto) and under `data-theme="dark"`: ground `#09111d`, paper `#0f1a2a`, ink `#e4ebf5`, the bar navy deepens to `#0c1a30`, warning texts lighten (red-text `#ff8b9b`, amber-text `#f5c04a`, clear-text `#6fd6a4`), bb `#8db8ff`, wb `#c7a8f2`, and code-bg deepens to `#070f1c`. Primary buttons switch from navy to a lifted blue (`#3a76d6`, hover `#2c62b8`) because navy would vanish into the dark bar and ground.
 
 ### Named Rules
-**The One Red Rule.** Red means confirmed (or a failure/high severity that must stop the eye). Never use it for decoration, emphasis or branding.
+**The Named Level Rule.** A warning level is always shown with its name in words ("Red warning", "No warnings") and an icon; colour only reinforces it. Never a bare coloured dot or swatch.
 
-**The Text Carries State Rule.** Every status shows as words (CONFIRMED, RUNTIME ONLY, SOURCE ONLY, DONE, FAILED) or an SVG icon with an accessible label; colour only reinforces. A projector or a colour-blind viewer must lose nothing.
+**The Reserved Fill Rule.** Solid red, amber and yellow fills belong to warning levels only. Tinted `-bg` / `-text` pairs may mark severity, errors and failed steps, but never a solid warning fill.
 
-**The Teal Is Structure Rule.** Lab teal draws the band, rules and actions. It never encodes a finding's status.
+**The Green Means Clear Rule.** Green on screen only ever means "no warnings" or "finished cleanly". Trust lines, benefits and confirmations of a problem are neutral or navy, never green.
+
+**The Two Sides Rule.** Blue is always "seen while attacking", violet always "found in the code", navy always "both checks agree". Do not reuse blue or violet for decoration.
+
+**The Navy Code Rule.** Commands, traffic and proof sit on deep navy (`code-bg`) with light mono ink in both themes, so code is recognisable at a glance.
 
 ## Typography
 
-**Display Font:** Public Sans (variable 100 to 900, self-hosted woff2, with system-ui, Segoe UI fallback)
-**Body Font:** Public Sans
-**Label/Mono Font:** ui-monospace, Cascadia Mono, Consolas, SF Mono, Menlo
+**Display Font:** Atkinson Hyperlegible Next (with system-ui, Segoe UI, sans-serif)
+**Body Font:** Atkinson Hyperlegible Next
+**Label/Mono Font:** Atkinson Hyperlegible Mono (with ui-monospace, Cascadia Mono, Consolas)
 
-**Character:** A plain, governmental sans that reads like a printed clinical form; heavy weights (750 to 850) for headings and numbers, uppercase tracked labels for column and field names.
+**Character:** A single legibility-first family, self-hosted as variable woff2 (weights 200 to 800, SIL OFL), set heavy for headings and numbers so the forecast reads from across a room. Tabular figures are on globally so counts line up.
 
 ### Hierarchy
-- **Display** (800, 34px, 1.05, -0.02em): counts strip values. The flagged Confirmed value grows to 52px.
-- **Headline** (800, 30px, 1.15; 25px under 860px): page title, e.g. "OWASP Juice Shop: result report".
-- **Title** (750, 17px, 1.3): section header bars inside a sheet. h3 is 15px/750.
-- **Body** (400, 15.5px, 1.55, tabular-nums): running text; the interpretation note is 16px capped at 72ch. Tables run at 14.5px.
-- **Label** (700, 11.5 to 12px, 0.06 to 0.07em, uppercase): table headers, requisition field names, drawer h4, sign-off.
-- **Stamp** (800, 12px, 0.07em, uppercase): FLAG stamps and status pills (pills 12.5px/750).
-- **Mono** (400, 12.5 to 13px): endpoints, file:line locators, commands, evidence, raw output, the live log.
+- **Display** (800, 34px, 1.12, -0.02em; 27px under 860px): page titles, balanced wrap.
+- **Headline** (700, 22px, 1.35): the warning banner's plain verdict, replay beat titles. The banner's level name is 800 at 25px.
+- **Title** (750, 19px, 1.3): panel and section headings; card titles step up to 21 to 23px.
+- **Body** (400, 16px, 1.55): running text; leads at 16.5px capped at 62 to 70ch; the replay's "why" at 20px, 58ch.
+- **Label** (700, 12.5 to 14px): badges, chips, column heads, form labels. Sentence case, no tracking, no uppercase.
+- **Numbers** (800, 26 to 32px; 76px for the replay's confirmed count): facts, matrix counts, tallies.
+- **Mono** (400, 12 to 13px): endpoints, file:line paths, commands, traffic.
 
 ### Named Rules
-**The Tabular Figures Rule.** `font-variant-numeric: tabular-nums` is set on body; every count, confidence and duration aligns in columns. Numbers right-align in tables (`.num`).
+**The Plain Name First Rule.** Every problem is named in plain language first and its technical name follows in parentheses at 0.8em, weight 500, `ink-2` (for example "Database break-in (SQL injection)").
 
-**The Mono Means Literal Rule.** Monospace only for things a machine produced or reads: endpoints, paths, commands, payloads. Never for labels or decoration.
+**The Mono Is For Machines Rule.** Mono appears only on things a machine reads: endpoints, paths, commands, packets. Never for labels or headings.
 
 ## Layout
 
-A single centred column, max-width 1280px, side padding 28px (16px under 860px), page top 26px, bottom 90px. The band is sticky, 58px tall, and wraps under 860px.
+A single centred column, max 1280px, with 28px gutters (16px under 860px) under a sticky 60px top bar. Panels stack with 20px between them. The scan detail opens with crumbs, the title row (status pill, Ask Hepu), a full-width warning banner (220px level tile, verdict, actions), then a two-column "at a glance" grid (impact matrix 1.1fr beside "What we found" 1fr), the step route, and tabs. Tabs put the plain views first (What to fix, Watch it work, Step by step, Full results) and the technical ones after a labelled divider (Cross-check, Network traffic, Every finding, Commands). Home is a heading, a two-option mode switch, a warning key, and an auto-fill grid of app cards (min 280px).
 
-Scan detail order: crumbs, page head (title + lead left, status pill + Ask Hepu right), requisition strip (6 ruled cells; 3 under 1100px; 2 under 860px), counts strip (1.25fr + 4 cells; 2 columns under 1100px with the flagged cell spanning both), collection log (horizontal ordered run, scrolls sideways), tabs on a 2px band rule, one help line, then report sheets stacked 20px apart.
-
-Scans list: a 380px requisition form beside the history sheet; stacks under 1100px.
-
-Inside a sheet, section header bars pad 11px 20px and bodies 18px 20px 20px; paired sections sit in a two-column grid split by a vertical rule (one column under 860px). The spacing rhythm is 4 / 8 / 12 / 20 / 28px. Under 860px the result report table restacks into a grid per row: class, flag and confidence on line one, locators below; the correlation graph gives way to a plain list.
-
-When Hepu is open on screens 1320px or wider, the page gains 480px right padding so the report stays visible beside the panel.
+Spacing follows a loose 6 / 10 / 14 / 20 / 28px rhythm; panel headers pad 14px 20px, bodies 18px 20px. Breakpoints: 1100px (glance and buckets stack, banner drops its third column), 860px (single column, tables restack into grid rows, the evidence link turns vertical), 600px (the step route and replay phases stack vertically, tabs wrap), 560px (matrix drops its vertical axis title, app grid to one column). When Hepu is open on screens of 1320px and wider, the page pads right by 480px instead of being covered.
 
 ## Elevation & Depth
 
-Flat paper on a tinted ground. Depth comes from ruled borders and tonal header bars, not shadows. Exactly one ambient shadow lifts each report sheet off the ground; overlays (evidence drawer, Hepu) add a scrim or a soft edge shadow because they sit above the page.
+Flat panels with a soft, navy-tinted ambient shadow; depth comes mainly from white panels on the blue-grey ground and from hairline rules inside panels. Lift appears only as a response to hover on things you can open.
 
 ### Shadow Vocabulary
-- **Sheet lift** (`box-shadow: 0 1px 2px rgba(15,50,56,.06), 0 6px 18px rgba(15,50,56,.06)`; dark: `0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25)`): report sheets only.
-- **Band underline** (`box-shadow: 0 1px 0 var(--band-2)`): the sticky band's bottom edge.
-- **Primary hover** (`box-shadow: 0 2px 6px rgba(10,60,66,.2)`): primary button hover only.
-- **Panel edge** (`box-shadow: -8px 0 30px rgba(6,30,34,.14)`): the Hepu slide-in panel.
-- **Drawer scrim** (`background: rgba(6,26,30,.45)`): behind the evidence drawer.
+- **Resting** (`box-shadow: 0 1px 2px rgba(19, 41, 74, .06), 0 4px 14px rgba(19, 41, 74, .05)`): every panel, card, banner and the replay.
+- **Lifted** (`box-shadow: 0 2px 4px rgba(19, 41, 74, .08), 0 10px 26px rgba(19, 41, 74, .10)`): hovered app cards and filled matrix cells, together with a 2px rise.
+- **Overlay** (`box-shadow: -10px 0 34px rgba(7, 17, 31, .22)`): the evidence drawer and Hepu panel sliding in from the right over a 50% navy scrim.
+
+Dark theme swaps the tint for black at higher opacity. Print removes all shadows.
 
 ### Named Rules
-**The One Sheet Rule.** A sheet is the only raised surface. Sections inside it are divided by rules and tinted header bars, never by further raised boxes.
+**The Lift On Intent Rule.** Surfaces are still at rest; only openable things (app cards, filled matrix cells) rise, by 2px, on hover.
 
 ## Shapes
 
-Corners are nearly square, as on printed forms: 2px on bar tracks and fills, 3px on stamps, pills, chips and code, 4px on buttons, inputs, tabs (top corners), the log and the band's theme switch, 6px only on Hepu chat bubbles. Sheets, strips and the collection log have square corners. Circles appear only for radio dots, the pulse dot and typing dots. Borders are 1px hairlines (`rule`); heavier rules are structural and full-width: the 3px band rule atop the requisition strip, the 2px band rule under table headers, tabs and the sign-off, and the 3px band edge where the drawer and Hepu panel meet the page.
+Gently rounded, never pill-heavy: 4px for badges, chips, tags and code spans; 6px for buttons, inputs, matrix cells and code blocks; 8px for panels, cards and the banner; full pills only for scan-status pills and the live marker. Circles mark sequence: the numbered "What we found" markers, the step-route and timeline dots, the replay phase dots. Panels clip their contents (`overflow: hidden`) so header bars and tables meet the corners cleanly.
 
 ## Components
 
-### Band (navigation)
-The requisition band: full-width lab teal, sticky. Brand "SecPlat" with an SVG shield mark (850, 20px), nav links in band-ink-2 with a 3px band-ink underline when active, a "Sealed lab" note listing targets, and the Light / Dark / Auto switch (a band-2 trough with the active option inverted to band-ink on band).
+### Buttons
+- **Shape:** gently rounded (6px).
+- **Primary:** forecast navy fill, white text, weight 700, 9px 16px; large variant 12px 22px at 17px. Used for "Check this app".
+- **Hover / Focus:** deepens to `btn-2` with a soft 2px 8px shadow; presses down 1px; 3px link-blue focus outline offset 2px.
+- **Ghost:** white with a `rule-2` border and link-blue text, weight 650; hover tints and the border turns link blue.
+- **Icon button:** borderless, `ink-2`, tint on hover.
 
-### Requisition strip
-A `dl` of six ruled cells on paper with a 3px band rule across the top: Scan (mono id), Target, Mode, Collected, Reported, Tools run. Field names are uppercase labels in ink-3; values 700 weight.
+### Warning badges (signature vocabulary)
+- **Style:** 4px corners, weight 750, 14px (small 12.5px), a level icon then the level's name. Red, amber and yellow are solid fills; none, clear and pending are quiet tints.
+- **Warning banner:** a level tile (icon, level name 25px/800, the action "Act now", "Check soon" …) beside the plain verdict and a facts row. A "No warning" or "No warnings" scan gets the clear-green tile.
 
-### Counts strip
-Five ruled cells: Confirmed (flagged), Findings, Runtime only, Source only, Requests on the wire. Each cell is a big Display number, a 700 label and a muted hint. The Confirmed cell is flagged with flag-bg and a 2px inset flag ring, its number in red at 52px; the label still says "Confirmed vulnerabilities".
+### Impact matrix (signature)
+Three columns of how sure (In the code only, Seen while attacking, Both checks agree) by three rows of how bad (Serious, Moderate, Minor). Cell levels: Serious = yellow / amber / red; Moderate = yellow / yellow / amber; Minor = none / none / yellow. Empty cells keep the shape in the level's quiet tint and say "none" in solid `ink-3`; filled cells take the full warning fill with a 30px/800 count and the level word. Filled cells lift on hover and open a list of their items; the selected cell gets a 3px ink outline.
 
-### Collection log (pipeline flow)
-An ordered list of tools as ruled cells: step number, SVG status icon with an accessible label (check / cross / clock) plus tool name, then "N found · Ns". Failed cells take flag-bg; running cells amber-bg. A trailing "next · waiting" cell while the scan runs.
+### Status chips (how sure)
+4px corners, 13px/700: "Both checks agree" in navy, "Seen while attacking" in blue tint, "In the code only" in violet tint. Source chips use the same blue/violet pairs.
 
-### Tabs
-Text tabs on a 2px band rule; the active tab fills band teal with band-ink text, top corners 4px. A single help line below names what the tab shows.
+### Cards / Containers
+- **Corner Style:** 8px.
+- **Background:** panel white on the ground.
+- **Shadow Strategy:** resting shadow (see Elevation).
+- **Border:** 1px `rule`; sections inside divide with hairlines and quiet header bars.
+- **Internal Padding:** 14px 20px headers, 18px 20px bodies. App cards: 18px 20px 20px, title 23px, a warning badge top-right, flaw kinds as small tinted chips, the primary button pinned to the foot.
 
-### Report sheet and sections
-One paper sheet with a hairline border and the sheet lift. Each section has a tint-2 header bar (Title left, muted caption right) over a padded body; consecutive sections are separated by a hairline. A sheet may end with a sign-off line on a 2px band rule ("End of report").
+### Confirmed problem card
+Header (plain name + technical name, severity), then fields: what an attacker could do (17.5px), the proof on a code-navy block, "where" as two linked tiles (blue "seen live" endpoint ↔ violet "found in the code" file:line, joined by a line and a round link marker), the fix, and a neutral trust line. Technical detail sits in a collapsible.
 
-### Result report table and FLAG stamps
-The signature component. Columns: Class · Runtime evidence · Source evidence · Endpoint ↔ source line · Flag · Conf. Evidence cells hold small outlined tool chips (open the evidence drawer; dashed once seen) or "none". Locators are mono, two lines: endpoint, then "↔ file:line" or "no source match". Confirmed rows tint with flag-bg and colour the class red. Rows sort confirmed, runtime only, source only, then by confidence; the first 10 show with a "Show all" ghost button.
-- **CONFIRMED:** solid red stamp, flag-ink text, SVG flag icon.
-- **RUNTIME ONLY:** amber-bg with amber text and a 1px inset amber ring.
-- **SOURCE ONLY:** slate-bg with slate text and a 1px inset rule-2 ring.
+### Inputs / Fields
+- **Style:** white, 1px `rule-2`, 6px, 8px 11px.
+- **Focus:** 3px link-blue outline at 0 offset.
+- **Mode switch:** two radio cards (40px left inset for a drawn radio); the selected one gets a navy border, inset navy ring and tint.
 
-### Reference-range line
-A muted 13px line under the result table on a hairline: "**Reference ranges** (rule-based...): confirmed 0.85–0.95 · runtime only 0.40–0.70 · source only 0.30." It is the lab report's normal-range footnote for the confidence column.
+### Navigation
+The sticky navy top bar: shield mark + "SecPlat" (21px/800), nav links in `navy-ink-2` (650) that turn white on hover; the active link gets a 3px amber underline. Right side: a "Sealed lab · practice apps only" note and the Light / Dark / Auto switch (a navy-2 well; the active option is a white chip with navy text; under 860px only icons show). Page tabs: 15.5px/700, a 3px navy underline when active.
 
-### Buttons and inputs
-- **Primary:** teal-fill, 700 weight, 4px corners, 8px 15px; hover darkens to band-2 with a small shadow. Large variant 11px 22px at 16px.
-- **Ghost:** paper with a rule-2 border and teal text; hover tint with a teal border.
-- **Inputs / selects:** paper, 1px rule-2 border, 4px corners, 7px 10px. Focus is a 2.5px teal outline (offset 0 on fields, 2px elsewhere).
-- **Choice list (new-scan form):** a bordered stack of radio rows; the selected row tints and its ring fills teal.
+### Watch it work (signature)
+A replay of the real scan record, beat by beat: a phase tracker (Look around, Hunt for weak spots, Try passwords, Read the code, Prove it, Cross-check) with navy-filled done dots and connectors; a stage with the step's plain "why" (20px) and its outcome (blue tint = found, neutral = nothing, red tint = blocked); a tally column where the raw count stays modest in `ink-2`; at the cross-check the confirmed count becomes the 76px number in its warning level's text colour. A segmented scrubber (blue / grey / red segments) and play controls sit at the foot. Beats enter with a 0.45s rise.
 
-### Evidence drawer
-Slides in from the right (min(600px, 94vw)) over a teal-black scrim, paper with a 3px band edge. Tint-2 head with the finding title and a close icon button; body of key/value rows (100px label column, hairline-ruled), then evidence and raw output in tint-2 mono blocks capped at 340px.
+### Step by step timeline
+A tracked route like parcel tracking: 32px dots on a 2px spine, green when done, red tint when failed, pending blue when running, navy at the end; AI-chosen steps carry a blue "AI" tag, fallback steps an amber tint.
 
 ### Hepu panel
-The consultant's desk: a fixed right panel (min(450px, 100vw)), paper with a 3px band edge and the panel-edge shadow, slides in on a 0.3s ease-out. Head: a square teal "H" avatar, name, status line (amber warming, green ready, red error). User messages are teal-fill bubbles on the right; assistant answers are tint-2 bubbles with a hairline, rendered as plain text. Suggested questions are outlined teal chip buttons. The input row is a textarea plus primary button above a muted footnote.
-
-### Live log
-The collection log printout, dark in both themes: log-bg, 4px corners, mono 13px at 1.65, max 600px with a sticky head ("collection log · model · target"). Each step: step heading with a source tag (ai teal, fallback amber, pipeline grey), the model's reasoning in italic, the chosen action, the exact `$` commands, an outcome line with an SVG check or cross, captured request count, and notable hits with small severity tags. New steps fade up 3px; a blinking cursor shows while running.
-
-### Status pills and chips
-Uppercase 12.5px/750 pills on 3px corners: DONE (ok), FAILED (flag), RUNNING / QUEUED (amber, with a pulsing dot), default slate. Severity chips and source chips (blackbox teal, whitebox violet) are small 3px-corner tags.
+A 450px panel sliding in from the right with a navy header; user messages in navy, assistant messages on `tint-2` with a hairline; plain text only.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** put every status in words (CONFIRMED, RUNTIME ONLY, SOURCE ONLY, DONE, FAILED) and use colour only to reinforce it.
-- **Do** keep one paper sheet per report block and divide it with tinted section header bars and hairline rules.
-- **Do** use ruled tables with uppercase 12px tracked headers on tint over a 2px band rule, and right-aligned tabular numbers.
-- **Do** reserve red (flag) for confirmation and genuine failures; the confirmed counts cell and CONFIRMED stamps are the loudest things on the page.
-- **Do** use the shared SVG icon set (24px grid, 2px stroke, round caps) for every icon, with an accessible label when it carries state.
-- **Do** define every colour as a token on `:root` and redefine it for dark under both `prefers-color-scheme: dark` (guarded by `:not([data-theme="light"])`) and `[data-theme="dark"]`.
-- **Do** keep corners between 2px and 4px; 6px only for chat bubbles.
-- **Do** honour `prefers-reduced-motion`; motion is limited to short fades, slide-ins and the running pulse.
+- **Do** name every warning level in words with its icon (Named Level Rule); colour only reinforces it.
+- **Do** place every correlation on the 3×3 impact matrix using the engine's status for how sure and the worst linked severity for how bad.
+- **Do** keep blue for "seen while attacking", violet for "found in the code" and navy for "both checks agree".
+- **Do** lead with the plain-language name and follow with the technical name at 0.8em, weight 500, `ink-2`.
+- **Do** put commands, traffic and proof on the code-navy surface in Atkinson Hyperlegible Mono, in both themes.
+- **Do** keep the plain tabs first and the technical tabs behind the labelled divider, one click away.
+- **Do** honour Light / Dark / Auto: define every colour as a token and redefine it in both dark blocks.
 
 ### Don't:
-- **Don't** convey state by colour alone: no coloured dots, bars or row tints without a word beside them.
-- **Don't** use coloured side-stripes (a thick left or right border) as an accent on cards, rows, alerts or list items. Full-width structural rules (the band rule atop the requisition strip, under table headers) and the band edge of full-height overlay panels are the only heavy borders.
-- **Don't** use text glyphs or emoji as icons; draw icons from the SVG set.
-- **Don't** nest cards in cards; a sheet's sections are rules and header bars, never raised boxes inside raised boxes.
-- **Don't** use glassmorphism, neon on black, gradients, or bracketed hacker or sci-fi styling.
-- **Don't** colour status with lab teal; teal is structure and action only.
+- **Don't** use a solid red, amber or yellow fill for anything that is not a warning level.
+- **Don't** use green for anything but "no warnings" or a cleanly finished step; trust lines stay neutral.
+- **Don't** lead a scan with KPI tiles over a severity donut; the warning level and matrix come first.
+- **Don't** bring back the lab-report form (teal band, FLAG stamps, result sheets) of the retired world.
+- **Don't** add uppercase tracked labels or eyebrows above headings; labels are sentence case.
+- **Don't** introduce a second typeface or use mono for labels.
+- **Don't** hard-code colour literals in components; every colour is a `:root` token with dark-theme values.

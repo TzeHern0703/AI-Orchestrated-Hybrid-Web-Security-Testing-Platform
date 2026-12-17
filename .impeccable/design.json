@@ -1,28 +1,31 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T01:48:54+00:00",
+  "generatedAt": "2026-12-17T01:46:12+00:00",
   "title": "Design System: SecPlat",
   "extensions": {
     "colorMeta": {
       "ground": {
         "role": "neutral",
-        "displayName": "Report Ground",
-        "canonical": "oklch(96.0% 0.005 197)",
+        "displayName": "Forecast Ground",
+        "canonical": "#edf1f6",
+        "oklch": "oklch(95.7% 0.008 254)",
         "tonalRamp": [
-          "#0a0b0b",
-          "#232525",
-          "#404343",
-          "#5e6262",
-          "#7f8383",
-          "#a2a6a6",
-          "#c7caca",
-          "#edefef"
-        ]
+          "#0a0b0d",
+          "#232527",
+          "#404245",
+          "#5e6165",
+          "#7f8387",
+          "#a2a5a9",
+          "#c7c9cc",
+          "#edeff1"
+        ],
+        "dark": "#09111d"
       },
       "paper": {
         "role": "neutral",
-        "displayName": "Report Paper",
-        "canonical": "oklch(100.0% 0.000 90)",
+        "displayName": "Panel White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 90)",
         "tonalRamp": [
           "#0b0b0b",
           "#252525",
@@ -32,1368 +35,1155 @@
           "#a5a5a5",
           "#c9c9c9",
           "#eeeeee"
-        ]
+        ],
+        "dark": "#0f1a2a"
       },
       "tint": {
         "role": "neutral",
-        "displayName": "Requisition Tint",
-        "canonical": "oklch(94.3% 0.013 203)",
+        "displayName": "Quiet Tint",
+        "canonical": "#e4eaf3",
+        "oklch": "oklch(93.5% 0.014 258)",
         "tonalRamp": [
-          "#090c0c",
-          "#212627",
-          "#3c4444",
-          "#5a6364",
-          "#7b8585",
-          "#9ea7a8",
-          "#c4cbcb",
-          "#ebf0f0"
-        ]
+          "#090b0e",
+          "#222529",
+          "#3e4248",
+          "#5d6269",
+          "#7e838a",
+          "#a1a5ac",
+          "#c6c9cf",
+          "#eceff3"
+        ],
+        "dark": "#17253a"
       },
       "tint-2": {
         "role": "neutral",
-        "displayName": "Requisition Tint, Pale",
-        "canonical": "oklch(97.5% 0.005 197)",
-        "tonalRamp": [
-          "#0a0b0b",
-          "#232525",
-          "#404343",
-          "#5e6262",
-          "#7f8383",
-          "#a2a6a6",
-          "#c7caca",
-          "#edefef"
-        ]
-      },
-      "rule": {
-        "role": "neutral",
-        "displayName": "Hairline Rule",
-        "canonical": "oklch(88.1% 0.015 207)",
-        "tonalRamp": [
-          "#080c0c",
-          "#202627",
-          "#3b4445",
-          "#586465",
-          "#798587",
-          "#9da7a9",
-          "#c3cbcc",
-          "#eaf0f1"
-        ]
-      },
-      "rule-2": {
-        "role": "neutral",
-        "displayName": "Control Rule",
-        "canonical": "oklch(76.0% 0.026 206)",
-        "tonalRamp": [
-          "#060c0d",
-          "#1d2729",
-          "#364547",
-          "#526568",
-          "#738789",
-          "#98a9ab",
-          "#bfccce",
-          "#e7f1f2"
-        ]
-      },
-      "ink": {
-        "role": "neutral",
-        "displayName": "Graphite Ink",
-        "canonical": "oklch(25.4% 0.014 230)",
-        "tonalRamp": [
-          "#090c0d",
-          "#212628",
-          "#3d4346",
-          "#5a6367",
-          "#7b8488",
-          "#9fa6aa",
-          "#c4cacd",
-          "#ebeff2"
-        ]
-      },
-      "ink-2": {
-        "role": "neutral",
-        "displayName": "Graphite Ink, Secondary",
-        "canonical": "oklch(45.1% 0.020 226)",
-        "tonalRamp": [
-          "#080c0e",
-          "#1f2629",
-          "#3a4448",
-          "#576469",
-          "#77858b",
-          "#9ca7ac",
-          "#c2cbcf",
-          "#e9f0f3"
-        ]
-      },
-      "ink-3": {
-        "role": "neutral",
-        "displayName": "Graphite Ink, Tertiary",
-        "canonical": "oklch(52.2% 0.018 227)",
-        "tonalRamp": [
-          "#080c0e",
-          "#202629",
-          "#3b4448",
-          "#586369",
-          "#78858a",
-          "#9da7ac",
-          "#c2cbcf",
-          "#e9f0f2"
-        ]
-      },
-      "band": {
-        "role": "primary",
-        "displayName": "Lab Teal Band",
-        "canonical": "oklch(43.6% 0.070 208)",
-        "tonalRamp": [
-          "#000e11",
-          "#052a30",
-          "#194a51",
-          "#2e6b75",
-          "#518d97",
-          "#7eafb7",
-          "#abd1d7",
-          "#d9f4f9"
-        ]
-      },
-      "band-2": {
-        "role": "primary",
-        "displayName": "Lab Teal Band, Deep",
-        "canonical": "oklch(37.6% 0.061 208)",
-        "tonalRamp": [
-          "#000e11",
-          "#0c2a2e",
-          "#21494f",
-          "#386a72",
-          "#598c94",
-          "#84aeb4",
-          "#afd0d5",
-          "#dcf4f7"
-        ]
-      },
-      "band-ink": {
-        "role": "primary",
-        "displayName": "Band Ink",
-        "canonical": "oklch(100.0% 0.000 90)",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#252525",
-          "#424242",
-          "#616161",
-          "#828282",
-          "#a5a5a5",
-          "#c9c9c9",
-          "#eeeeee"
-        ]
-      },
-      "band-ink-2": {
-        "role": "primary",
-        "displayName": "Band Ink, Muted",
-        "canonical": "oklch(89.2% 0.032 204)",
-        "tonalRamp": [
-          "#050d0e",
-          "#1a2829",
-          "#334648",
-          "#4e6669",
-          "#6e888a",
-          "#94aaac",
-          "#bccdcf",
-          "#e5f1f2"
-        ]
-      },
-      "teal": {
-        "role": "primary",
-        "displayName": "Lab Teal Ink",
-        "canonical": "oklch(42.0% 0.068 209)",
-        "tonalRamp": [
-          "#000e11",
-          "#072a2f",
-          "#1b4951",
-          "#306b74",
-          "#538d97",
-          "#7faeb6",
-          "#acd1d7",
-          "#daf4f9"
-        ]
-      },
-      "teal-fill": {
-        "role": "primary",
-        "displayName": "Lab Teal Fill",
-        "canonical": "oklch(43.6% 0.070 208)",
-        "tonalRamp": [
-          "#000e11",
-          "#052a30",
-          "#194a51",
-          "#2e6b75",
-          "#518d97",
-          "#7eafb7",
-          "#abd1d7",
-          "#d9f4f9"
-        ]
-      },
-      "teal-ink": {
-        "role": "primary",
-        "displayName": "On Teal",
-        "canonical": "oklch(100.0% 0.000 90)",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#252525",
-          "#424242",
-          "#616161",
-          "#828282",
-          "#a5a5a5",
-          "#c9c9c9",
-          "#eeeeee"
-        ]
-      },
-      "flag": {
-        "role": "secondary",
-        "displayName": "Confirmation Red",
-        "canonical": "oklch(48.4% 0.187 21)",
-        "tonalRamp": [
-          "#1e0103",
-          "#4a050e",
-          "#7c0f1e",
-          "#ad2534",
-          "#d54d54",
-          "#f07e7e",
-          "#feb2b0",
-          "#ffe8e7"
-        ]
-      },
-      "flag-bg": {
-        "role": "secondary",
-        "displayName": "Confirmation Red, Wash",
-        "canonical": "oklch(94.7% 0.021 7)",
-        "tonalRamp": [
-          "#0f0a0a",
-          "#2b2324",
-          "#4a3f40",
-          "#6c5d5f",
-          "#8d7e80",
-          "#aea1a3",
-          "#d1c6c8",
-          "#f4eced"
-        ]
-      },
-      "flag-ink": {
-        "role": "secondary",
-        "displayName": "On Red",
-        "canonical": "oklch(100.0% 0.000 90)",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#252525",
-          "#424242",
-          "#616161",
-          "#828282",
-          "#a5a5a5",
-          "#c9c9c9",
-          "#eeeeee"
-        ]
-      },
-      "amber": {
-        "role": "secondary",
-        "displayName": "Runtime Amber",
-        "canonical": "oklch(49.7% 0.107 71)",
-        "tonalRamp": [
-          "#140800",
-          "#361f00",
-          "#5c3902",
-          "#845613",
-          "#a7783a",
-          "#c59d6c",
-          "#e4c39d",
-          "#ffebd5"
-        ]
-      },
-      "amber-bg": {
-        "role": "secondary",
-        "displayName": "Runtime Amber, Wash",
-        "canonical": "oklch(95.5% 0.035 85)",
-        "tonalRamp": [
-          "#0e0b05",
-          "#2a241a",
-          "#484132",
-          "#6a604c",
-          "#8b816d",
-          "#ada493",
-          "#cfc8ba",
-          "#f3eee4"
-        ]
-      },
-      "slate": {
-        "role": "secondary",
-        "displayName": "Source Slate",
-        "canonical": "oklch(44.1% 0.042 256)",
-        "tonalRamp": [
-          "#070b12",
-          "#1d2631",
-          "#374353",
-          "#536277",
-          "#74849a",
-          "#99a6b9",
-          "#bfcad9",
-          "#e7effa"
-        ]
-      },
-      "slate-bg": {
-        "role": "secondary",
-        "displayName": "Source Slate, Wash",
-        "canonical": "oklch(94.7% 0.007 248)",
+        "displayName": "Pale Tint",
+        "canonical": "#f4f7fb",
+        "oklch": "oklch(97.5% 0.006 255)",
         "tonalRamp": [
           "#0a0b0c",
           "#242527",
           "#404245",
-          "#5e6265",
-          "#7f8386",
-          "#a2a5a8",
+          "#5f6164",
+          "#808286",
+          "#a3a5a8",
           "#c7c9cc",
-          "#edeff0"
-        ]
+          "#edeef0"
+        ],
+        "dark": "#132033"
       },
-      "ok": {
-        "role": "tertiary",
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d5dde8",
+        "oklch": "oklch(89.5% 0.017 256)",
+        "tonalRamp": [
+          "#090b0f",
+          "#22252a",
+          "#3d4249",
+          "#5b626b",
+          "#7c838c",
+          "#a0a6ae",
+          "#c5cad0",
+          "#ebeff4"
+        ],
+        "dark": "#22324a"
+      },
+      "rule-2": {
+        "role": "neutral",
+        "displayName": "Control Line",
+        "canonical": "#9eaec4",
+        "oklch": "oklch(74.6% 0.037 256)",
+        "tonalRamp": [
+          "#070b13",
+          "#1e2630",
+          "#384351",
+          "#556275",
+          "#758497",
+          "#9aa6b7",
+          "#c0cad9",
+          "#e7effb"
+        ],
+        "dark": "#3a4f6d"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Forecast Ink",
+        "canonical": "#13202f",
+        "oklch": "oklch(23.9% 0.034 253)",
+        "tonalRamp": [
+          "#060c12",
+          "#1e2630",
+          "#384350",
+          "#556373",
+          "#758495",
+          "#9aa6b6",
+          "#bfcad7",
+          "#e7effa"
+        ],
+        "dark": "#e4ebf5"
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "canonical": "#44536a",
+        "oklch": "oklch(43.9% 0.043 259)",
+        "tonalRamp": [
+          "#060b14",
+          "#1d2532",
+          "#374354",
+          "#546278",
+          "#74839a",
+          "#99a6ba",
+          "#bfcadb",
+          "#e6effd"
+        ],
+        "dark": "#a9b7cc"
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Tertiary Ink",
+        "canonical": "#56657c",
+        "oklch": "oklch(50.3% 0.041 259)",
+        "tonalRamp": [
+          "#060b14",
+          "#1d2532",
+          "#384353",
+          "#546277",
+          "#75839a",
+          "#99a6ba",
+          "#bfcadb",
+          "#e6effc"
+        ],
+        "dark": "#93a3ba"
+      },
+      "navy": {
+        "role": "primary",
+        "displayName": "Forecast Navy",
+        "canonical": "#13294a",
+        "oklch": "oklch(28.2% 0.067 258)",
+        "tonalRamp": [
+          "#040b19",
+          "#18253a",
+          "#30435e",
+          "#4b6285",
+          "#6b84a8",
+          "#91a6c6",
+          "#b9cbe6",
+          "#e1f0ff"
+        ],
+        "dark": "#0c1a30"
+      },
+      "navy-2": {
+        "role": "primary",
+        "displayName": "Deep Navy",
+        "canonical": "#0b1b33",
+        "oklch": "oklch(22.3% 0.052 258)",
+        "tonalRamp": [
+          "#050b16",
+          "#1b2535",
+          "#354358",
+          "#50627d",
+          "#7184a0",
+          "#96a6bf",
+          "#bccadf",
+          "#e4efff"
+        ],
+        "dark": "#07111f"
+      },
+      "navy-ink": {
+        "role": "primary",
+        "displayName": "Bar Ink",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ],
+        "dark": "#f1f5fb"
+      },
+      "navy-ink-2": {
+        "role": "primary",
+        "displayName": "Bar Ink Muted",
+        "canonical": "#b9c7dd",
+        "oklch": "oklch(82.6% 0.035 259)",
+        "tonalRamp": [
+          "#070b12",
+          "#1f2530",
+          "#3a4251",
+          "#576274",
+          "#778396",
+          "#9ba6b6",
+          "#c1cad8",
+          "#e8effa"
+        ],
+        "dark": "#a9bad3"
+      },
+      "btn": {
+        "role": "primary",
+        "displayName": "Action Navy",
+        "canonical": "#13294a",
+        "oklch": "oklch(28.2% 0.067 258)",
+        "tonalRamp": [
+          "#040b19",
+          "#18253a",
+          "#30435e",
+          "#4b6285",
+          "#6b84a8",
+          "#91a6c6",
+          "#b9cbe6",
+          "#e1f0ff"
+        ],
+        "dark": "#3a76d6"
+      },
+      "btn-2": {
+        "role": "primary",
+        "displayName": "Action Navy Pressed",
+        "canonical": "#0b1b33",
+        "oklch": "oklch(22.3% 0.052 258)",
+        "tonalRamp": [
+          "#050b16",
+          "#1b2535",
+          "#354358",
+          "#50627d",
+          "#7184a0",
+          "#96a6bf",
+          "#bccadf",
+          "#e4efff"
+        ],
+        "dark": "#2c62b8"
+      },
+      "btn-ink": {
+        "role": "primary",
+        "displayName": "Action Ink",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ],
+        "dark": "#ffffff"
+      },
+      "link": {
+        "role": "primary",
+        "displayName": "Link Blue",
+        "canonical": "#1b56ad",
+        "oklch": "oklch(46.7% 0.152 259)",
+        "tonalRamp": [
+          "#000729",
+          "#022253",
+          "#143f80",
+          "#295faf",
+          "#4b81d5",
+          "#77a6ef",
+          "#a3cbff",
+          "#d1f1ff"
+        ],
+        "dark": "#8db8ff"
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Warning Red",
+        "canonical": "#c8102e",
+        "oklch": "oklch(53.0% 0.207 22)",
+        "tonalRamp": [
+          "#290000",
+          "#540002",
+          "#830014",
+          "#b50e29",
+          "#de424a",
+          "#fa7675",
+          "#ffa5a2",
+          "#ffd4cf"
+        ],
+        "dark": "#d42a44"
+      },
+      "red-ink": {
+        "role": "secondary",
+        "displayName": "Ink on Red",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ],
+        "dark": "#ffffff"
+      },
+      "red-text": {
+        "role": "secondary",
+        "displayName": "Red as Text",
+        "canonical": "#b30d28",
+        "oklch": "oklch(48.8% 0.191 22)",
+        "tonalRamp": [
+          "#270000",
+          "#510005",
+          "#7f0419",
+          "#b0212e",
+          "#d84a4f",
+          "#f47b79",
+          "#ffa9a5",
+          "#ffd6d2"
+        ],
+        "dark": "#ff8b9b"
+      },
+      "red-bg": {
+        "role": "secondary",
+        "displayName": "Red Tint",
+        "canonical": "#fde7ea",
+        "oklch": "oklch(94.6% 0.024 8)",
+        "tonalRamp": [
+          "#10090a",
+          "#2c2224",
+          "#4b3e40",
+          "#6d5c5f",
+          "#8f7d80",
+          "#b0a0a3",
+          "#d3c5c7",
+          "#f6ebed"
+        ],
+        "dark": "#3a1620"
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Warning Amber",
+        "canonical": "#f2a900",
+        "oklch": "oklch(78.5% 0.164 78)",
+        "tonalRamp": [
+          "#1c0300",
+          "#3f1a00",
+          "#663400",
+          "#8f5100",
+          "#b37300",
+          "#d19a39",
+          "#efc179",
+          "#ffe8b2"
+        ],
+        "dark": "#f2a900"
+      },
+      "amber-ink": {
+        "role": "secondary",
+        "displayName": "Ink on Amber",
+        "canonical": "#2a1c00",
+        "oklch": "oklch(23.8% 0.049 82)",
+        "tonalRamp": [
+          "#100a02",
+          "#2d2413",
+          "#4c402a",
+          "#6e5f43",
+          "#908063",
+          "#b1a38a",
+          "#d3c8b3",
+          "#f7eddd"
+        ],
+        "dark": "#231700"
+      },
+      "amber-text": {
+        "role": "secondary",
+        "displayName": "Amber as Text",
+        "canonical": "#855400",
+        "oklch": "oklch(48.9% 0.105 71)",
+        "tonalRamp": [
+          "#180600",
+          "#391e00",
+          "#5d3900",
+          "#845614",
+          "#a7783b",
+          "#c69c6b",
+          "#e6c29a",
+          "#ffe9ca"
+        ],
+        "dark": "#f5c04a"
+      },
+      "amber-bg": {
+        "role": "secondary",
+        "displayName": "Amber Tint",
+        "canonical": "#fdf0d1",
+        "oklch": "oklch(95.7% 0.043 88)",
+        "tonalRamp": [
+          "#0f0b03",
+          "#2b2415",
+          "#49412d",
+          "#6b6047",
+          "#8c8167",
+          "#aea48e",
+          "#d0c9b6",
+          "#f4eedf"
+        ],
+        "dark": "#33270d"
+      },
+      "yellow": {
+        "role": "secondary",
+        "displayName": "Warning Yellow",
+        "canonical": "#ffd83b",
+        "oklch": "oklch(89.0% 0.167 94)",
+        "tonalRamp": [
+          "#160700",
+          "#362100",
+          "#593d00",
+          "#7e5c00",
+          "#a17e00",
+          "#c0a332",
+          "#e0c876",
+          "#ffeeb0"
+        ],
+        "dark": "#f1d03a"
+      },
+      "yellow-ink": {
+        "role": "secondary",
+        "displayName": "Ink on Yellow",
+        "canonical": "#2b2500",
+        "oklch": "oklch(26.3% 0.055 100)",
+        "tonalRamp": [
+          "#0e0b01",
+          "#292511",
+          "#474327",
+          "#686240",
+          "#898360",
+          "#aba688",
+          "#cecab1",
+          "#f2efdb"
+        ],
+        "dark": "#251f00"
+      },
+      "yellow-text": {
+        "role": "secondary",
+        "displayName": "Yellow as Text",
+        "canonical": "#675500",
+        "oklch": "oklch(45.4% 0.093 95)",
+        "tonalRamp": [
+          "#110a00",
+          "#2e2400",
+          "#4e4108",
+          "#71601e",
+          "#938242",
+          "#b3a570",
+          "#d5c99e",
+          "#f8efcd"
+        ],
+        "dark": "#eedb6c"
+      },
+      "yellow-bg": {
+        "role": "secondary",
+        "displayName": "Yellow Tint",
+        "canonical": "#fff7d0",
+        "oklch": "oklch(97.3% 0.051 98)",
+        "tonalRamp": [
+          "#0e0b02",
+          "#292512",
+          "#484229",
+          "#686242",
+          "#8a8362",
+          "#aca689",
+          "#cfcab2",
+          "#f3efdc"
+        ],
+        "dark": "#2e2a10"
+      },
+      "none": {
+        "role": "secondary",
+        "displayName": "No Warning Fill",
+        "canonical": "#e1e7ef",
+        "oklch": "oklch(92.6% 0.013 256)",
+        "tonalRamp": [
+          "#090b0e",
+          "#222529",
+          "#3f4247",
+          "#5d6268",
+          "#7e8389",
+          "#a1a5ab",
+          "#c6c9ce",
+          "#eceff3"
+        ],
+        "dark": "#26354b"
+      },
+      "none-ink": {
+        "role": "secondary",
+        "displayName": "Ink on No Warning",
+        "canonical": "#3c4a5d",
+        "oklch": "oklch(40.5% 0.037 256)",
+        "tonalRamp": [
+          "#070b13",
+          "#1e2630",
+          "#384351",
+          "#556275",
+          "#758497",
+          "#9aa6b7",
+          "#bfcad9",
+          "#e7effb"
+        ],
+        "dark": "#c6d2e2"
+      },
+      "none-text": {
+        "role": "secondary",
+        "displayName": "No Warning as Text",
+        "canonical": "#4a586b",
+        "oklch": "oklch(45.6% 0.036 256)",
+        "tonalRamp": [
+          "#070b13",
+          "#1e2630",
+          "#384351",
+          "#556274",
+          "#768496",
+          "#9aa6b7",
+          "#c0cad8",
+          "#e7effb"
+        ],
+        "dark": "#a9b7cc"
+      },
+      "none-bg": {
+        "role": "secondary",
+        "displayName": "No Warning Tint",
+        "canonical": "#eef2f7",
+        "oklch": "oklch(96.0% 0.008 254)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232527",
+          "#404245",
+          "#5e6165",
+          "#7f8387",
+          "#a2a5a9",
+          "#c7c9cc",
+          "#edeff1"
+        ],
+        "dark": "#17253a"
+      },
+      "clear": {
+        "role": "secondary",
         "displayName": "Clear Green",
-        "canonical": "oklch(46.7% 0.097 158)",
+        "canonical": "#1d7a4b",
+        "oklch": "oklch(51.5% 0.113 156)",
         "tonalRamp": [
-          "#010f06",
-          "#052d1a",
-          "#184d32",
-          "#2d704d",
-          "#50936d",
-          "#7eb393",
-          "#abd5bb",
-          "#d9f7e4"
-        ]
+          "#001103",
+          "#002f15",
+          "#064f2d",
+          "#207247",
+          "#469568",
+          "#76b68e",
+          "#a4d8b6",
+          "#d2fadf"
+        ],
+        "dark": "#2f9b66"
       },
-      "ok-bg": {
-        "role": "tertiary",
-        "displayName": "Clear Green, Wash",
-        "canonical": "oklch(94.7% 0.020 165)",
+      "clear-ink": {
+        "role": "secondary",
+        "displayName": "Ink on Clear",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 90)",
         "tonalRamp": [
-          "#080c0a",
-          "#202724",
-          "#3b4540",
-          "#58655e",
-          "#79867f",
-          "#9da8a3",
-          "#c3ccc7",
-          "#eaf0ed"
-        ]
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ],
+        "dark": "#ffffff"
+      },
+      "clear-text": {
+        "role": "secondary",
+        "displayName": "Clear as Text",
+        "canonical": "#1a6e44",
+        "oklch": "oklch(47.8% 0.104 156)",
+        "tonalRamp": [
+          "#001103",
+          "#002e17",
+          "#114e2f",
+          "#28714a",
+          "#4d946a",
+          "#7ab590",
+          "#a7d7b8",
+          "#d4f9e1"
+        ],
+        "dark": "#6fd6a4"
+      },
+      "clear-bg": {
+        "role": "secondary",
+        "displayName": "Clear Tint",
+        "canonical": "#e1f3e9",
+        "oklch": "oklch(94.8% 0.023 162)",
+        "tonalRamp": [
+          "#070d0a",
+          "#1f2723",
+          "#3a453f",
+          "#57655d",
+          "#78877e",
+          "#9ca9a1",
+          "#c1ccc6",
+          "#e8f1ec"
+        ],
+        "dark": "#10291e"
+      },
+      "pending": {
+        "role": "secondary",
+        "displayName": "Pending Blue",
+        "canonical": "#dfe8f6",
+        "oklch": "oklch(92.8% 0.021 259)",
+        "tonalRamp": [
+          "#090b10",
+          "#21252c",
+          "#3d424b",
+          "#5b626d",
+          "#7b838f",
+          "#9fa5b0",
+          "#c4cad2",
+          "#eaeff6"
+        ],
+        "dark": "#1c2f4d"
+      },
+      "pending-ink": {
+        "role": "secondary",
+        "displayName": "Pending Ink",
+        "canonical": "#1d3b66",
+        "oklch": "oklch(35.3% 0.083 258)",
+        "tonalRamp": [
+          "#020b1c",
+          "#14253e",
+          "#2b4364",
+          "#45628d",
+          "#6584b1",
+          "#8ca7ce",
+          "#b4cbec",
+          "#def0ff"
+        ],
+        "dark": "#b9d0f5"
       },
       "bb": {
         "role": "tertiary",
-        "displayName": "Black-box Teal",
-        "canonical": "oklch(42.0% 0.068 209)",
+        "displayName": "Attack Blue",
+        "canonical": "#1b56ad",
+        "oklch": "oklch(46.7% 0.152 259)",
         "tonalRamp": [
-          "#000e11",
-          "#072a2f",
-          "#1b4951",
-          "#306b74",
-          "#538d97",
-          "#7faeb6",
-          "#acd1d7",
-          "#daf4f9"
-        ]
+          "#000729",
+          "#022253",
+          "#143f80",
+          "#295faf",
+          "#4b81d5",
+          "#77a6ef",
+          "#a3cbff",
+          "#d1f1ff"
+        ],
+        "dark": "#8db8ff"
       },
       "bb-bg": {
         "role": "tertiary",
-        "displayName": "Black-box Teal, Wash",
-        "canonical": "oklch(94.3% 0.013 203)",
+        "displayName": "Attack Blue Tint",
+        "canonical": "#e3ecfa",
+        "oklch": "oklch(94.0% 0.021 259)",
         "tonalRamp": [
-          "#090c0c",
-          "#212627",
-          "#3c4444",
-          "#5a6364",
-          "#7b8585",
-          "#9ea7a8",
-          "#c4cbcb",
-          "#ebf0f0"
-        ]
+          "#090b10",
+          "#21252c",
+          "#3d424b",
+          "#5b626d",
+          "#7b838e",
+          "#9fa5b0",
+          "#c4c9d2",
+          "#eaeff6"
+        ],
+        "dark": "#16294a"
       },
       "wb": {
         "role": "tertiary",
-        "displayName": "White-box Violet",
-        "canonical": "oklch(43.6% 0.123 297)",
+        "displayName": "Code Violet",
+        "canonical": "#6a3c9f",
+        "oklch": "oklch(46.2% 0.155 302)",
         "tonalRamp": [
-          "#0e051e",
-          "#291c43",
-          "#48356d",
-          "#695199",
-          "#8a73be",
-          "#ab99d8",
-          "#cec0f3",
-          "#f0ebfe"
-        ]
+          "#120125",
+          "#2f144c",
+          "#4f2d76",
+          "#7148a4",
+          "#936ac9",
+          "#b392e4",
+          "#d5baff",
+          "#f8e3ff"
+        ],
+        "dark": "#c7a8f2"
       },
       "wb-bg": {
         "role": "tertiary",
-        "displayName": "White-box Violet, Wash",
-        "canonical": "oklch(94.5% 0.018 303)",
+        "displayName": "Code Violet Tint",
+        "canonical": "#f0e8f8",
+        "oklch": "oklch(94.2% 0.023 308)",
         "tonalRamp": [
-          "#0c0a0e",
-          "#262429",
-          "#434048",
-          "#635f69",
-          "#84808b",
-          "#a7a3ac",
-          "#cac8cf",
-          "#efedf3"
-        ]
+          "#0c0a0f",
+          "#27232b",
+          "#45404a",
+          "#655e6b",
+          "#867f8c",
+          "#a8a2ae",
+          "#ccc7d1",
+          "#f0edf4"
+        ],
+        "dark": "#261d39"
       },
       "track": {
         "role": "neutral",
-        "displayName": "Bar Track",
-        "canonical": "oklch(93.1% 0.009 206)",
+        "displayName": "Track",
+        "canonical": "#e2e8f1",
+        "oklch": "oklch(92.9% 0.014 258)",
         "tonalRamp": [
-          "#090c0c",
-          "#222626",
-          "#3e4344",
-          "#5c6363",
-          "#7d8485",
-          "#a1a6a7",
-          "#c5cacb",
-          "#eceff0"
-        ]
+          "#090b0e",
+          "#222529",
+          "#3e4248",
+          "#5d6269",
+          "#7e838a",
+          "#a1a5ac",
+          "#c6c9cf",
+          "#eceff3"
+        ],
+        "dark": "#1b293e"
       },
       "sev-critical": {
-        "role": "tertiary",
+        "role": "neutral",
         "displayName": "Severity Critical",
-        "canonical": "oklch(38.2% 0.146 20)",
+        "canonical": "#8a0c22",
+        "oklch": "oklch(40.6% 0.155 21)",
         "tonalRamp": [
-          "#1f0002",
-          "#460d12",
-          "#712328",
-          "#9f3a40",
-          "#c65d60",
-          "#e28888",
-          "#fcb3b2",
-          "#fee9e8"
-        ]
+          "#230001",
+          "#4a050f",
+          "#751d25",
+          "#a3363d",
+          "#ca595c",
+          "#e78484",
+          "#ffafae",
+          "#ffdbd9"
+        ],
+        "dark": "#ff5a73"
       },
       "sev-high": {
-        "role": "tertiary",
+        "role": "neutral",
         "displayName": "Severity High",
-        "canonical": "oklch(48.4% 0.187 21)",
+        "canonical": "#c8102e",
+        "oklch": "oklch(53.0% 0.207 22)",
         "tonalRamp": [
-          "#1e0103",
-          "#4a050e",
-          "#7c0f1e",
-          "#ad2534",
-          "#d54d54",
-          "#f07e7e",
-          "#feb2b0",
-          "#ffe8e7"
-        ]
+          "#290000",
+          "#540002",
+          "#830014",
+          "#b50e29",
+          "#de424a",
+          "#fa7675",
+          "#ffa5a2",
+          "#ffd4cf"
+        ],
+        "dark": "#ff7d90"
       },
       "sev-medium": {
-        "role": "tertiary",
+        "role": "neutral",
         "displayName": "Severity Medium",
-        "canonical": "oklch(63.9% 0.136 69)",
+        "canonical": "#d99300",
+        "oklch": "oklch(71.5% 0.151 75)",
         "tonalRamp": [
-          "#140800",
-          "#352004",
-          "#5b3a0c",
-          "#86550f",
-          "#b27217",
-          "#cf995b",
-          "#ecc091",
-          "#feebd7"
-        ]
+          "#1c0400",
+          "#3f1a00",
+          "#653500",
+          "#8e5100",
+          "#b27300",
+          "#d09a48",
+          "#eec181",
+          "#ffe8b7"
+        ],
+        "dark": "#f2b23a"
       },
       "sev-low": {
-        "role": "tertiary",
+        "role": "neutral",
         "displayName": "Severity Low",
-        "canonical": "oklch(57.5% 0.043 222)",
+        "canonical": "#6c809b",
+        "oklch": "oklch(59.4% 0.048 256)",
         "tonalRamp": [
-          "#040d11",
-          "#17282e",
-          "#2f464e",
-          "#486771",
-          "#698893",
-          "#90aab3",
-          "#b8cdd5",
-          "#e2f2f7"
-        ]
+          "#050b15",
+          "#1b2634",
+          "#354356",
+          "#51637a",
+          "#71849d",
+          "#96a7bd",
+          "#bdcadd",
+          "#e5f0ff"
+        ],
+        "dark": "#7f97b6"
       },
       "sev-info": {
-        "role": "tertiary",
+        "role": "neutral",
         "displayName": "Severity Info",
-        "canonical": "oklch(80.6% 0.018 210)",
+        "canonical": "#b8c3d2",
+        "oklch": "oklch(81.3% 0.024 256)",
         "tonalRamp": [
-          "#080c0d",
-          "#1f2728",
-          "#3a4446",
-          "#576466",
-          "#788588",
-          "#9ca8aa",
-          "#c2cbcd",
-          "#e9f0f1"
-        ]
+          "#080b10",
+          "#20252d",
+          "#3b434c",
+          "#59626e",
+          "#7a8390",
+          "#9da6b1",
+          "#c3cad3",
+          "#e9eff7"
+        ],
+        "dark": "#44546b"
       },
-      "log-bg": {
+      "code-bg": {
         "role": "neutral",
-        "displayName": "Log Printout",
-        "canonical": "oklch(20.8% 0.016 210)",
+        "displayName": "Code Navy",
+        "canonical": "#0f1d33",
+        "oklch": "oklch(23.1% 0.047 259)",
         "tonalRamp": [
-          "#080c0d",
-          "#202628",
-          "#3b4446",
-          "#586466",
-          "#798587",
-          "#9da7a9",
-          "#c2cbcc",
-          "#eaf0f1"
-        ]
+          "#060b15",
+          "#1c2534",
+          "#364356",
+          "#52627a",
+          "#73839d",
+          "#97a6bd",
+          "#becadd",
+          "#e5efff"
+        ],
+        "dark": "#070f1c"
       },
-      "log-line": {
+      "code-line": {
         "role": "neutral",
-        "displayName": "Log Printout Rule",
-        "canonical": "oklch(30.5% 0.022 215)",
+        "displayName": "Code Line",
+        "canonical": "#1f3250",
+        "oklch": "oklch(31.7% 0.060 259)",
         "tonalRamp": [
-          "#070c0e",
-          "#1e2729",
-          "#384448",
-          "#556468",
-          "#75868a",
-          "#9aa8ac",
-          "#c0cbce",
-          "#e8f0f2"
-        ]
+          "#050b17",
+          "#1a2537",
+          "#33435b",
+          "#4e6281",
+          "#6f83a4",
+          "#94a6c3",
+          "#bbcae2",
+          "#e3efff"
+        ],
+        "dark": "#1a2a43"
       },
-      "log-ink": {
+      "code-ink": {
         "role": "neutral",
-        "displayName": "Log Printout Ink",
-        "canonical": "oklch(90.3% 0.015 202)",
+        "displayName": "Code Ink",
+        "canonical": "#dce6f5",
+        "oklch": "oklch(92.2% 0.023 258)",
         "tonalRamp": [
-          "#080c0c",
-          "#202627",
-          "#3b4444",
-          "#596465",
-          "#798586",
-          "#9da7a8",
-          "#c3cbcb",
-          "#eaf0f0"
+          "#080b10",
+          "#21252c",
+          "#3c424c",
+          "#5a626e",
+          "#7b838f",
+          "#9ea6b1",
+          "#c3cad3",
+          "#eaeff6"
         ]
       },
-      "log-dim": {
+      "code-dim": {
         "role": "neutral",
-        "displayName": "Log Printout Dim",
-        "canonical": "oklch(64.7% 0.025 207)",
+        "displayName": "Code Dim",
+        "canonical": "#8fa3c0",
+        "oklch": "oklch(71.0% 0.048 258)",
         "tonalRamp": [
-          "#060c0d",
-          "#1d2729",
-          "#364547",
-          "#526568",
-          "#738789",
-          "#98a9ab",
-          "#bfccce",
-          "#e7f1f2"
+          "#050b15",
+          "#1c2634",
+          "#354356",
+          "#51627b",
+          "#72849d",
+          "#97a6bd",
+          "#bdcade",
+          "#e5efff"
         ]
       },
-      "ground-dark": {
+      "code-accent": {
         "role": "neutral",
-        "displayName": "Report Ground (dark)",
-        "canonical": "oklch(17.6% 0.011 217)",
+        "displayName": "Code Accent",
+        "canonical": "#8fb9ff",
+        "oklch": "oklch(78.3% 0.110 260)",
         "tonalRamp": [
-          "#090c0c",
-          "#222627",
-          "#3d4345",
-          "#5b6365",
-          "#7c8486",
-          "#9fa6a8",
-          "#c5cacc",
-          "#ebeff0"
+          "#010921",
+          "#0f2447",
+          "#26416f",
+          "#3e609b",
+          "#5e82c0",
+          "#86a6dc",
+          "#afcaf8",
+          "#daf0ff"
         ]
       },
-      "paper-dark": {
+      "code-act": {
         "role": "neutral",
-        "displayName": "Report Paper (dark)",
-        "canonical": "oklch(21.8% 0.016 218)",
+        "displayName": "Code Attack",
+        "canonical": "#f5c04a",
+        "oklch": "oklch(83.5% 0.144 84)",
         "tonalRamp": [
-          "#080c0d",
-          "#202628",
-          "#3b4446",
-          "#596367",
-          "#798588",
-          "#9da7aa",
-          "#c3cbcd",
-          "#eaf0f1"
-        ]
-      },
-      "tint-dark": {
-        "role": "neutral",
-        "displayName": "Requisition Tint (dark)",
-        "canonical": "oklch(29.1% 0.031 209)",
-        "tonalRamp": [
-          "#050d0e",
-          "#1b282a",
-          "#344649",
-          "#4f666a",
-          "#6f878c",
-          "#95a9ad",
-          "#bccdcf",
-          "#e5f1f3"
-        ]
-      },
-      "tint-2-dark": {
-        "role": "neutral",
-        "displayName": "Requisition Tint, Pale (dark)",
-        "canonical": "oklch(24.4% 0.021 212)",
-        "tonalRamp": [
-          "#070c0d",
-          "#1e2728",
-          "#394447",
-          "#556468",
-          "#768689",
-          "#9aa8ab",
-          "#c1cbce",
-          "#e8f0f2"
-        ]
-      },
-      "rule-dark": {
-        "role": "neutral",
-        "displayName": "Hairline Rule (dark)",
-        "canonical": "oklch(32.9% 0.026 211)",
-        "tonalRamp": [
-          "#060c0e",
-          "#1c2729",
-          "#364548",
-          "#526569",
-          "#72878b",
-          "#98a9ac",
-          "#becccf",
-          "#e7f1f3"
-        ]
-      },
-      "rule-2-dark": {
-        "role": "neutral",
-        "displayName": "Control Rule (dark)",
-        "canonical": "oklch(43.4% 0.033 210)",
-        "tonalRamp": [
-          "#050d0e",
-          "#1a282a",
-          "#334649",
-          "#4d666b",
-          "#6e888d",
-          "#94aaae",
-          "#bbcdd0",
-          "#e4f1f4"
-        ]
-      },
-      "ink-dark": {
-        "role": "neutral",
-        "displayName": "Graphite Ink (dark)",
-        "canonical": "oklch(93.4% 0.010 205)",
-        "tonalRamp": [
-          "#090c0c",
-          "#222626",
-          "#3e4344",
-          "#5c6364",
-          "#7c8485",
-          "#a0a6a7",
-          "#c5cacb",
-          "#ebeff0"
-        ]
-      },
-      "ink-2-dark": {
-        "role": "neutral",
-        "displayName": "Graphite Ink, Secondary (dark)",
-        "canonical": "oklch(77.9% 0.020 209)",
-        "tonalRamp": [
-          "#070c0d",
-          "#1f2728",
-          "#394446",
-          "#556467",
-          "#768688",
-          "#9ba8aa",
-          "#c1cbcd",
-          "#e8f0f1"
-        ]
-      },
-      "ink-3-dark": {
-        "role": "neutral",
-        "displayName": "Graphite Ink, Tertiary (dark)",
-        "canonical": "oklch(71.4% 0.023 208)",
-        "tonalRamp": [
-          "#070c0d",
-          "#1e2728",
-          "#384547",
-          "#546567",
-          "#748689",
-          "#99a8ab",
-          "#c0ccce",
-          "#e8f0f2"
-        ]
-      },
-      "band-dark": {
-        "role": "primary",
-        "displayName": "Lab Teal Band (dark)",
-        "canonical": "oklch(33.9% 0.053 208)",
-        "tonalRamp": [
-          "#010e10",
-          "#11292d",
-          "#27484d",
-          "#3f6970",
-          "#5f8b92",
-          "#89acb2",
-          "#b3cfd4",
-          "#def3f6"
-        ]
-      },
-      "band-2-dark": {
-        "role": "primary",
-        "displayName": "Lab Teal Band, Deep (dark)",
-        "canonical": "oklch(29.6% 0.046 211)",
-        "tonalRamp": [
-          "#030d10",
-          "#14292c",
-          "#2b474c",
-          "#44686f",
-          "#658a91",
-          "#8dabb1",
-          "#b6ced3",
-          "#e1f2f6"
-        ]
-      },
-      "band-ink-dark": {
-        "role": "primary",
-        "displayName": "Band Ink (dark)",
-        "canonical": "oklch(97.9% 0.008 197)",
-        "tonalRamp": [
-          "#090c0c",
-          "#222626",
-          "#3e4343",
-          "#5c6363",
-          "#7d8484",
-          "#a1a6a6",
-          "#c6caca",
-          "#ecefef"
-        ]
-      },
-      "band-ink-2-dark": {
-        "role": "primary",
-        "displayName": "Band Ink, Muted (dark)",
-        "canonical": "oklch(83.8% 0.046 205)",
-        "tonalRamp": [
-          "#030d0f",
-          "#14292b",
-          "#2b474b",
-          "#44686d",
-          "#658a8e",
-          "#8dacaf",
-          "#b6cfd1",
-          "#e1f2f5"
-        ]
-      },
-      "teal-dark": {
-        "role": "primary",
-        "displayName": "Lab Teal Ink (dark)",
-        "canonical": "oklch(76.6% 0.085 205)",
-        "tonalRamp": [
-          "#000e10",
-          "#002b2f",
-          "#024b52",
-          "#166e76",
-          "#419099",
-          "#74b1b8",
-          "#a4d3d9",
-          "#d4f6fa"
-        ]
-      },
-      "teal-fill-dark": {
-        "role": "primary",
-        "displayName": "Lab Teal Fill (dark)",
-        "canonical": "oklch(54.8% 0.087 207)",
-        "tonalRamp": [
-          "#000e11",
-          "#052b2f",
-          "#0f4b52",
-          "#136e78",
-          "#3f909b",
-          "#73b1ba",
-          "#a3d3da",
-          "#d3f6fb"
-        ]
-      },
-      "flag-dark": {
-        "role": "secondary",
-        "displayName": "Confirmation Red (dark)",
-        "canonical": "oklch(74.4% 0.159 13)",
-        "tonalRamp": [
-          "#1e0005",
-          "#480818",
-          "#731e30",
-          "#a2344a",
-          "#c9586a",
-          "#e58490",
-          "#fab3ba",
-          "#fee9ea"
-        ]
-      },
-      "flag-bg-dark": {
-        "role": "secondary",
-        "displayName": "Confirmation Red, Wash (dark)",
-        "canonical": "oklch(26.4% 0.056 7)",
-        "tonalRamp": [
-          "#140709",
-          "#331e22",
-          "#56393e",
-          "#7b555c",
-          "#9e767d",
-          "#bd9ba0",
-          "#ddc1c5",
-          "#fee8ec"
-        ]
-      },
-      "flag-ink-dark": {
-        "role": "secondary",
-        "displayName": "On Red (dark)",
-        "canonical": "oklch(19.7% 0.059 8)",
-        "tonalRamp": [
-          "#140709",
-          "#341e22",
-          "#57383d",
-          "#7c545b",
-          "#a0757c",
-          "#bf9a9f",
-          "#dec0c5",
-          "#fee8eb"
-        ]
-      },
-      "amber-dark": {
-        "role": "secondary",
-        "displayName": "Runtime Amber (dark)",
-        "canonical": "oklch(80.9% 0.133 78)",
-        "tonalRamp": [
-          "#120900",
-          "#332103",
-          "#573c0a",
-          "#80590a",
-          "#aa7711",
-          "#c89d59",
-          "#e6c390",
-          "#feecd1"
-        ]
-      },
-      "amber-bg-dark": {
-        "role": "secondary",
-        "displayName": "Runtime Amber, Wash (dark)",
-        "canonical": "oklch(28.1% 0.042 83)",
-        "tonalRamp": [
-          "#0f0a04",
-          "#2b2417",
-          "#4a412f",
-          "#6c6048",
-          "#8e8169",
-          "#afa48f",
-          "#d1c8b8",
-          "#f4eee2"
-        ]
-      },
-      "slate-dark": {
-        "role": "secondary",
-        "displayName": "Source Slate (dark)",
-        "canonical": "oklch(79.9% 0.027 252)",
-        "tonalRamp": [
-          "#080c10",
-          "#1f262d",
-          "#3a434d",
-          "#57626f",
-          "#788491",
-          "#9ca6b2",
-          "#c2cad4",
-          "#e9eff6"
-        ]
-      },
-      "slate-bg-dark": {
-        "role": "secondary",
-        "displayName": "Source Slate, Wash (dark)",
-        "canonical": "oklch(27.7% 0.024 239)",
-        "tonalRamp": [
-          "#070c0f",
-          "#1f262b",
-          "#39444b",
-          "#56636d",
-          "#77858f",
-          "#9ba7af",
-          "#c1cbd2",
-          "#e9f0f5"
-        ]
-      },
-      "ok-dark": {
-        "role": "tertiary",
-        "displayName": "Clear Green (dark)",
-        "canonical": "oklch(78.7% 0.128 161)",
-        "tonalRamp": [
-          "#010f07",
-          "#042d1c",
-          "#0c4e34",
-          "#0c734d",
-          "#2e986b",
-          "#6ab892",
-          "#9ed9ba",
-          "#d0fae3"
-        ]
-      },
-      "ok-bg-dark": {
-        "role": "tertiary",
-        "displayName": "Clear Green, Wash (dark)",
-        "canonical": "oklch(25.8% 0.036 165)",
-        "tonalRamp": [
-          "#060d0a",
-          "#1b2822",
-          "#35473e",
-          "#50675c",
-          "#71897d",
-          "#96aba1",
-          "#bdcec6",
-          "#e6f2ec"
-        ]
-      },
-      "bb-dark": {
-        "role": "tertiary",
-        "displayName": "Black-box Teal (dark)",
-        "canonical": "oklch(76.6% 0.085 205)",
-        "tonalRamp": [
-          "#000e10",
-          "#002b2f",
-          "#024b52",
-          "#166e76",
-          "#419099",
-          "#74b1b8",
-          "#a4d3d9",
-          "#d4f6fa"
-        ]
-      },
-      "bb-bg-dark": {
-        "role": "tertiary",
-        "displayName": "Black-box Teal, Wash (dark)",
-        "canonical": "oklch(29.7% 0.035 208)",
-        "tonalRamp": [
-          "#050d0e",
-          "#19282a",
-          "#324649",
-          "#4c676b",
-          "#6d888c",
-          "#93aaad",
-          "#bbcdd0",
-          "#e4f1f3"
-        ]
-      },
-      "wb-dark": {
-        "role": "tertiary",
-        "displayName": "White-box Violet (dark)",
-        "canonical": "oklch(78.1% 0.104 301)",
-        "tonalRamp": [
-          "#0f061a",
-          "#2a1d3e",
-          "#493765",
-          "#6b538f",
-          "#8c74b3",
-          "#ad9acf",
-          "#d0c1eb",
-          "#f1ebfe"
-        ]
-      },
-      "wb-bg-dark": {
-        "role": "tertiary",
-        "displayName": "White-box Violet, Wash (dark)",
-        "canonical": "oklch(25.3% 0.047 298)",
-        "tonalRamp": [
-          "#0c0912",
-          "#262231",
-          "#443e53",
-          "#645c77",
-          "#857d99",
-          "#a7a1b9",
-          "#cbc6d9",
-          "#f0ecfa"
-        ]
-      },
-      "track-dark": {
-        "role": "neutral",
-        "displayName": "Bar Track (dark)",
-        "canonical": "oklch(28.1% 0.023 215)",
-        "tonalRamp": [
-          "#070c0e",
-          "#1e2729",
-          "#384448",
-          "#546469",
-          "#75868a",
-          "#9aa8ac",
-          "#c0cbce",
-          "#e8f0f2"
-        ]
-      },
-      "sev-critical-dark": {
-        "role": "tertiary",
-        "displayName": "Severity Critical (dark)",
-        "canonical": "oklch(69.3% 0.200 15)",
-        "tonalRamp": [
-          "#1e0004",
-          "#4c0014",
-          "#7e0227",
-          "#b1193e",
-          "#d9465e",
-          "#f47a86",
-          "#fcb3b7",
-          "#fee8e9"
-        ]
-      },
-      "sev-high-dark": {
-        "role": "tertiary",
-        "displayName": "Severity High (dark)",
-        "canonical": "oklch(74.4% 0.159 13)",
-        "tonalRamp": [
-          "#1e0005",
-          "#480818",
-          "#731e30",
-          "#a2344a",
-          "#c9586a",
-          "#e58490",
-          "#fab3ba",
-          "#fee9ea"
-        ]
-      },
-      "sev-medium-dark": {
-        "role": "tertiary",
-        "displayName": "Severity Medium (dark)",
-        "canonical": "oklch(80.9% 0.133 78)",
-        "tonalRamp": [
-          "#120900",
-          "#332103",
-          "#573c0a",
-          "#80590a",
-          "#aa7711",
-          "#c89d59",
-          "#e6c390",
-          "#feecd1"
-        ]
-      },
-      "sev-low-dark": {
-        "role": "tertiary",
-        "displayName": "Severity Low (dark)",
-        "canonical": "oklch(70.3% 0.047 218)",
-        "tonalRamp": [
-          "#030d11",
-          "#15282e",
-          "#2c474e",
-          "#456772",
-          "#658994",
-          "#8dabb4",
-          "#b6ced5",
-          "#e1f2f7"
-        ]
-      },
-      "sev-info-dark": {
-        "role": "tertiary",
-        "displayName": "Severity Info (dark)",
-        "canonical": "oklch(44.6% 0.024 212)",
-        "tonalRamp": [
-          "#070c0e",
-          "#1d2729",
-          "#374548",
-          "#536569",
-          "#74868a",
-          "#99a8ac",
-          "#bfccce",
-          "#e7f0f2"
-        ]
-      },
-      "log-bg-dark": {
-        "role": "neutral",
-        "displayName": "Log Printout (dark)",
-        "canonical": "oklch(16.6% 0.013 215)",
-        "tonalRamp": [
-          "#090c0d",
-          "#212627",
-          "#3c4345",
-          "#5a6365",
-          "#7b8487",
-          "#9ea7a9",
-          "#c4cacc",
-          "#ebeff1"
-        ]
-      },
-      "log-line-dark": {
-        "role": "neutral",
-        "displayName": "Log Printout Rule (dark)",
-        "canonical": "oklch(26.9% 0.021 211)",
-        "tonalRamp": [
-          "#070c0d",
-          "#1e2728",
-          "#394447",
-          "#556467",
-          "#768689",
-          "#9aa8ab",
-          "#c1cbce",
-          "#e8f0f2"
+          "#180600",
+          "#391e00",
+          "#5e3a00",
+          "#845800",
+          "#a87a00",
+          "#c69f4a",
+          "#e6c583",
+          "#ffebb9"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Counts strip values."
-      },
-      "display-flagged": {
-        "displayName": "Display, Flagged",
-        "purpose": "The Confirmed counts cell value only."
+        "purpose": "Page titles (34px, 27px under 860px)."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Page title (25px under 860px)."
+        "purpose": "The warning banner's plain verdict; replay beat titles."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Section header bars inside a report sheet."
+        "purpose": "Panel and section headings; cards step up to 21-23px."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Running text; interpretation note at 16px, max 72ch."
-      },
-      "table": {
-        "displayName": "Table",
-        "purpose": "Table cells."
+        "purpose": "Running text, tabular figures on; leads 16.5px at 62-70ch."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Uppercase table headers, requisition field names, drawer subheads, sign-off."
-      },
-      "stamp": {
-        "displayName": "Stamp",
-        "purpose": "FLAG stamps; status pills at 12.5px/750."
+        "purpose": "Badges, chips, column heads, form labels; sentence case."
       },
       "mono": {
         "displayName": "Mono",
-        "purpose": "Endpoints, file:line locators, commands, evidence, raw output, live log."
+        "purpose": "Endpoints, file:line paths, commands, traffic only."
       }
     },
     "shadows": [
       {
-        "name": "sheet-lift",
-        "value": "0 1px 2px rgba(15,50,56,.06), 0 6px 18px rgba(15,50,56,.06)",
-        "purpose": "Report sheets only (light)."
+        "name": "resting",
+        "value": "0 1px 2px rgba(19, 41, 74, .06), 0 4px 14px rgba(19, 41, 74, .05)",
+        "purpose": "Every panel, card, banner and the replay.",
+        "dark": "0 1px 2px rgba(0, 0, 0, .35), 0 4px 16px rgba(0, 0, 0, .25)"
       },
       {
-        "name": "sheet-lift-dark",
-        "value": "0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25)",
-        "purpose": "Report sheets only (dark)."
+        "name": "lifted",
+        "value": "0 2px 4px rgba(19, 41, 74, .08), 0 10px 26px rgba(19, 41, 74, .10)",
+        "purpose": "Hovered app cards and filled matrix cells, with a 2px rise.",
+        "dark": "0 2px 4px rgba(0, 0, 0, .4), 0 12px 28px rgba(0, 0, 0, .35)"
       },
       {
-        "name": "band-underline",
-        "value": "0 1px 0 var(--band-2)",
-        "purpose": "Sticky band bottom edge."
-      },
-      {
-        "name": "primary-hover",
-        "value": "0 2px 6px rgba(10,60,66,.2)",
-        "purpose": "Primary button hover."
-      },
-      {
-        "name": "panel-edge",
-        "value": "-8px 0 30px rgba(6,30,34,.14)",
-        "purpose": "Hepu slide-in panel."
-      },
-      {
-        "name": "flag-ring",
-        "value": "inset 0 0 0 2px var(--flag)",
-        "purpose": "Flagged Confirmed counts cell."
-      },
-      {
-        "name": "drawer-scrim",
-        "value": "rgba(6,26,30,.45)",
-        "purpose": "Background behind the evidence drawer."
+        "name": "overlay",
+        "value": "-10px 0 34px rgba(7, 17, 31, .22)",
+        "purpose": "Evidence drawer and Hepu panel sliding in from the right."
       }
     ],
     "motion": [
       {
         "name": "ease-out-expo",
         "value": "cubic-bezier(.16, 1, .3, 1)",
-        "purpose": "Drawer slide-in (.26s), Hepu panel (.3s), page padding when Hepu opens (.25s)."
+        "purpose": "Lifts, drawer/Hepu slide-ins, replay beats."
       },
       {
-        "name": "state-fast",
-        "value": ".15s",
-        "purpose": "Background and colour changes on buttons, tabs, choice rows."
+        "name": "state",
+        "value": "150ms",
+        "purpose": "Colour, border and shadow changes on hover/focus."
       },
       {
-        "name": "fade-in",
-        "value": ".18s ease-out",
-        "purpose": "Drawer scrim."
+        "name": "beat",
+        "value": "450ms",
+        "purpose": "A replay beat entering (8px rise + fade)."
       },
       {
-        "name": "log-step",
-        "value": ".28s ease-out, translateY(3px)",
-        "purpose": "New live-log steps."
-      },
-      {
-        "name": "pulse",
-        "value": "1.4s ease-in-out infinite",
-        "purpose": "Running status dot."
+        "name": "confirmed-reveal",
+        "value": "600ms, 350ms delay",
+        "purpose": "The confirmed count scaling in at the cross-check."
       },
       {
         "name": "reduced-motion",
-        "value": "prefers-reduced-motion: durations .01ms",
-        "purpose": "All animation and transitions collapse."
+        "value": "0.01ms",
+        "purpose": "All animation and transition collapsed under prefers-reduced-motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "narrow",
-        "value": "860px"
+        "name": "wide-hepu",
+        "value": "1320px"
       },
       {
-        "name": "medium",
+        "name": "lg",
         "value": "1100px"
       },
       {
-        "name": "hepu-side-by-side",
-        "value": "1320px"
+        "name": "md",
+        "value": "860px"
+      },
+      {
+        "name": "sm",
+        "value": "600px"
+      },
+      {
+        "name": "xs",
+        "value": "560px"
       }
     ]
   },
   "components": [
     {
-      "name": "Requisition Band",
-      "kind": "nav",
-      "refersTo": "band",
-      "description": "Sticky lab-teal top band: brand, nav, sealed-lab note, appearance switch.",
-      "html": "<header class=\"ds-band\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z\"/><path d=\"M8.8 12.2l2.2 2.2 4.2-4.4\"/></svg>SecPlat</a><nav class=\"ds-band-nav\"><a class=\"ds-active\" href=\"#\">Scans</a></nav><span class=\"ds-lab-note\"><b>Sealed lab</b> · juiceshop, vampi</span><span class=\"ds-switch\"><button>Light</button><button>Dark</button><button class=\"ds-on\">Auto</button></span></header>",
-      "css": ".ds-band{display:flex;align-items:center;gap:28px;min-height:58px;padding:0 28px;background:var(--band,#0f5c66);color:var(--band-ink,#fff);box-shadow:0 1px 0 var(--band-2,#0a4a52);font-family: \"Public Sans\", system-ui, \"Segoe UI\", sans-serif;}.ds-brand{display:inline-flex;align-items:center;gap:9px;color:inherit;text-decoration:none;font-weight:850;font-size:20px}.ds-band-nav{display:flex;align-self:stretch}.ds-band-nav a{display:flex;align-items:center;padding:0 12px;color:var(--band-ink-2,#c4e2e5);text-decoration:none;font-weight:650;border-bottom:3px solid transparent;border-top:3px solid transparent}.ds-band-nav a:hover{color:var(--band-ink,#fff)}.ds-band-nav a.ds-active{color:var(--band-ink,#fff);border-bottom-color:var(--band-ink,#fff)}.ds-lab-note{margin-left:auto;font-size:13px;color:var(--band-ink-2,#c4e2e5)}.ds-lab-note b{color:var(--band-ink,#fff)}.ds-switch{display:flex;gap:2px;padding:3px;border-radius:5px;background:var(--band-2,#0a4a52)}.ds-switch button{font:inherit;font-size:12.5px;font-weight:650;border:0;border-radius:3px;padding:4px 9px;background:none;color:var(--band-ink-2,#c4e2e5);cursor:pointer}.ds-switch button:hover{color:var(--band-ink,#fff)}.ds-switch button.ds-on{background:var(--band-ink,#fff);color:var(--band,#0f5c66)}.ds-switch button:focus-visible,.ds-band a:focus-visible{outline:2.5px solid var(--band-ink,#fff);outline-offset:2px}"
-    },
-    {
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Teal-filled action (Start scan, Ask Hepu, Download .pcap).",
-      "html": "<button class=\"ds-btn\">Start scan</button>",
-      "css": ".ds-btn{font-family: \"Public Sans\", system-ui, \"Segoe UI\", sans-serif;font-size:15.5px;font-weight:700;display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border-radius:4px;border:1px solid var(--teal-fill,#0f5c66);background:var(--teal-fill,#0f5c66);color:var(--teal-ink,#fff);cursor:pointer;transition:background-color .15s,box-shadow .15s}.ds-btn:hover{background:var(--band-2,#0a4a52);border-color:var(--band-2,#0a4a52);box-shadow:0 2px 6px rgba(10,60,66,.2)}.ds-btn:focus-visible{outline:2.5px solid var(--teal,#0d5761);outline-offset:2px}"
+      "description": "Forecast-navy primary action, e.g. 'Check this app'.",
+      "html": "<button class=\"ds-btn\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5.5v13l10.5-6.5z\"/></svg>Check this app</button>",
+      "css": ".ds-btn { font-family: var(--sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); background: var(--btn, #13294a); color: var(--btn-ink, #fff); border: 1px solid var(--btn, #13294a); border-radius: 6px; padding: 9px 16px; font-weight: 700; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: background-color .15s, box-shadow .15s, transform .15s; } .ds-btn:hover { background: var(--btn-2, #0b1b33); border-color: var(--btn-2, #0b1b33); box-shadow: 0 2px 8px rgba(11,27,51,.22); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 3px solid var(--link, #1b56ad); outline-offset: 2px; }"
     },
     {
       "name": "Ghost Button",
       "kind": "button",
       "refersTo": "button-ghost",
-      "description": "Secondary action on paper (Ask Hepu to explain it, Show all results).",
-      "html": "<button class=\"ds-btn-ghost\">Ask Hepu to explain it</button>",
-      "css": ".ds-btn-ghost{font-family: \"Public Sans\", system-ui, \"Segoe UI\", sans-serif;font-size:15.5px;font-weight:650;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:4px;border:1px solid var(--rule-2,#9fb6b9);background:var(--paper,#fff);color:var(--teal,#0d5761);cursor:pointer}.ds-btn-ghost:hover{background:var(--tint,#e3eff0);border-color:var(--teal,#0d5761)}.ds-btn-ghost:focus-visible{outline:2.5px solid var(--teal,#0d5761);outline-offset:2px}"
+      "description": "Secondary action: white with a control-line border and link-blue text.",
+      "html": "<button class=\"ds-btn-ghost\">Ask Hepu</button>",
+      "css": ".ds-btn-ghost { font-family: var(--sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); background: var(--paper, #fff); border: 1px solid var(--rule-2, #9eaec4); color: var(--link, #1b56ad); border-radius: 6px; padding: 7px 13px; font-weight: 650; font-size: 16px; cursor: pointer; transition: background-color .15s, border-color .15s; } .ds-btn-ghost:hover { background: var(--tint-2, #f4f7fb); border-color: var(--link, #1b56ad); } .ds-btn-ghost:focus-visible { outline: 3px solid var(--link, #1b56ad); outline-offset: 2px; }"
+    },
+    {
+      "name": "Warning Badges",
+      "kind": "chip",
+      "refersTo": "warning-red",
+      "description": "The six warning levels, each named in words with an icon. Solid fills only for red, amber, yellow.",
+      "html": "<div class=\"ds-warns\"><span class=\"ds-warn ds-red\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l9.5 16.5h-19z\"/><path d=\"M12 10v4.5M12 17.4v.1\"/></svg>Red warning</span><span class=\"ds-warn ds-amber\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l9.5 16.5h-19z\"/><path d=\"M12 10v4.5M12 17.4v.1\"/></svg>Amber warning</span><span class=\"ds-warn ds-yellow\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l9.5 16.5h-19z\"/><path d=\"M12 10v4.5M12 17.4v.1\"/></svg>Yellow warning</span><span class=\"ds-warn ds-none\">No warning</span><span class=\"ds-warn ds-clear\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z\"/><path d=\"M8.8 12.2l2.2 2.2 4.2-4.4\"/></svg>No warnings</span><span class=\"ds-warn ds-pending\">Check in progress</span></div>",
+      "css": ".ds-warns { display: flex; flex-wrap: wrap; gap: 8px; } .ds-warn { font-family: var(--sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 750; padding: 5px 12px 5px 10px; border-radius: 4px; line-height: 1.2; white-space: nowrap; } .ds-red { background: var(--red, #c8102e); color: var(--red-ink, #fff); } .ds-amber { background: var(--amber, #f2a900); color: var(--amber-ink, #2a1c00); } .ds-yellow { background: var(--yellow, #ffd83b); color: var(--yellow-ink, #2b2500); } .ds-none { background: var(--none-bg, #eef2f7); color: var(--none-text, #4a586b); } .ds-clear { background: var(--clear-bg, #e1f3e9); color: var(--clear-text, #1a6e44); } .ds-pending { background: var(--pending, #dfe8f6); color: var(--pending-ink, #1d3b66); }"
+    },
+    {
+      "name": "Status Chips",
+      "kind": "chip",
+      "refersTo": "status-confirmed",
+      "description": "How sure: navy = both checks agree, blue = seen while attacking, violet = in the code only.",
+      "html": "<div class=\"ds-flags\"><span class=\"ds-flag ds-conf\">Both checks agree</span><span class=\"ds-flag ds-bb\">Seen while attacking</span><span class=\"ds-flag ds-wb\">In the code only</span></div>",
+      "css": ".ds-flags { display: flex; flex-wrap: wrap; gap: 8px; } .ds-flag { font-family: var(--sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); display: inline-flex; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 4px; white-space: nowrap; } .ds-conf { background: var(--btn, #13294a); color: var(--btn-ink, #fff); } .ds-bb { background: var(--bb-bg, #e3ecfa); color: var(--bb, #1b56ad); } .ds-wb { background: var(--wb-bg, #f0e8f8); color: var(--wb, #6a3c9f); }"
+    },
+    {
+      "name": "Impact Matrix",
+      "kind": "custom",
+      "refersTo": "warning-red",
+      "description": "The signature 3x3: how sure (columns) by how bad (rows); filled cells take the full warning fill.",
+      "html": "<div class=\"ds-mx\"><span></span><span class=\"ds-h\">In the code only</span><span class=\"ds-h\">Seen while attacking</span><span class=\"ds-h\">Both checks agree</span><span class=\"ds-r\">Serious</span><button class=\"ds-c ds-y\">none</button><button class=\"ds-c ds-a ds-has\"><b>3</b>Amber</button><button class=\"ds-c ds-rd ds-has\"><b>2</b>Red</button><span class=\"ds-r\">Moderate</span><button class=\"ds-c ds-y ds-has\"><b>4</b>Yellow</button><button class=\"ds-c ds-y\">none</button><button class=\"ds-c ds-a\">none</button><span class=\"ds-r\">Minor</span><button class=\"ds-c ds-n\">none</button><button class=\"ds-c ds-n ds-has\"><b>7</b>Noted</button><button class=\"ds-c ds-y\">none</button></div>",
+      "css": ".ds-mx { font-family: var(--sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); display: grid; grid-template-columns: 80px repeat(3, minmax(0,1fr)); gap: 6px; max-width: 520px; } .ds-h { font-size: 13px; font-weight: 700; color: var(--ink-2, #44536a); text-align: center; align-self: end; } .ds-r { font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; color: var(--ink, #13202f); } .ds-c { font: inherit; min-height: 70px; border: none; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; color: var(--ink-3, #56657c); transition: transform .15s cubic-bezier(.16,1,.3,1), box-shadow .15s; } .ds-c b { font-size: 28px; font-weight: 800; line-height: 1; } .ds-y { background: var(--yellow-bg, #fff7d0); } .ds-a { background: var(--amber-bg, #fdf0d1); } .ds-rd { background: var(--red-bg, #fde7ea); } .ds-n { background: var(--none-bg, #eef2f7); } .ds-rd.ds-has { background: var(--red, #c8102e); color: var(--red-ink, #fff); } .ds-a.ds-has { background: var(--amber, #f2a900); color: var(--amber-ink, #2a1c00); } .ds-y.ds-has { background: var(--yellow, #ffd83b); color: var(--yellow-ink, #2b2500); } .ds-n.ds-has { background: var(--none, #e1e7ef); color: var(--none-ink, #3c4a5d); } .ds-has { cursor: pointer; } .ds-has:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(19,41,74,.08), 0 10px 26px rgba(19,41,74,.10); } .ds-has:focus-visible { outline: 3px solid var(--link, #1b56ad); outline-offset: 2px; }"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "top-bar",
+      "description": "Sticky forecast-navy bar: brand, nav with amber active underline, sealed-lab note, Light/Dark/Auto.",
+      "html": "<header class=\"ds-bar\"><a class=\"ds-brand\" href=\"#\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z\"/><path d=\"M8.8 12.2l2.2 2.2 4.2-4.4\"/></svg>SecPlat</a><nav class=\"ds-nav\"><a class=\"ds-on\" href=\"#\">Apps</a><a href=\"#\">All checks</a></nav><div class=\"ds-sw\"><button>Light</button><button class=\"ds-son\">Dark</button><button>Auto</button></div></header>",
+      "css": ".ds-bar { font-family: var(--sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); background: var(--navy, #13294a); color: var(--navy-ink, #fff); display: flex; align-items: center; gap: 30px; min-height: 60px; padding: 0 28px; } .ds-brand { color: var(--navy-ink, #fff); font-weight: 800; font-size: 21px; text-decoration: none; display: inline-flex; align-items: center; gap: 9px; } .ds-nav { display: flex; gap: 4px; align-self: stretch; } .ds-nav a { color: var(--navy-ink-2, #b9c7dd); text-decoration: none; font-weight: 650; padding: 0 12px; display: flex; align-items: center; border-bottom: 3px solid transparent; border-top: 3px solid transparent; transition: color .15s; } .ds-nav a:hover { color: var(--navy-ink, #fff); } .ds-nav a.ds-on { color: var(--navy-ink, #fff); border-bottom-color: var(--amber, #f2a900); } .ds-nav a:focus-visible, .ds-brand:focus-visible { outline: 3px solid var(--navy-ink, #fff); outline-offset: -3px; } .ds-sw { margin-left: auto; display: flex; background: var(--navy-2, #0b1b33); border-radius: 7px; padding: 3px; gap: 2px; } .ds-sw button { font: inherit; background: none; border: none; color: var(--navy-ink-2, #b9c7dd); border-radius: 5px; padding: 4px 10px; font-size: 13px; font-weight: 650; cursor: pointer; } .ds-sw button:hover { color: var(--navy-ink, #fff); } .ds-sw .ds-son { background: var(--navy-ink, #fff); color: var(--navy, #13294a); }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "One flat white surface with a quiet header bar and hairline-divided body.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-ph\"><h2>What we found</h2><span>2 confirmed</span></div><div class=\"ds-pb\">Database break-in <span class=\"ds-tech\">(SQL injection)</span></div></section>",
+      "css": ".ds-panel { font-family: var(--sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); background: var(--paper, #fff); border: 1px solid var(--rule, #d5dde8); border-radius: 8px; box-shadow: 0 1px 2px rgba(19,41,74,.06), 0 4px 14px rgba(19,41,74,.05); overflow: hidden; max-width: 480px; color: var(--ink, #13202f); } .ds-ph { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--rule, #d5dde8); padding: 14px 20px 12px; } .ds-ph h2 { margin: 0; font-size: 19px; font-weight: 750; } .ds-ph span { font-size: 14px; color: var(--ink-2, #44536a); } .ds-pb { padding: 18px 20px 20px; font-size: 17px; font-weight: 700; } .ds-tech { font-weight: 500; color: var(--ink-2, #44536a); font-size: .8em; }"
+    },
+    {
+      "name": "Evidence Link",
+      "kind": "custom",
+      "refersTo": "status-confirmed",
+      "description": "A confirmed problem's two pieces of evidence: seen live (blue) linked to found in the code (violet).",
+      "html": "<div class=\"ds-where\"><div class=\"ds-side ds-live\"><b>Seen while attacking</b><code>GET /rest/products/search (q)</code></div><span class=\"ds-lk\"></span><div class=\"ds-side ds-code\"><b>Found in the code</b><code>routes/search.ts:23</code></div></div>",
+      "css": ".ds-where { font-family: var(--sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); position: relative; display: grid; grid-template-columns: minmax(0,1fr) 44px minmax(0,1fr); max-width: 620px; } .ds-where::before { content: ''; position: absolute; left: 25%; right: 25%; top: 50%; height: 2px; background: var(--btn, #13294a); } .ds-side { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 11px 14px; border-radius: 6px; } .ds-side b { font-size: 13px; } .ds-live { background: var(--bb-bg, #e3ecfa); color: var(--bb, #1b56ad); } .ds-code { background: var(--wb-bg, #f0e8f8); color: var(--wb, #6a3c9f); } .ds-side code { font-family: var(--mono, 'Atkinson Hyperlegible Mono', ui-monospace, monospace); font-size: 12.5px; background: var(--paper, #fff); color: var(--ink, #13202f); border: 1px solid var(--rule, #d5dde8); border-radius: 4px; padding: 1px 6px; width: fit-content; } .ds-lk { position: relative; align-self: center; justify-self: center; width: 30px; height: 30px; border-radius: 50%; background: var(--btn, #13294a); }"
+    },
+    {
+      "name": "Code Surface",
+      "kind": "custom",
+      "refersTo": "code-surface",
+      "description": "Commands, traffic and proof on deep navy in both themes.",
+      "html": "<pre class=\"ds-cmd\">sqlmap -r req.txt --batch --technique=BEU --level=3 --risk=2</pre>",
+      "css": ".ds-cmd { background: var(--code-bg, #0f1d33); color: var(--code-ink, #dce6f5); font-family: var(--mono, 'Atkinson Hyperlegible Mono', ui-monospace, monospace); font-size: 13px; border-radius: 6px; padding: 10px 13px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 620px; }"
     },
     {
       "name": "Text Input",
       "kind": "input",
       "refersTo": "input",
-      "description": "Paper field with a control rule and a teal focus outline.",
-      "html": "<label class=\"ds-field\">Search<input class=\"ds-input\" placeholder=\"endpoint, file or type…\"></label>",
-      "css": ".ds-field{display:flex;flex-direction:column;gap:4px;font-family: \"Public Sans\", system-ui, \"Segoe UI\", sans-serif;font-size:12.5px;font-weight:700;color:var(--ink-2,#4a585e)}.ds-input{font-family: \"Public Sans\", system-ui, \"Segoe UI\", sans-serif;font-size:15.5px;font-weight:400;color:var(--ink,#1c2428);background:var(--paper,#fff);border:1px solid var(--rule-2,#9fb6b9);border-radius:4px;padding:7px 10px}.ds-input:hover{border-color:var(--teal,#0d5761)}.ds-input:focus-visible{outline:2.5px solid var(--teal,#0d5761);outline-offset:0}"
-    },
-    {
-      "name": "FLAG Stamps",
-      "kind": "chip",
-      "refersTo": "flag-confirmed",
-      "description": "The report's signature column: state in words, colour only reinforcing.",
-      "html": "<span class=\"ds-flag ds-flag-c\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 21V4\"/><path d=\"M6 4.5h10.5l-2 4 2 4H6\"/></svg>Confirmed</span> <span class=\"ds-flag ds-flag-b\">Runtime only</span> <span class=\"ds-flag ds-flag-w\">Source only</span>",
-      "css": ".ds-flag{font-family: \"Public Sans\", system-ui, \"Segoe UI\", sans-serif;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:3px;white-space:nowrap}.ds-flag-c{background:var(--flag,#b0102c);color:var(--flag-ink,#fff)}.ds-flag-b{background:var(--amber-bg,#fbefd6);color:var(--amber,#885600);box-shadow:inset 0 0 0 1px var(--amber,#885600)}.ds-flag-w{background:var(--slate-bg,#eaeef2);color:var(--slate,#44546a);box-shadow:inset 0 0 0 1px var(--rule-2,#9fb6b9)}"
-    },
-    {
-      "name": "Requisition and Counts Strips",
-      "kind": "custom",
-      "refersTo": "counts-cell-flagged",
-      "description": "Ruled cells: what was tested, then the counts with the Confirmed cell flagged.",
-      "html": "<dl class=\"ds-req\"><div><dt>Scan</dt><dd class=\"ds-mono\">41a7c2e9</dd></div><div><dt>Target</dt><dd>OWASP Juice Shop</dd></div><div><dt>Mode</dt><dd>Fixed pipeline</dd></div></dl><div class=\"ds-kpis\"><div class=\"ds-kpi ds-kpi-hi\"><div class=\"ds-kpi-v\">2</div><div class=\"ds-kpi-l\">Confirmed vulnerabilities</div><div class=\"ds-kpi-h\">of 101 raw findings</div></div><div class=\"ds-kpi\"><div class=\"ds-kpi-v\">101</div><div class=\"ds-kpi-l\">Findings</div><div class=\"ds-kpi-h\">11 high severity</div></div><div class=\"ds-kpi\"><div class=\"ds-kpi-v\">4</div><div class=\"ds-kpi-l\">Runtime only</div><div class=\"ds-kpi-h\">no source match</div></div></div>",
-      "css": ".ds-req,.ds-kpis{font-family: \"Public Sans\", system-ui, \"Segoe UI\", sans-serif;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 14px;background:var(--paper,#fff);border:1px solid var(--rule,#cddbdd);color:var(--ink,#1c2428);font-variant-numeric:tabular-nums}.ds-req{border-top:3px solid var(--band,#0f5c66)}.ds-req>div{padding:11px 16px;border-left:1px solid var(--rule,#cddbdd)}.ds-req>div:first-child,.ds-kpi:first-child{border-left:none}.ds-req dt{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3,#5f6c72)}.ds-req dd{margin:2px 0 0;font-weight:700}.ds-mono{font-family: ui-monospace, \"Cascadia Mono\", Consolas, monospace;font-size:14px}.ds-kpis{grid-template-columns:1.25fr repeat(2,minmax(0,1fr))}.ds-kpi{padding:14px 18px;border-left:1px solid var(--rule,#cddbdd)}.ds-kpi-v{font-size:34px;font-weight:800;line-height:1.05;letter-spacing:-.02em}.ds-kpi-l{font-weight:700;font-size:14px;margin-top:4px}.ds-kpi-h{color:var(--ink-2,#4a585e);font-size:13px}.ds-kpi-hi{background:var(--flag-bg,#fbe8eb);box-shadow:inset 0 0 0 2px var(--flag,#b0102c)}.ds-kpi-hi .ds-kpi-v{color:var(--flag,#b0102c);font-size:52px}"
-    },
-    {
-      "name": "Report Sheet with Result Table",
-      "kind": "card",
-      "refersTo": "sheet",
-      "description": "One paper sheet; tinted section bar; ruled result table with FLAG column and reference-range line.",
-      "html": "<section class=\"ds-sheet\"><div class=\"ds-sec-h\"><h2>Result report</h2><span>each vulnerability class, with the evidence from each side</span></div><table class=\"ds-result\"><thead><tr><th>Class</th><th>Runtime evidence</th><th>Endpoint ↔ source line</th><th>Flag</th><th class=\"ds-num\">Conf.</th></tr></thead><tbody><tr class=\"ds-row-c\"><td class=\"ds-cls\">sqli</td><td><button class=\"ds-ev\">zap</button> <button class=\"ds-ev\">sqlmap</button></td><td class=\"ds-locs\">GET /rest/products/search<br><span class=\"ds-to\">↔ </span>routes/search.ts:23</td><td><span class=\"ds-flag ds-flag-c\">Confirmed</span></td><td class=\"ds-num\">0.95</td></tr><tr><td class=\"ds-cls\">weak_credentials</td><td><button class=\"ds-ev\">hydra</button></td><td class=\"ds-locs\">POST /rest/user/login<br><span class=\"ds-to\">↔ no source match</span></td><td><span class=\"ds-flag ds-flag-b\">Runtime only</span></td><td class=\"ds-num\">0.70</td></tr></tbody></table><p class=\"ds-ref\"><b>Reference ranges</b> (rule-based): confirmed 0.85–0.95 · runtime only 0.40–0.70 · source only 0.30.</p></section>",
-      "css": ".ds-sheet{font-family: \"Public Sans\", system-ui, \"Segoe UI\", sans-serif;background:var(--paper,#fff);color:var(--ink,#1c2428);border:1px solid var(--rule,#cddbdd);box-shadow:0 1px 2px rgba(15,50,56,.06),0 6px 18px rgba(15,50,56,.06);font-variant-numeric:tabular-nums}.ds-sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;background:var(--tint-2,#f3f8f8);border-bottom:1px solid var(--rule,#cddbdd);padding:11px 20px}.ds-sec-h h2{margin:0;font-size:17px;font-weight:750}.ds-sec-h span{font-size:13px;color:var(--ink-2,#4a585e)}.ds-result{width:100%;border-collapse:collapse;font-size:14.5px}.ds-result th,.ds-result td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule,#cddbdd);vertical-align:middle}.ds-result th:first-child,.ds-result td:first-child{padding-left:20px}.ds-result th:last-child,.ds-result td:last-child{padding-right:20px}.ds-result thead th{color:var(--ink-2,#4a585e);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:var(--tint,#e3eff0);border-bottom:2px solid var(--band,#0f5c66)}.ds-num{text-align:right!important;font-weight:800}.ds-cls{font-weight:750}.ds-row-c td{background:color-mix(in srgb,var(--flag-bg,#fbe8eb) 55%,transparent)}.ds-row-c .ds-cls{color:var(--flag,#b0102c)}.ds-locs{font-family: ui-monospace, \"Cascadia Mono\", Consolas, monospace;font-size:13px;line-height:1.45}.ds-to{color:var(--ink-3,#5f6c72)}.ds-ev{font:inherit;font-size:12.5px;font-weight:650;background:none;border:1px solid var(--rule-2,#9fb6b9);border-radius:3px;padding:1px 7px;color:var(--ink,#1c2428);cursor:pointer}.ds-ev:hover{border-color:var(--teal,#0d5761);color:var(--teal,#0d5761);background:var(--tint-2,#f3f8f8)}.ds-ev:focus-visible{outline:2.5px solid var(--teal,#0d5761);outline-offset:2px}.ds-flag{display:inline-flex;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:3px;white-space:nowrap}.ds-flag-c{background:var(--flag,#b0102c);color:var(--flag-ink,#fff)}.ds-flag-b{background:var(--amber-bg,#fbefd6);color:var(--amber,#885600);box-shadow:inset 0 0 0 1px var(--amber,#885600)}.ds-ref{margin:0;padding:10px 20px 14px;font-size:13px;color:var(--ink-2,#4a585e)}.ds-ref b{color:var(--ink,#1c2428)}"
-    },
-    {
-      "name": "Collection Log",
-      "kind": "custom",
-      "refersTo": "sheet",
-      "description": "Tools as an ordered run of ruled cells; status as SVG icon with label plus text.",
-      "html": "<ol class=\"ds-flow\"><li><div class=\"ds-n\">1</div><div class=\"ds-tool\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" role=\"img\" aria-label=\"done\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>nmap</div><div class=\"ds-meta\">1 found · 4s</div></li><li class=\"ds-failed\"><div class=\"ds-n\">2</div><div class=\"ds-tool\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" role=\"img\" aria-label=\"failed\"><path d=\"M6.5 6.5l11 11M17.5 6.5l-11 11\"/></svg>gobuster</div><div class=\"ds-meta\">0 found · 41s</div></li><li class=\"ds-running\"><div class=\"ds-n\">3</div><div class=\"ds-tool\">next</div><div class=\"ds-meta\">waiting</div></li></ol>",
-      "css": ".ds-flow{font-family: \"Public Sans\", system-ui, \"Segoe UI\", sans-serif;display:flex;list-style:none;margin:0;padding:0;background:var(--paper,#fff);border:1px solid var(--rule,#cddbdd);color:var(--ink,#1c2428)}.ds-flow li{flex:1 0 104px;padding:9px 12px;border-left:1px solid var(--rule,#cddbdd)}.ds-flow li:first-child{border-left:none}.ds-n{color:var(--ink-3,#5f6c72);font-size:12px;font-weight:700}.ds-tool{display:flex;align-items:center;gap:6px;font-weight:750;font-size:14px}.ds-tool svg{color:var(--ok,#1b6a44)}.ds-meta{color:var(--ink-2,#4a585e);font-size:12.5px}.ds-failed{background:var(--flag-bg,#fbe8eb)}.ds-failed .ds-tool svg{color:var(--flag,#b0102c)}.ds-running{background:var(--amber-bg,#fbefd6)}"
-    },
-    {
-      "name": "Live Log",
-      "kind": "custom",
-      "refersTo": "live-log",
-      "description": "The collection log printout; dark in both themes because it is a command log.",
-      "html": "<div class=\"ds-term\"><div class=\"ds-term-h\">collection log · qwen2.5:7b · target: juiceshop</div><div class=\"ds-term-b\"><div class=\"ds-dim\">$ orchestrate --target juiceshop --mode ai</div><div class=\"ds-step\">step 4 <span class=\"ds-src\">ai</span></div><div class=\"ds-think\">sqli candidates found; confirm them</div><div class=\"ds-cmd\">$ python /opt/sqlmap/sqlmap.py -r req.txt --batch</div><div class=\"ds-ok\">done · 2 findings</div></div></div>",
-      "css": ".ds-term{background:var(--log-bg,#0f1a1c);color:var(--log-ink,#d4e2e3);border-radius:4px;font-family: ui-monospace, \"Cascadia Mono\", Consolas, monospace;font-size:13px;line-height:1.65;overflow:auto}.ds-term-h{padding:9px 14px;border-bottom:1px solid var(--log-line,#223236);color:var(--log-dim,#7d9396);font-size:12.5px}.ds-term-b{padding:12px 16px}.ds-dim{color:var(--log-dim,#7d9396)}.ds-step{color:#eef5f5;font-weight:700;margin-top:4px}.ds-src{font-size:11px;margin-left:8px;padding:0 6px;border-radius:3px;background:#123b40;color:#8fd8e0}.ds-think{color:#a2b7ba;font-style:italic}.ds-cmd{color:#bfe3e7}.ds-ok{color:#6fd6a4}"
-    },
-    {
-      "name": "Hepu Panel",
-      "kind": "custom",
-      "refersTo": "hepu-message-assistant",
-      "description": "Read-only consultant panel: square teal avatar, plain-text answers, outlined suggestion chips.",
-      "html": "<aside class=\"ds-hepu\"><div class=\"ds-hepu-h\"><span class=\"ds-av\">H</span><span class=\"ds-ht\"><b>Hepu</b><span class=\"ds-ready\">Ready</span></span></div><div class=\"ds-hepu-b\"><div class=\"ds-msg ds-user\">Why are only 2 confirmed?</div><div class=\"ds-msg ds-asst\">Only two sqli results were seen both at runtime and in the source code.</div><button class=\"ds-chip\">What does source only mean?</button></div></aside>",
-      "css": ".ds-hepu{font-family: \"Public Sans\", system-ui, \"Segoe UI\", sans-serif;width:360px;background:var(--paper,#fff);color:var(--ink,#1c2428);border-left:3px solid var(--band,#0f5c66);box-shadow:-8px 0 30px rgba(6,30,34,.14)}.ds-hepu-h{display:flex;align-items:center;gap:11px;padding:14px 16px 13px;background:var(--tint-2,#f3f8f8);border-bottom:1px solid var(--rule,#cddbdd)}.ds-av{width:34px;height:34px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-weight:850;background:var(--teal-fill,#0f5c66);color:var(--teal-ink,#fff)}.ds-ht{display:flex;flex-direction:column;line-height:1.3}.ds-ht b{font-size:17px}.ds-ready{font-size:13px;color:var(--ok,#1b6a44)}.ds-hepu-b{padding:16px;display:flex;flex-direction:column;gap:10px}.ds-msg{max-width:92%;padding:10px 13px;border-radius:6px;font-size:14.5px}.ds-user{align-self:flex-end;background:var(--teal-fill,#0f5c66);color:var(--teal-ink,#fff)}.ds-asst{align-self:flex-start;background:var(--tint-2,#f3f8f8);border:1px solid var(--rule,#cddbdd)}.ds-chip{align-self:flex-start;font:inherit;font-size:13.5px;font-weight:600;text-align:left;background:var(--paper,#fff);border:1px solid var(--rule-2,#9fb6b9);color:var(--teal,#0d5761);border-radius:4px;padding:6px 12px;cursor:pointer}.ds-chip:hover{background:var(--tint,#e3eff0);border-color:var(--teal,#0d5761)}.ds-chip:focus-visible{outline:2.5px solid var(--teal,#0d5761);outline-offset:2px}"
+      "description": "White field with a control-line border and link-blue focus ring.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search findings\">",
+      "css": ".ds-input { font-family: var(--sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); font-size: 16px; color: var(--ink, #13202f); background: var(--paper, #fff); border: 1px solid var(--rule-2, #9eaec4); border-radius: 6px; padding: 8px 11px; } .ds-input::placeholder { color: var(--ink-3, #56657c); } .ds-input:focus-visible { outline: 3px solid var(--link, #1b56ad); outline-offset: 0; }"
     }
   ],
   "narrative": {
-    "northStar": "The Pathology Lab Report",
-    "overview": "**Creative North Star: \"The Pathology Lab Report\"**\n\nA tool hit is a screening result; correlation is the confirmatory test that turns it into a diagnosis. SecPlat therefore looks like a clinical laboratory result report, not a security console: white report paper on a pale teal-grey ground, a deep lab-teal requisition band across the top, graphite ink, ruled tables with uppercase column headers, and a single red FLAG stamp reserved for results that both sides confirmed. Amber marks runtime-only results and slate marks source-only ones, the way a lab report separates abnormal, borderline and unremarkable.\n\nThe page reads top to bottom like a report: requisition strip (what was tested, how, when), counts strip with the confirmed cell flagged, the collection log of tools in order, then report sheets whose sections are separated by ruled header bars. Density is that of a printed form: compact rows, tabular figures, generous only where a number must read from across a room (the counts strip). One sans family, Public Sans, carries everything; monospace appears only where the content is literally code, paths or commands.\n\nThe world rejects the generic security-tool costume: no glass, no neon on black, no bracketed hacker styling, no gradients, no KPI cards floating over a severity donut. The only dark surface is the live log, because it is a command log printout.",
+    "northStar": "The Security Forecast",
+    "overview": "SecPlat reads a security scan the way a public weather-warning service reads the sky: many alerts, few warnings. Every view leads with one warning level, named in words, and an impact matrix that places each result by how sure the platform is (the correlation engine's own status) and how bad it is (the worst severity linked to it). The problems both checks agree on sit alone in the red corner; everything else is visibly set aside, not hidden. The audience is non-technical first (examiners, managers, anyone watching a demo), so plain-language names lead and the technical name follows in a quieter weight.\n\nThe world is calm, public-service and legible. A deep forecast-navy top bar frames white panels on a pale blue-grey ground. Warning fills (red, amber, yellow) are a reserved vocabulary, clear green means only \"no warnings\", and the two sides of the evidence keep their own hues: blue for what was seen while attacking the running app, violet for what was found in the code, navy where both checks agree. Code (commands, captured traffic, proof) always sits on a deep navy surface, in both themes. One typeface family, Atkinson Hyperlegible Next with its Mono, carries everything. Surfaces are flat with hairline rules and soft ambient shadow; motion is short and explanatory (beats of the replay, a matrix cell lifting on hover) and fully suppressed under reduced motion.\n\nProvenance: this world replaced \"The Pathology Lab Report\" in the 2026-12-16 redesign. The concept-seed roll never ran (the impeccable engine download stalled, so the engine was unreachable); the user chose this direction, rank 1 \"Security forecast\", from a hand-built round of four directions presented through the question tool. Everything below is recorded from the shipped code in `frontend/src/`.",
     "keyCharacteristics": [
-      "One paper sheet per report block; sections divided by ruled tinted header bars, never nested cards.",
-      "Ruled tables with a 2px band-teal underline beneath uppercase headers.",
-      "FLAG stamps are text first (CONFIRMED / RUNTIME ONLY / SOURCE ONLY); colour only reinforces.",
-      "Tabular figures everywhere; key numbers big, labels small and uppercase.",
-      "Square-ish corners (2 to 4px) throughout; nothing pill-round except status dots.",
-      "Light and dark themes share one token set; Auto follows the system."
+      "One warning level per scan (red / amber / yellow / none / clear / pending), always named in words, never colour alone.",
+      "The 3×3 impact matrix (how sure × how bad) is the signature on every scan.",
+      "Blue = seen while attacking, violet = found in the code, navy = both checks agree.",
+      "Green is reserved for \"no warnings\" and things that completed cleanly.",
+      "Plain-language names first, technical names second.",
+      "Code surfaces are deep navy in both themes.",
+      "Light / Dark / Auto appearance, chosen in the top bar."
     ],
     "rules": [
       {
-        "name": "The One Red Rule",
-        "body": "Red means confirmed (or a failure/high severity that must stop the eye). Never use it for decoration, emphasis or branding.",
+        "name": "The Named Level Rule",
+        "body": "A warning level is always shown with its name in words (\"Red warning\", \"No warnings\") and an icon; colour only reinforces it. Never a bare coloured dot or swatch.",
         "section": "colors"
       },
       {
-        "name": "The Text Carries State Rule",
-        "body": "Every status shows as words (CONFIRMED, RUNTIME ONLY, SOURCE ONLY, DONE, FAILED) or an SVG icon with an accessible label; colour only reinforces. A projector or a colour-blind viewer must lose nothing.",
+        "name": "The Reserved Fill Rule",
+        "body": "Solid red, amber and yellow fills belong to warning levels only. Tinted `-bg` / `-text` pairs may mark severity, errors and failed steps, but never a solid warning fill.",
         "section": "colors"
       },
       {
-        "name": "The Teal Is Structure Rule",
-        "body": "Lab teal draws the band, rules and actions. It never encodes a finding's status.",
+        "name": "The Green Means Clear Rule",
+        "body": "Green on screen only ever means \"no warnings\" or \"finished cleanly\". Trust lines, benefits and confirmations of a problem are neutral or navy, never green.",
         "section": "colors"
       },
       {
-        "name": "The Tabular Figures Rule",
-        "body": "`font-variant-numeric: tabular-nums` is set on body; every count, confidence and duration aligns in columns. Numbers right-align in tables (`.num`).",
+        "name": "The Two Sides Rule",
+        "body": "Blue is always \"seen while attacking\", violet always \"found in the code\", navy always \"both checks agree\". Do not reuse blue or violet for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Navy Code Rule",
+        "body": "Commands, traffic and proof sit on deep navy (`code-bg`) with light mono ink in both themes, so code is recognisable at a glance.",
+        "section": "colors"
+      },
+      {
+        "name": "The Plain Name First Rule",
+        "body": "Every problem is named in plain language first and its technical name follows in parentheses at 0.8em, weight 500, `ink-2` (for example \"Database break-in (SQL injection)\").",
         "section": "typography"
       },
       {
-        "name": "The Mono Means Literal Rule",
-        "body": "Monospace only for things a machine produced or reads: endpoints, paths, commands, payloads. Never for labels or decoration.",
+        "name": "The Mono Is For Machines Rule",
+        "body": "Mono appears only on things a machine reads: endpoints, paths, commands, packets. Never for labels or headings.",
         "section": "typography"
       },
       {
-        "name": "The One Sheet Rule",
-        "body": "A sheet is the only raised surface. Sections inside it are divided by rules and tinted header bars, never by further raised boxes.",
+        "name": "The Lift On Intent Rule",
+        "body": "Surfaces are still at rest; only openable things (app cards, filled matrix cells) rise, by 2px, on hover.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** put every status in words (CONFIRMED, RUNTIME ONLY, SOURCE ONLY, DONE, FAILED) and use colour only to reinforce it.",
-      "**Do** keep one paper sheet per report block and divide it with tinted section header bars and hairline rules.",
-      "**Do** use ruled tables with uppercase 12px tracked headers on tint over a 2px band rule, and right-aligned tabular numbers.",
-      "**Do** reserve red (flag) for confirmation and genuine failures; the confirmed counts cell and CONFIRMED stamps are the loudest things on the page.",
-      "**Do** use the shared SVG icon set (24px grid, 2px stroke, round caps) for every icon, with an accessible label when it carries state.",
-      "**Do** define every colour as a token on `:root` and redefine it for dark under both `prefers-color-scheme: dark` (guarded by `:not([data-theme=\"light\"])`) and `[data-theme=\"dark\"]`.",
-      "**Do** keep corners between 2px and 4px; 6px only for chat bubbles.",
-      "**Do** honour `prefers-reduced-motion`; motion is limited to short fades, slide-ins and the running pulse."
+      "Do name every warning level in words with its icon (Named Level Rule); colour only reinforces it.",
+      "Do place every correlation on the 3×3 impact matrix using the engine's status for how sure and the worst linked severity for how bad.",
+      "Do keep blue for \"seen while attacking\", violet for \"found in the code\" and navy for \"both checks agree\".",
+      "Do lead with the plain-language name and follow with the technical name at 0.8em, weight 500, `ink-2`.",
+      "Do put commands, traffic and proof on the code-navy surface in Atkinson Hyperlegible Mono, in both themes.",
+      "Do keep the plain tabs first and the technical tabs behind the labelled divider, one click away.",
+      "Do honour Light / Dark / Auto: define every colour as a token and redefine it in both dark blocks."
     ],
     "donts": [
-      "**Don't** convey state by colour alone: no coloured dots, bars or row tints without a word beside them.",
-      "**Don't** use coloured side-stripes (a thick left or right border) as an accent on cards, rows, alerts or list items. Full-width structural rules (the band rule atop the requisition strip, under table headers) and the band edge of full-height overlay panels are the only heavy borders.",
-      "**Don't** use text glyphs or emoji as icons; draw icons from the SVG set.",
-      "**Don't** nest cards in cards; a sheet's sections are rules and header bars, never raised boxes inside raised boxes.",
-      "**Don't** use glassmorphism, neon on black, gradients, or bracketed hacker or sci-fi styling.",
-      "**Don't** colour status with lab teal; teal is structure and action only."
+      "Don't use a solid red, amber or yellow fill for anything that is not a warning level.",
+      "Don't use green for anything but \"no warnings\" or a cleanly finished step; trust lines stay neutral.",
+      "Don't lead a scan with KPI tiles over a severity donut; the warning level and matrix come first.",
+      "Don't bring back the lab-report form (teal band, FLAG stamps, result sheets) of the retired world.",
+      "Don't add uppercase tracked labels or eyebrows above headings; labels are sentence case.",
+      "Don't introduce a second typeface or use mono for labels.",
+      "Don't hard-code colour literals in components; every colour is a `:root` token with dark-theme values."
     ]
   }
 }
