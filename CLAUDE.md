@@ -573,19 +573,26 @@ backend/
     running). Red = a serious problem both checks agree on. This is a PRESENTATION of the engine's
     output, not a new engine claim. App descriptions live in `targets.js::TARGETS` (facts from each
     app's docs + `eval/ground_truth/`; `known` = answer-key entries) because `GET /targets` returns
-    names only; add a target there when adding one to the lab. Tabs keep their URL keys
-    (`report`, `console`, `overview`, `correlation`, `traffic`, `findings`, `method`) but read
-    What to fix · Watch it work · Step by step · Full results | Technical: Cross-check · Network
-    traffic · Every finding · Commands. **Watch it work** (`watch.js::buildBeats`, pure + tested;
-    `components/Watch.jsx`) replays a finished check step by step, or follows a running one live,
-    built ONLY from the scan record (decision log or tool runs, findings, correlations) and ending
-    on the cross-check (findings → issues → confirmed). No invented score/rank. Step result lines
-    are rebuilt in the frontend from real finding counts (`plainSummary`) so the vocabulary stays
-    plain. A top-bar **Demo** link opens `frontend/public/flag-capture.html`, the author's scripted
-    "Flagrunner AI" animation, served as-is by Vite (own dark look, labelled "not a real scan result";
-    hard-coded content, no data). The design system is documented in DESIGN.md (+ `.impeccable/design.json`). Type:
-    Atkinson Hyperlegible Next/Mono (self-hosted, OFL). Still read/trigger only — no backend,
-    engine, tool or correlation change.
+    names only; add a target there when adding one to the lab. Scan-detail tabs (URL keys):
+    `flag` (**Watch the attack**, the DEFAULT) · `details` · `console` (Step by step) · `overview`
+    (Full results) | Technical: `correlation` (Cross-check) · `traffic` · `findings` · `method`
+    (Commands).
+  - **"Watch the attack" (Phase G, the default scan view):** the author's "Flagrunner" game
+    (`components/FlagRun.jsx` + pure `flagrun.js`) wired to the REAL scan record — not the scripted
+    sample. It reuses `watch.js::buildBeats` (the same real step list), so the AI drone runs the
+    real tools, its bubble shows the real finding counts, the caption shows the real AI narration
+    verbatim, the vault cracks as real findings land, and it **breaks open only at the real
+    cross-check moment a vuln is CONFIRMED** (the climax = the research contribution). The loot is
+    the real confirmed vulns (type + endpoint ↔ file:line). The fake scoreboard/rank/stars, the
+    combination lock and the shield are DELETED; the real numbers are findings → issues → confirmed
+    → not-confirmed(filtered) → time, all from the scan (`flagrun.js::runStats`, no invented value).
+    Seekable replay + live follow. The Security forecast report (verdict, matrix, "what we found",
+    fix cards) moved behind the **Details** tab, intact. The scripted sample still lives at the
+    top-bar **Demo** link (`frontend/public/flag-capture.html`, labelled "not a real scan result");
+    the real view carries no such label. This is a user-chosen exception to PRODUCT.md's
+    no-hacker-styling rule, for the watch view only. The design system is documented in DESIGN.md
+    (+ `.impeccable/design.json`). Type: Atkinson Hyperlegible Next/Mono (self-hosted, OFL). Still
+    read/trigger only — no backend, engine, tool or correlation change.
 - Enums are stored as strings with CHECK constraints (no native PG enums).
 - Migrations are hand-reviewed. Constraint names follow `app/db/base.py`'s convention.
   In migrations, wrap full constraint names in `op.f("ck_findings_x")`. Without it,
@@ -766,11 +773,18 @@ Gotchas:
   the lab-report look: Apps home with friendly target cards, a warning banner + 3×3 impact matrix
   (how sure × how bad) on every scan, plain-language tab names and step names, the live console
   as a step-by-step timeline, and "seen while attacking ↔ found in the code" evidence links on
-  each confirmed problem, plus a **Watch it work** replay of the real check. Frontend only
-  (`forecast.js`, `targets.js`, `watch.js`, `Home.jsx`, `Forecast.jsx`, `Watch.jsx` new); every
-  earlier tab and feature kept; vitest 33/33. DESIGN.md rewritten for the new system. Design
-  review: every material fix resolved except one left open by choice: the impeccable
-  concept-seed roll never ran (engine download stalls here); retry it next session.
+  each confirmed problem. Frontend only (`forecast.js`, `targets.js`, `watch.js`, `Home.jsx`,
+  `Forecast.jsx` new); every earlier tab and feature kept. DESIGN.md rewritten for the new system;
+  concept-seed roll run 2026-12-17 (seed:72470463b5735c38), confirming the shipped direction.
+- **Phase G (done): "Watch the attack" — the Flagrunner game on real data, now the default scan
+  view.** The author's drone-and-vault animation (`components/FlagRun.jsx` + pure, tested
+  `flagrun.js`) wired to the real scan record via `watch.js::buildBeats`: real tool steps, real AI
+  narration verbatim, the vault breaking open at the real confirm (cross-check) moment, loot = the
+  real confirmed vulns (endpoint ↔ file:line). Fake score/rank/lock/shield deleted; numbers are
+  findings → issues → confirmed → not-confirmed → time, all from the scan. Seekable replay + live
+  follow. The old `Watch.jsx` timeline is removed; the Security forecast report moved behind the
+  **Details** tab. Frontend only; vitest 39/39. User-chosen exception to the no-hacker-styling rule
+  (watch view only; recorded in PRODUCT.md).
 - **Phase 8c (done): held-out test on NodeGoat, code + rules FROZEN** (only config added).
   Raw results: `eval/results/2026-11-26_nodegoat_heldout_frozen.json` (`eval/run_eval.py`).
   - fixed 12m19s, 215 findings, 34.3k HTTP requests; ai 15m55s, 157 findings, 25.8k requests.

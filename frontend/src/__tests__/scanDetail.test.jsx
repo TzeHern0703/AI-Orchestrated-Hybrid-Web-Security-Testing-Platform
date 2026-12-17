@@ -47,16 +47,23 @@ function renderDetail(path = '/scans/x') {
 }
 const openTab = (name) => fireEvent.click(screen.getByRole('tab', { name }))
 
-test('report tab (the default) shows the verdict, the confirmed vuln and key numbers', async () => {
+test('the attack game is the default view', async () => {
   renderDetail()
-  // plain-language verdict + the one confirmed vulnerability as a card
-  expect(await screen.findByText(/an attacker could steal the entire database\. Fix before deploying\./i)).toBeDefined()
-  expect(screen.getByRole('heading', { name: /Database break-in.*SQL injection/ })).toBeDefined() // plain name first
-  expect(screen.getByText('What an attacker can do')).toBeDefined()
-  // the warning banner + header are always visible regardless of tab
-  expect(screen.getByText('Confirmed by both checks')).toBeDefined()
-  expect(screen.getAllByText('Red warning').length).toBeGreaterThan(0) // the forecast banner
+  // the game intro, not the report, is what opens
+  expect(await screen.findByRole('heading', { name: /Watch the AI capture the flag/i })).toBeDefined()
+  expect(screen.getByRole('button', { name: /^Play$/ })).toBeDefined()
+  expect(screen.getByRole('tab', { name: 'Watch the attack' }).getAttribute('aria-selected')).toBe('true')
+  // header is always visible regardless of tab
   expect(screen.getByText('took 8m 30s', { exact: false })).toBeDefined()
+})
+
+test('the plain-language report is still available on the Details tab', async () => {
+  renderDetail()
+  fireEvent.click(await screen.findByRole('tab', { name: 'Details' }))
+  expect(await screen.findByText(/an attacker could steal the entire database\. Fix before deploying\./i)).toBeDefined()
+  expect(screen.getByRole('heading', { name: /Database break-in.*SQL injection/ })).toBeDefined()
+  expect(screen.getAllByText('Red warning').length).toBeGreaterThan(0) // the forecast banner, now in Details
+  expect(screen.getByText('Confirmed by both checks')).toBeDefined()
 })
 
 test('the full results view is still available on its own tab', async () => {
@@ -75,14 +82,15 @@ test('correlation tab groups all three contributing tools + shows the rationale'
   expect(screen.getAllByText('bandit').length).toBeGreaterThan(0)
 })
 
-test('watch it work replays the real check and ends on the cross-check', async () => {
-  renderDetail('/scans/x?tab=watch')
-  fireEvent.click((await screen.findAllByRole('button', { name: /^Play$/ }))[0]) // the intro's Play
-  expect(await screen.findByText('Step 1 of 2')).toBeDefined()
-  expect(screen.getAllByText('Attack the website').length).toBeGreaterThan(0)
+test('the attack game replays the real check and ends on the confirmed cross-check', async () => {
+  renderDetail() // the game is the default tab
+  fireEvent.click(await screen.findByRole('button', { name: /^Play$/ })) // the intro's Play
+  expect(await screen.findByText('Attack the website')).toBeDefined() // step 1 = zap, from the real record
   fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-  expect(await screen.findByText(/Both sides agree on 1 problem/)).toBeDefined()
-  expect(screen.getAllByText('Found in the code').length).toBeGreaterThan(0) // the caught problem's evidence link
+  // the climax: the real confirmed vuln as loot, with the runtime <-> source evidence link
+  expect(await screen.findByText(/Database break-in/)).toBeDefined()
+  expect(screen.getByText('models/user_model.py:72')).toBeDefined() // the source side of the link
+  expect(screen.getByText('GET /users/v1/{username}')).toBeDefined() // the runtime side
 })
 
 test('live console shows the AI decision and the captured request count', async () => {

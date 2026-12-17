@@ -42,7 +42,7 @@ Terminology: finding, correlation, confirmed / blackbox_only / whitebox_only, br
 
 - Name in UI: SecPlat.
 - The author dislikes "AI-looking" UI: no glassmorphism, neon-on-black, or bracketed sci-fi/hacker styling. The design language should come from the subject's own world, not from a generic security-tool costume.
-- Exception, chosen by the author (2026-12-17): the standalone **Demo** page (`frontend/public/flag-capture.html`, the author's own "Flagrunner AI" animation) keeps its own dark game look. It is a scripted animation, labelled as not a real scan result, and lives outside the dashboard's design system.
+- Exception, chosen by the author (2026-12-17): the **"Flagrunner" game look** (dark, neon drone-and-vault) is allowed as the **scan "watch" experience**, overriding the no-hacker-styling rule there. It appears in two places: the standalone **Demo** page (`frontend/public/flag-capture.html`, scripted sample, labelled "not a real scan result") and the **"Watch the attack"** tab (`components/FlagRun.jsx`), which is now the **default view of a finished check** and is driven entirely by that check's real record (no invented score/rank/lock/shield). The Security forecast report (verdict, impact matrix, fixes) remains, one click away, on the **Details** tab. The rest of the dashboard keeps the Security forecast design system.
 
 ## Evidence on Hand
 
