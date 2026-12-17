@@ -42,6 +42,7 @@ Terminology: finding, correlation, confirmed / blackbox_only / whitebox_only, br
 
 - Name in UI: SecPlat.
 - The author dislikes "AI-looking" UI: no glassmorphism, neon-on-black, or bracketed sci-fi/hacker styling. The design language should come from the subject's own world, not from a generic security-tool costume.
+- Exception, chosen by the author (2026-12-17): the standalone **Demo** page (`frontend/public/flag-capture.html`, the author's own "Flagrunner AI" animation) keeps its own dark game look. It is a scripted animation, labelled as not a real scan result, and lives outside the dashboard's design system.
 
 ## Evidence on Hand
 

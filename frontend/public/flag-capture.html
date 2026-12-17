@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flagrunner AI · Vault 07</title>
+<style>
+:root{
+  color-scheme: dark;
+  --page:#07090d; --panel:#0e131a; --stage:#0a0f15; --raise:#121924;
+  --line:#243040; --line2:#33445a; --ink:#e6edf5; --muted:#7f8c9c; --faint:#4a5868;
+  --accent:#2dd4e6; --on-accent:#03161b; --accent-soft:#0d2a30;
+  --green:#34d399; --green-soft:#0d2a20; --amber:#fbbf24; --amber-soft:#2b2210;
+  --red:#f87171; --red-soft:#2d1416; --gold:#f5c542; --gold-soft:#2b2410; --blue:#60a5fa; --gray:#94a3b8;
+  --face:#17202b; --face2:#111923; --face3:#1d2836; --edge:#4b5d74;
+  --hull:#1f2938; --visor:#04080d; --eye:#2de2f0; --grid:#16212d;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --s:150px;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    color-scheme: light;
+    --page:#e8ecf1; --panel:#f8fafc; --stage:#eef2f6; --raise:#ffffff;
+    --line:#d3dbe4; --line2:#b7c3d0; --ink:#0f172a; --muted:#566476; --faint:#9aa7b6;
+    --accent:#0891b2; --on-accent:#ffffff; --accent-soft:#dff3f8;
+    --green:#059669; --green-soft:#ddf3ea; --amber:#d97706; --amber-soft:#fbefdc;
+    --red:#dc2626; --red-soft:#fbe5e5; --gold:#c58a00; --gold-soft:#f8efd6; --blue:#2563eb; --gray:#64748b;
+    --face:#ffffff; --face2:#e6ecf2; --face3:#f2f5f8; --edge:#8597ab;
+    --hull:#ffffff; --visor:#0f172a; --eye:#22d3ee; --grid:#d4dce5;
+  }
+}
+:root[data-theme="light"]{
+  color-scheme: light;
+  --page:#e8ecf1; --panel:#f8fafc; --stage:#eef2f6; --raise:#ffffff;
+  --line:#d3dbe4; --line2:#b7c3d0; --ink:#0f172a; --muted:#566476; --faint:#9aa7b6;
+  --accent:#0891b2; --on-accent:#ffffff; --accent-soft:#dff3f8;
+  --green:#059669; --green-soft:#ddf3ea; --amber:#d97706; --amber-soft:#fbefdc;
+  --red:#dc2626; --red-soft:#fbe5e5; --gold:#c58a00; --gold-soft:#f8efd6; --blue:#2563eb; --gray:#64748b;
+  --face:#ffffff; --face2:#e6ecf2; --face3:#f2f5f8; --edge:#8597ab;
+  --hull:#ffffff; --visor:#0f172a; --eye:#22d3ee; --grid:#d4dce5;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:22px 14px; background:var(--page); color:var(--ink); font:14px/1.45 var(--sans); -webkit-font-smoothing:antialiased}
+button{font:inherit; color:inherit}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+.cap{font:600 10.5px var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--muted)}
+
+/* ================= Frame ================= */
+.screen{position:relative; width:min(860px,100%); background:var(--panel); border:1px solid var(--line2); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:12px}
+.screen::before,.screen::after{content:""; position:absolute; width:18px; height:18px; border:2px solid var(--accent); pointer-events:none}
+.screen::before{left:-1px; top:-1px; border-right:0; border-bottom:0; border-top-left-radius:14px}
+.screen::after{right:-1px; bottom:-1px; border-left:0; border-top:0; border-bottom-right-radius:14px}
+.screen.quake{animation:quake .55s}
+@keyframes quake{10%{transform:translate(-5px,2px)}25%{transform:translate(5px,-2px)}40%{transform:translate(-4px,2px)}55%{transform:translate(3px,-1px)}70%{transform:translate(-2px,1px)}}
+
+/* ================= HUD ================= */
+.hud{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; row-gap:8px; padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:var(--stage); font-family:var(--mono)}
+.hud-l{display:flex; align-items:center; gap:12px; font:700 12.5px var(--mono); letter-spacing:.1em; white-space:nowrap}
+.live{display:inline-flex; align-items:center; gap:6px; font-size:10.5px; padding:2px 8px; border:1px solid var(--red); color:var(--red); border-radius:999px}
+.live i{width:6px; height:6px; border-radius:50%; background:var(--red); animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:.1}}
+.status{display:inline-flex; align-items:center; gap:7px; padding:3px 10px; border-radius:6px; font:700 11px var(--mono); letter-spacing:.12em; background:var(--accent-soft); color:var(--accent); transition:background-color .2s, color .2s}
+.status i{width:6px; height:6px; border-radius:50%; background:currentColor; animation:blink .7s steps(1) infinite}
+.status[data-k="red"]{background:var(--red-soft); color:var(--red)}
+.status[data-k="green"]{background:var(--green-soft); color:var(--green)}
+.status[data-k="gold"]{background:var(--gold-soft); color:var(--gold)}
+.status[data-k="idle"]{background:var(--raise); color:var(--muted)}
+.hud-r{display:flex; align-items:baseline; gap:16px}
+.hud-r .lbl{font-size:10.5px; letter-spacing:.14em; color:var(--muted); margin-right:6px}
+.timer{font-size:13px; color:var(--muted)}
+.score{display:inline-block; font-size:24px; font-weight:700; letter-spacing:.06em; color:var(--ink)}
+.score.bump{animation:bump .3s}
+@keyframes bump{40%{transform:scale(1.15); color:var(--accent)}}
+
+/* ================= Stepper ================= */
+.steps{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; padding:2px 4px}
+.step{position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; text-align:center; min-width:0}
+.step::before{content:""; position:absolute; top:13px; left:calc(-50% + 16px); right:calc(50% + 16px); height:2px; background:var(--line); transition:background-color .3s}
+.step:first-child::before{display:none}
+.step.done::before,.step.now::before{background:var(--accent)}
+.sdot{position:relative; z-index:1; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font:700 11px var(--mono); border:2px solid var(--line2); color:var(--muted); background:var(--panel); transition:all .25s}
+.step.now .sdot{border-color:var(--accent); background:var(--accent); color:var(--on-accent); animation:ring 1.2s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 var(--accent-soft)}100%{box-shadow:0 0 0 8px transparent}}
+.step.done .sdot{border-color:var(--accent); color:var(--accent)}
+.step.done .sdot b{display:none}
+.step.done .sdot::after{content:""; width:5px; height:10px; border:solid var(--accent); border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg)}
+.sname{font:700 11px var(--mono); letter-spacing:.1em; color:var(--muted)}
+.ssub{font-size:11.5px; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.step.now .sname{color:var(--ink)} .step.now .ssub{color:var(--muted)}
+.step.done .sname{color:var(--accent)}
+
+/* ================= Defense bar ================= */
+.defense{font-family:var(--mono)}
+.def-top{display:flex; justify-content:space-between; gap:10px; font-size:11px; font-weight:700; letter-spacing:.12em; margin-bottom:6px; color:var(--muted)}
+.def-top b{color:var(--ink)}
+.def-top .danger{color:var(--red)}
+.bar{position:relative; height:14px; border:1px solid var(--line2); border-radius:4px; background:var(--stage); overflow:hidden}
+.bar .ghost,.bar .fill{position:absolute; left:0; top:0; bottom:0; width:100%}
+.bar .ghost{background:var(--red-soft); transition:width .6s ease .35s}
+.bar .fill{background:var(--green); transition:width .4s cubic-bezier(.3,1.3,.5,1), background-color .25s}
+.bar .fill.amber{background:var(--amber)} .bar .fill.red{background:var(--red)}
+.bar .sfill{position:absolute; left:0; top:0; height:40%; width:0; background:var(--blue); transition:width .35s}
+.ticks{position:absolute; inset:0; display:flex}
+.ticks span{flex:1; border-right:2px solid var(--panel)} .ticks span:last-child{border:0}
+.bar.hit{animation:barHit .3s}
+@keyframes barHit{25%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+
+/* ================= Stage ================= */
+.stage{position:relative; height:470px; border:1px solid var(--line); border-radius:10px; background:var(--stage); overflow:hidden}
+.sky-label{position:absolute; left:14px; top:12px; z-index:2}
+.br{position:absolute; width:14px; height:14px; border:1.5px solid var(--line2); z-index:2}
+.br.tl{left:8px; top:8px; border-right:0; border-bottom:0} .br.tr{right:8px; top:8px; border-left:0; border-bottom:0}
+.horizon{position:absolute; left:0; right:0; top:58%; height:1px; background:var(--line2)}
+.floor{position:absolute; left:-60%; right:-60%; top:58%; height:80%; transform-origin:50% 0; transform:perspective(520px) rotateX(70deg); overflow:hidden}
+.floor svg{position:absolute; left:0; top:-48px; width:100%; height:calc(100% + 48px); animation:gridmove 1.8s linear infinite}
+@keyframes gridmove{to{transform:translateY(48px)}}
+.floor path{fill:none; stroke:var(--grid); stroke-width:1.5}
+
+.arena{position:absolute; left:0; right:0; top:0; bottom:82px; display:flex; align-items:center; justify-content:center; gap:70px; transition:right .55s cubic-bezier(.3,1.15,.5,1), opacity .4s, transform .4s}
+.arena.side{right:262px}
+.arena.gone{opacity:0; transform:scale(.92)}
+.arena.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translate(-5px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,1px)}}
+
+/* AI drone */
+.drone-wrap{position:relative; margin-top:-10px; animation:hover 2.2s ease-in-out infinite}
+@keyframes hover{50%{transform:translateY(-8px)}}
+.drone-fly{transition:transform .9s cubic-bezier(.2,1,.3,1)}
+.drone-fly.off{transform:translateX(-420px)}
+.drone{width:140px; height:118px; display:block; overflow:visible}
+.drone.recoil{animation:recoil .3s}
+@keyframes recoil{30%{transform:translateX(-10px) rotate(-3deg)}}
+.drone.charge{animation:charge .1s linear infinite}
+@keyframes charge{50%{transform:translate(1px,-1px)}}
+.drone.cheer{animation:cheer .5s cubic-bezier(.3,1.6,.5,1) 3}
+@keyframes cheer{40%{transform:translateY(-22px) rotate(-6deg)}}
+.hull{fill:var(--hull); stroke:var(--edge); stroke-width:2}
+.visor{fill:var(--visor)}
+.eyes *{fill:var(--eye)}
+.eyes .st{fill:none; stroke:var(--eye); stroke-width:3.5; stroke-linecap:round}
+.eyes > g{display:none}
+.drone[data-mood="normal"] .e-normal,.drone[data-mood="scan"] .e-scan,.drone[data-mood="think"] .e-think,
+.drone[data-mood="happy"] .e-happy,.drone[data-mood="sad"] .e-sad,.drone[data-mood="focus"] .e-focus{display:inline}
+.e-scan rect{animation:scanEye 1s ease-in-out infinite alternate}
+@keyframes scanEye{to{transform:translateX(34px)}}
+.e-think circle{animation:blink .9s steps(1) infinite}
+.e-think circle:nth-child(2){animation-delay:.3s} .e-think circle:nth-child(3){animation-delay:.6s}
+.ant{stroke:var(--edge); stroke-width:2}
+.ant-tip{fill:var(--accent); animation:blink 1.2s steps(1) infinite}
+.emit{fill:var(--accent)}
+.thrust path{stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; animation:thrust .15s steps(2) infinite}
+@keyframes thrust{50%{opacity:.35}}
+.tagline{position:absolute; left:50%; bottom:-30px; transform:translateX(-50%); white-space:nowrap; font:700 10px var(--mono); letter-spacing:.14em; color:var(--accent); border:1px solid var(--accent); border-radius:4px; padding:2px 7px; background:var(--stage)}
+
+.bubble{
+  position:absolute; left:58%; bottom:calc(100% + 6px); z-index:4; min-width:150px; max-width:230px; padding:8px 11px; border-radius:10px 10px 10px 2px;
+  background:var(--raise); border:1px solid var(--accent); font-size:13px; font-weight:600; line-height:1.35;
+  opacity:0; transform:translateY(6px) scale(.9); transform-origin:0 100%; transition:opacity .2s, transform .25s cubic-bezier(.3,1.6,.5,1);
+}
+.bubble.show{opacity:1; transform:none}
+.bubble .who{display:block; font:700 9.5px var(--mono); letter-spacing:.14em; color:var(--accent); margin-bottom:2px}
+
+/* vault */
+.vault{position:relative; width:var(--s); height:var(--s)}
+.vault-shadow{position:absolute; left:50%; bottom:-64px; width:150px; height:16px; margin-left:-75px; border-radius:50%; background:var(--ink); opacity:.1; transition:opacity .5s}
+.arena.boomed .vault-shadow{opacity:0}
+.scene{position:absolute; inset:0; perspective:900px}
+.world{position:absolute; inset:0; transform-style:preserve-3d; transform:rotateX(-20deg)}
+.spinner{position:absolute; inset:0; transform-style:preserve-3d; animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotateY(360deg)}}
+.cube{position:absolute; inset:0; transform-style:preserve-3d}
+.cube.jolt{animation:jolt .3s}
+@keyframes jolt{20%{transform:translate3d(8px,-3px,0) scale(.94)}50%{transform:translate3d(-5px,2px,0) scale(1.03)}}
+.face{
+  position:absolute; inset:0; border:1.5px solid var(--edge); border-radius:6px; background:var(--fc);
+  --push:0px; --tw:0deg; --tx:0deg;
+  transform:var(--base) translateZ(calc(var(--s) / 2 + var(--push))) rotateZ(var(--tw)) rotateX(var(--tx));
+  transition:transform 1s cubic-bezier(.12,.75,.3,1), opacity .75s ease .25s;
+}
+.f-front{--base:rotateY(0deg); --fc:var(--face)} .f-back{--base:rotateY(180deg); --fc:var(--face)}
+.f-right{--base:rotateY(90deg); --fc:var(--face2)} .f-left{--base:rotateY(-90deg); --fc:var(--face2)}
+.f-top{--base:rotateX(90deg); --fc:var(--face3)} .f-bottom{--base:rotateX(-90deg); --fc:var(--face3)}
+.reset .face,.reset .sp,.reset .cracks path{transition:none !important}
+.panel-l{position:absolute; inset:12px; border:1px solid var(--line2); border-radius:4px}
+.panel-l::before,.panel-l::after{content:""; position:absolute; left:0; right:0; height:1px; background:var(--line2)}
+.panel-l::before{top:33%} .panel-l::after{top:66%}
+.deco{position:absolute; inset:0; display:grid; place-items:center}
+.deco svg{width:50%; height:50%}
+.wp{position:absolute; width:18px; height:18px; margin:-9px; border-radius:50%; border:2px solid var(--accent); transform:scale(0); transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.wp::after{content:""; position:absolute; left:50%; top:50%; width:4px; height:4px; margin:-2px; border-radius:50%; background:var(--accent)}
+.cube.scanned .wp{transform:scale(1)}
+.cube.scanned .wp:nth-of-type(2){transition-delay:.15s} .cube.scanned .wp:nth-of-type(3){transition-delay:.3s}
+.cracks{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.cracks path{fill:none; stroke:var(--red); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:100; stroke-dashoffset:100; transition:stroke-dashoffset .3s ease-out}
+.cube.h1 .c1,.cube.h2 .c2,.cube.h3 .c3,.cube.h4 .c4{stroke-dashoffset:0}
+.cube.flash .face{animation:faceFlash .3s steps(1)}
+@keyframes faceFlash{0%{background:var(--accent)}45%{background:var(--fc)}}
+.cube.critical .face{animation:crit .14s steps(1) infinite}
+@keyframes crit{0%{background:var(--red-soft); border-color:var(--red)}50%{background:var(--fc)}}
+
+/* shield cage */
+.shield-wrap{position:absolute; inset:0; transform-style:preserve-3d; transform:scale3d(.01,.01,.01); visibility:hidden; transition:transform .5s cubic-bezier(.3,1.5,.5,1), visibility 0s .5s}
+.shield-wrap.up{transform:scale3d(1,1,1); visibility:visible; transition:transform .5s cubic-bezier(.3,1.5,.5,1), visibility 0s}
+.shield{position:absolute; inset:0; transform-style:preserve-3d; animation:spinRev 5s linear infinite; --R:calc(var(--s) * .82)}
+@keyframes spinRev{to{transform:rotateY(-360deg)}}
+.sp{
+  position:absolute; left:50%; top:50%; width:calc(var(--R) * .84); height:18px; margin-top:-9px; margin-left:calc(var(--R) * -.42);
+  border:1.5px solid var(--blue); background:var(--panel); opacity:.85;
+  --push:0px; --tw:0deg; --tx:0deg;
+  transform:translateY(var(--y)) rotateY(var(--a)) translateZ(calc(var(--R) + var(--push))) rotateZ(var(--tw)) rotateX(var(--tx));
+  transition:transform .9s cubic-bezier(.12,.75,.3,1), opacity .6s ease .2s;
+}
+.shield.flicker .sp{animation:flick .3s steps(2)}
+@keyframes flick{50%{opacity:.1}}
+
+/* flag token */
+.token-wrap{position:absolute; left:50%; top:50%; width:64px; height:64px; margin:-32px; transform-style:preserve-3d; transform:translateY(0) scale3d(.01,.01,.01); visibility:hidden; transition:transform .8s cubic-bezier(.3,1.5,.5,1), visibility 0s .8s}
+.token-wrap.up{transform:translateY(-12px) scale3d(1,1,1); visibility:visible; transition:transform .8s cubic-bezier(.3,1.5,.5,1), visibility 0s}
+.token{position:absolute; inset:0; transform-style:preserve-3d; animation:spin 2.4s linear infinite}
+.tk{position:absolute; inset:0; border:2px solid var(--gold); border-radius:12px; background:var(--gold-soft); display:grid; place-items:center; backface-visibility:hidden}
+.tk.b{transform:rotateY(180deg)}
+.tk svg{width:30px; height:30px}
+
+/* ================= FX ================= */
+.fx{position:absolute; inset:0; pointer-events:none; z-index:3}
+.probe{position:absolute; height:3px; margin-top:-1.5px; background:var(--accent); border-radius:2px; transform-origin:0 50%; animation:probe .5s ease-out forwards}
+.probe.big{height:7px; margin-top:-3.5px}
+@keyframes probe{0%{transform:rotate(var(--a)) scaleX(0)}30%{transform:rotate(var(--a)) scaleX(1)}70%{opacity:1}100%{transform:rotate(var(--a)) scaleX(1) scaleY(.2); opacity:0}}
+.ring{position:absolute; width:40px; height:40px; margin:-20px; border-radius:50%; border:2px solid var(--accent); animation:ringOut .55s ease-out forwards}
+.ring.red{border-color:var(--red); border-width:3px; width:70px; height:70px; margin:-35px}
+.ring.big{width:90px; height:90px; margin:-45px; border-width:3px}
+@keyframes ringOut{0%{transform:scale(.3); opacity:1}100%{transform:scale(2.2); opacity:0}}
+.spark{position:absolute; width:96px; height:96px; margin:-48px; animation:spark .4s ease-out forwards}
+.spark.big{width:150px; height:150px; margin:-75px}
+.spark svg{width:100%; height:100%; overflow:visible}
+.spark polygon{fill:var(--accent); stroke:var(--panel); stroke-width:3; stroke-linejoin:round}
+.spark polygon.core{fill:var(--panel)}
+@keyframes spark{0%{transform:scale(.2) rotate(0); opacity:1}60%{transform:scale(1.05) rotate(20deg); opacity:1}100%{transform:scale(1.2) rotate(30deg); opacity:0}}
+.chip{position:absolute; white-space:nowrap; transform:translate(-50%,-50%); font:700 12.5px var(--mono); padding:3px 9px; border-radius:6px; animation:floatUp 1.2s cubic-bezier(.2,.8,.3,1) forwards}
+.chip.pts{background:var(--accent); color:var(--on-accent)}
+.chip.dmg{background:var(--red); color:#fff}
+.chip.ok{background:var(--green); color:#fff}
+.chip.no{background:var(--red-soft); color:var(--red); border:1px solid var(--red)}
+.chip.info{background:var(--raise); color:var(--ink); border:1px solid var(--line2)}
+@keyframes floatUp{0%{transform:translate(-50%,-50%) scale(.6); opacity:0}18%{transform:translate(-50%,-85%) scale(1.08); opacity:1}75%{opacity:1}100%{transform:translate(-50%,-200%); opacity:0}}
+.scanbox{position:absolute; border:1px dashed var(--accent); border-radius:6px; animation:fadeio 2.6s forwards}
+.scanbox i{position:absolute; left:-10px; right:-10px; height:2px; background:var(--accent); top:0; animation:sweep 1.2s ease-in-out 2 alternate}
+.scanbox b{position:absolute; left:-10px; right:-10px; top:0; height:26px; background:var(--accent); opacity:.1; animation:sweep 1.2s ease-in-out 2 alternate}
+@keyframes sweep{to{top:100%}}
+@keyframes fadeio{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
+.cone{position:absolute; left:0; top:0; overflow:visible; animation:fadeio 2.6s forwards}
+.cone polygon{fill:var(--accent); opacity:.09}
+.cone line{stroke:var(--accent); stroke-width:1; stroke-dasharray:4 4; opacity:.6}
+.whiteout{position:absolute; inset:0; background:var(--ink); animation:whiteout .35s ease-out forwards}
+@keyframes whiteout{0%{opacity:.5}100%{opacity:0}}
+.deb{position:absolute; border:1.5px solid var(--edge); animation:deb 1s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes deb{70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)); opacity:0}}
+
+/* ================= Side panels (ideas / verify) ================= */
+.side-panel{
+  position:absolute; right:14px; top:calc((100% - 82px) / 2); width:240px; z-index:4; padding:12px; border-radius:10px;
+  background:var(--raise); border:1px solid var(--line2); transform:translate(130%,-50%); transition:transform .5s cubic-bezier(.3,1.2,.5,1);
+}
+.side-panel.show{transform:translate(0,-50%)}
+.sp-h{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px}
+.sp-h span:last-child{font-size:11px; color:var(--faint)}
+.idea{border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-top:8px; opacity:0; transform:translateX(16px); transition:opacity .3s, transform .35s cubic-bezier(.3,1.5,.5,1), border-color .2s, background-color .2s}
+.idea.in{opacity:1; transform:none}
+.i-top{display:flex; align-items:center; gap:8px}
+.i-l{width:20px; height:20px; border-radius:5px; display:grid; place-items:center; font:700 11px var(--mono); background:var(--stage); border:1px solid var(--line2); flex:none}
+.i-n{font-weight:650; font-size:13px; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.i-s{font:700 9.5px var(--mono); letter-spacing:.1em; color:var(--faint); white-space:nowrap}
+.i-d{font-size:11.5px; color:var(--muted); margin:3px 0 6px 28px; line-height:1.3}
+.i-bar{display:flex; align-items:center; gap:8px; margin-left:28px}
+.i-bar span{flex:1; height:4px; border-radius:2px; background:var(--line); overflow:hidden}
+.i-bar span i{display:block; height:100%; width:0; background:var(--accent); transition:width .8s cubic-bezier(.3,1,.4,1)}
+.i-bar b{font:700 11px var(--mono); color:var(--muted); width:32px; text-align:right}
+.idea.testing{border-color:var(--accent); background:var(--accent-soft)}
+.idea.testing .i-s{color:var(--accent); animation:blink .6s steps(1) infinite}
+.idea.fail{border-color:var(--red); background:var(--red-soft)}
+.idea.fail .i-s{color:var(--red)} .idea.fail .i-n{text-decoration:line-through; color:var(--red)} .idea.fail .i-bar i{background:var(--red)}
+.idea.ok{border-color:var(--green); background:var(--green-soft)}
+.idea.ok .i-s{color:var(--green)} .idea.ok .i-bar i{background:var(--green)}
+.idea.skip{opacity:.45}
+
+.token-line{font:600 13px var(--mono); padding:8px 10px; border-radius:8px; background:var(--gold-soft); color:var(--gold); border:1px solid var(--gold); text-align:center; margin-bottom:6px}
+.check{display:grid; grid-template-columns:22px minmax(0,1fr); gap:8px; align-items:start; padding:7px 0; border-top:1px solid var(--line); opacity:.4; transition:opacity .25s}
+.check:first-of-type{border-top:0}
+.check.run,.check.done{opacity:1}
+.check .ck{width:18px; height:18px; border-radius:50%; border:2px solid var(--line2); position:relative; margin-top:1px}
+.check.run .ck{border-color:var(--accent-soft); border-top-color:var(--accent); animation:rot .7s linear infinite}
+.check.done .ck{background:var(--green); border-color:var(--green)}
+.check.done .ck::after{content:""; position:absolute; left:5px; top:2px; width:4px; height:8px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg)}
+@keyframes rot{to{transform:rotate(360deg)}}
+.check b{display:block; font-size:12.5px} .check span{font-size:11.5px; color:var(--muted)}
+
+/* code panel */
+.code{position:absolute; left:50%; bottom:92px; z-index:4; padding:10px 12px; border-radius:10px; background:var(--raise); border:1px solid var(--blue); transform:translate(-50%,160%); opacity:0; transition:transform .45s cubic-bezier(.3,1.4,.5,1), opacity .3s, border-color .2s}
+.code.show{transform:translate(-50%,0); opacity:1}
+.code.solved{border-color:var(--green)}
+.code-top{display:flex; justify-content:space-between; gap:14px; margin-bottom:8px}
+#codeStatus{color:var(--blue)} .code.solved #codeStatus{color:var(--green)}
+.reels{display:flex; gap:8px; justify-content:center}
+.reel{--rh:46px; width:42px; height:calc(var(--rh) + 2px); border:1px solid var(--line2); border-radius:6px; overflow:hidden; background:var(--stage); transition:background-color .2s, color .2s, border-color .2s}
+.strip .dg{height:var(--rh); line-height:var(--rh); text-align:center; font:700 26px var(--mono)}
+.strip.spinning{animation:roll .2s linear infinite}
+@keyframes roll{to{transform:translateY(calc(var(--rh) * -10))}}
+.reel.locked{background:var(--green); border-color:var(--green); color:#fff; animation:bump .3s}
+
+/* ================= Big overlays ================= */
+.banner{position:absolute; left:0; right:0; top:28%; text-align:center; z-index:6; pointer-events:none; opacity:0}
+.banner span{display:inline-block; padding:6px 18px; border:1px solid var(--accent); border-radius:8px; background:var(--raise); font:700 22px var(--mono); letter-spacing:.16em; color:var(--accent)}
+.banner.show{animation:bannerPop 1.4s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes bannerPop{0%{opacity:0; transform:scale(.6)}18%{opacity:1; transform:scale(1.05)}28%{transform:scale(1)}82%{opacity:1}100%{opacity:0}}
+.zoom{position:absolute; left:0; right:0; top:0; bottom:82px; display:grid; place-items:center; perspective:700px; pointer-events:none; z-index:7}
+.zoom span{display:block; font:800 clamp(34px,8.5vw,72px)/1 var(--sans); letter-spacing:.02em; white-space:nowrap; color:var(--ink); -webkit-text-stroke:1.5px var(--accent); opacity:0; transform:translateZ(-1500px)}
+.zoom span em{font-style:normal; color:var(--accent)}
+.zoom.show span{animation:zin .75s cubic-bezier(.15,1.35,.35,1) forwards}
+.zoom.show.out span{animation:zout .45s cubic-bezier(.5,0,.9,.4) forwards}
+@keyframes zin{0%{opacity:0; transform:translateZ(-1500px) rotateX(30deg)}30%{opacity:1}100%{opacity:1; transform:none}}
+@keyframes zout{0%{opacity:1; transform:none}100%{opacity:0; transform:translateZ(520px)}}
+
+.rewards{position:absolute; left:0; right:0; top:0; bottom:82px; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; opacity:0; pointer-events:none; transition:opacity .3s}
+.rewards.show{opacity:1}
+.cards{display:grid; grid-template-columns:repeat(3,minmax(0,184px)); gap:12px; padding:0 16px; width:100%; justify-content:center; perspective:900px}
+.card{position:relative; padding:16px 12px 12px; border-radius:10px; background:var(--raise); border:1px solid var(--line2); display:flex; flex-direction:column; align-items:center; gap:7px; text-align:center; overflow:hidden; opacity:0; transform:translateY(40px) rotateX(55deg) scale(.7)}
+.card::before{content:""; position:absolute; left:0; right:0; top:0; height:3px; background:var(--rar)}
+.card.legendary{--rar:var(--gold); border-color:var(--gold)} .card.rare{--rar:var(--blue)} .card.common{--rar:var(--gray)}
+.card.in{animation:cardIn .55s cubic-bezier(.2,1.45,.4,1) forwards}
+@keyframes cardIn{to{opacity:1; transform:none}}
+.card .ic{width:48px; height:48px; border-radius:12px; display:grid; place-items:center; background:var(--stage); border:1px solid var(--line)}
+.card.legendary .ic{background:var(--gold-soft); border-color:var(--gold)}
+.card .ic svg{width:26px; height:26px}
+.tag{font:700 9.5px var(--mono); letter-spacing:.14em; padding:2px 7px; border-radius:4px; background:var(--rar); color:#fff}
+.legendary .tag{color:#1b1500}
+.card .nm{font-weight:700; font-size:13.5px}
+.card .ds{font-size:11.5px; color:var(--muted); line-height:1.3}
+.card .pt{font:700 12px var(--mono); color:var(--accent)}
+.flagline{display:flex; align-items:center; gap:10px; padding:8px 16px 8px 10px; border-radius:999px; background:var(--green); color:#fff; font:700 13px var(--mono); letter-spacing:.14em; opacity:0; transform:scale(.4)}
+.flagline svg{width:22px; height:22px}
+.flagline.in{animation:popIn .5s cubic-bezier(.2,1.7,.4,1) forwards}
+@keyframes popIn{to{opacity:1; transform:none}}
+
+/* caption / narrator */
+.caption{position:absolute; left:12px; right:12px; bottom:12px; z-index:5; min-height:58px; display:flex; align-items:center; gap:12px; padding:8px 14px; border-radius:10px; background:var(--raise); border:1px solid var(--line2)}
+.cap-tag{flex:none; font:700 10.5px var(--mono); letter-spacing:.12em; padding:4px 8px; border-radius:5px; background:var(--accent); color:var(--on-accent); white-space:nowrap}
+.cap-tag[data-k="red"]{background:var(--red); color:#fff} .cap-tag[data-k="green"]{background:var(--green); color:#fff}
+.cap-tag[data-k="gold"]{background:var(--gold); color:#1b1500} .cap-tag[data-k="blue"]{background:var(--blue); color:#fff}
+.cap-body{min-width:0}
+.cap-title{font-weight:700; font-size:13.5px}
+.cap-text{font-size:13px; color:var(--muted); line-height:1.35}
+
+/* ================= Victory ================= */
+.victory{position:absolute; inset:10px; z-index:10; overflow:hidden; border-radius:10px; background:var(--raise); border:1px solid var(--accent); display:flex; align-items:center; justify-content:center; gap:34px; padding:18px; visibility:hidden; opacity:0; transform:perspective(1200px) rotateY(-90deg); backface-visibility:hidden}
+.victory.show{visibility:visible; animation:flipIn .9s cubic-bezier(.2,.9,.25,1) forwards}
+@keyframes flipIn{0%{opacity:0; transform:perspective(1200px) rotateY(-90deg)}15%{opacity:1}65%{transform:perspective(1200px) rotateY(12deg)}85%{transform:perspective(1200px) rotateY(-4deg)}100%{opacity:1; transform:perspective(1200px) rotateY(0)}}
+.orbits{position:absolute; left:50%; top:50%; width:760px; height:760px; margin:-380px; pointer-events:none}
+.orbits circle{fill:none; stroke:var(--line); stroke-width:1.2}
+.orbits .o1{stroke-dasharray:4 10; animation:spinr 40s linear infinite; transform-origin:center}
+.orbits .o2{stroke-dasharray:2 14; animation:spinr 26s linear infinite reverse; transform-origin:center}
+@keyframes spinr{to{transform:rotate(360deg)}}
+.victory > *:not(.orbits){position:relative; z-index:1}
+.v-left{display:flex; flex-direction:column; align-items:center; gap:10px}
+.v-title{margin:0; font-size:40px; font-weight:800; letter-spacing:-.01em; line-height:1}
+.stars{display:flex; align-items:flex-end; gap:6px; height:80px}
+.star{width:52px; height:52px; transform:scale(0) rotate(-45deg); overflow:visible}
+.star:nth-child(2){width:72px; height:72px; margin-bottom:8px}
+.star polygon{fill:var(--gold); stroke:var(--raise); stroke-width:4; stroke-linejoin:round}
+.star.in{animation:starPop .5s cubic-bezier(.2,1.8,.4,1) forwards}
+@keyframes starPop{to{transform:scale(1) rotate(0)}}
+.v-row{display:flex; gap:10px}
+.v-row.thud{animation:shake .3s}
+.v-box{border:1px solid var(--line2); border-radius:10px; padding:7px 16px 9px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--stage); font-family:var(--mono)}
+.v-box .l{font-size:9.5px; letter-spacing:.14em; color:var(--muted); font-weight:700}
+.v-box .big{font-size:30px; font-weight:700; letter-spacing:.04em; font-variant-numeric:tabular-nums}
+.rank{margin-top:2px; width:46px; height:46px; display:grid; place-items:center; border-radius:8px; background:var(--accent); color:var(--on-accent); font:800 30px var(--mono); opacity:0; transform:scale(2.6) rotate(-14deg)}
+.rank.in{animation:stamp .45s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes stamp{to{opacity:1; transform:scale(1) rotate(-6deg)}}
+.v-right{width:260px; display:flex; flex-direction:column; gap:12px}
+.tally{border:1px solid var(--line2); border-radius:10px; padding:6px 12px; background:var(--stage); font:600 12px var(--mono)}
+.trow{display:flex; justify-content:space-between; gap:12px; padding:5px 0; border-bottom:1px dashed var(--line); opacity:0; transform:translateX(14px); transition:opacity .2s, transform .3s cubic-bezier(.3,1.6,.5,1)}
+.trow:last-child{border:0}
+.trow.in{opacity:1; transform:none}
+.trow .k{color:var(--muted); letter-spacing:.08em}
+.trow .v .up{color:var(--green)}
+.v-actions{opacity:0; transform:translateY(8px); transition:opacity .3s, transform .3s}
+.victory.done .v-actions{opacity:1; transform:none}
+
+/* ================= Controls + legend ================= */
+.btn{height:38px; padding:0 20px; border-radius:9px; border:1px solid var(--accent); background:var(--accent); color:var(--on-accent); font-weight:700; cursor:pointer; width:100%}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.ghost:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+.below{width:min(860px,100%); margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px}
+.legend{display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--muted)}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.legend i{width:10px; height:10px; border-radius:3px}
+.grp{display:flex; gap:8px}
+.ghost{height:32px; padding:0 12px; border:1px solid var(--line2); border-radius:8px; background:var(--panel); color:var(--ink); font:700 11px var(--mono); letter-spacing:.08em; cursor:pointer}
+.ghost.on{border-color:var(--accent); color:var(--accent)}
+
+/* ================= Small screens ================= */
+@media (max-width:640px){
+  :root{--s:110px}
+  .hud-l{font-size:11px; gap:8px}
+  .score{font-size:19px}
+  .timer{display:none}
+  .ssub{display:none}
+  .sname{font-size:9.5px; letter-spacing:.04em}
+  .stage{height:600px}
+  .arena{gap:30px}
+  .arena.side{right:0; top:230px}
+  .drone{width:104px; height:88px}
+  .side-panel{left:10px; right:10px; top:10px; width:auto; transform:translateY(-120%)}
+  .side-panel.show{transform:none}
+  .i-d{display:none}
+  .cards{gap:8px; padding:0 10px}
+  .card .ds{display:none}
+  .victory{flex-direction:column; gap:12px; padding:12px}
+  .v-title{font-size:32px}
+  .v-right{width:100%; max-width:300px}
+  .caption{align-items:flex-start; flex-direction:column; gap:6px}
+}
+@media (prefers-reduced-motion: reduce){
+  .screen.quake,.arena.shake,.bar.hit{animation:none}
+  .floor svg{animation:none}
+}
+</style>
+</head>
+<body>
+
+<main class="screen" id="screen">
+  <header class="hud">
+    <div class="hud-l"><span>AI RUN · VAULT 07</span><span class="live"><i></i>LIVE</span></div>
+    <span class="status" id="status" data-k="idle"><i></i><span id="statusTxt">BOOTING</span></span>
+    <div class="hud-r"><span class="timer mono"><span class="lbl">T+</span><span id="timer">00:00</span></span><span class="mono"><span class="lbl">SCORE</span><span class="score" id="score">00000</span></span></div>
+  </header>
+
+  <nav class="steps" id="steps" aria-label="Mission steps">
+    <div class="step"><span class="sdot"><b>1</b></span><span class="sname">SCAN</span><span class="ssub">Study the target</span></div>
+    <div class="step"><span class="sdot"><b>2</b></span><span class="sname">PLAN</span><span class="ssub">List ideas</span></div>
+    <div class="step"><span class="sdot"><b>3</b></span><span class="sname">TEST</span><span class="ssub">Try each idea</span></div>
+    <div class="step"><span class="sdot"><b>4</b></span><span class="sname">BREACH</span><span class="ssub">Break it open</span></div>
+    <div class="step"><span class="sdot"><b>5</b></span><span class="sname">VERIFY</span><span class="ssub">Check the flag</span></div>
+    <div class="step"><span class="sdot"><b>6</b></span><span class="sname">CAPTURE</span><span class="ssub">Submit + score</span></div>
+  </nav>
+
+  <section class="defense" aria-label="Vault defense">
+    <div class="def-top"><span id="defLbl">VAULT DEFENSE</span><span id="defPct"><b>100%</b></span></div>
+    <div class="bar" id="bar"><div class="ghost" id="ghost"></div><div class="fill" id="fill"></div><div class="sfill" id="sfill"></div>
+      <div class="ticks"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+  </section>
+
+  <section class="stage" id="stage">
+    <div class="floor"><svg preserveAspectRatio="none"><defs><pattern id="gp" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48"/></pattern></defs><rect width="100%" height="100%" fill="url(#gp)"/></svg></div>
+    <div class="horizon"></div>
+    <span class="br tl"></span><span class="br tr"></span>
+    <span class="cap sky-label">TARGET · PRACTICE VAULT 07</span>
+
+    <div class="arena" id="arena">
+      <div class="drone-fly off" id="droneFly">
+        <div class="drone-wrap">
+          <div class="bubble" id="bubble"><span class="who">FLAGRUNNER AI</span><span id="bubbleTxt"></span></div>
+          <svg class="drone" id="drone" data-mood="normal" viewBox="0 0 140 118" aria-hidden="true">
+            <g class="thrust"><path d="M54 92v9M70 94v13M86 92v9"/></g>
+            <line class="ant" x1="70" y1="28" x2="70" y2="13"/><circle class="ant-tip" cx="70" cy="10" r="4"/>
+            <rect class="hull" x="8" y="46" width="16" height="26" rx="5"/>
+            <rect class="hull" x="116" y="46" width="16" height="26" rx="5"/>
+            <circle class="emit" cx="124" cy="59" r="3.5"/>
+            <rect class="hull" x="22" y="28" width="96" height="62" rx="22"/>
+            <rect class="visor" x="33" y="41" width="74" height="32" rx="13"/>
+            <g class="eyes">
+              <g class="e-normal"><rect x="50" y="50" width="12" height="13" rx="4"/><rect x="78" y="50" width="12" height="13" rx="4"/></g>
+              <g class="e-focus"><rect x="49" y="54" width="14" height="5" rx="2.5"/><rect x="77" y="54" width="14" height="5" rx="2.5"/></g>
+              <g class="e-scan"><rect x="41" y="53" width="24" height="7" rx="3.5"/></g>
+              <g class="e-think"><circle cx="56" cy="57" r="3.5"/><circle cx="70" cy="57" r="3.5"/><circle cx="84" cy="57" r="3.5"/></g>
+              <g class="e-happy"><path class="st" d="M49 60q7-10 14 0M77 60q7-10 14 0"/></g>
+              <g class="e-sad"><path class="st" d="M49 53l13 5M91 53l-13 5"/></g>
+            </g>
+          </svg>
+          <span class="tagline">AI AGENT</span>
+        </div>
+      </div>
+      <div class="vault" id="vault">
+        <div class="vault-shadow"></div>
+        <div class="scene"><div class="world" id="world">
+          <div class="spinner"><div class="cube" id="cube"></div></div>
+          <div class="shield-wrap" id="shieldWrap"><div class="shield" id="shield"></div></div>
+          <div class="token-wrap" id="tokenWrap"><div class="token">
+            <div class="tk"><svg viewBox="0 0 24 24"><path d="M6 21V3.5M6 4h11l-2.5 4L17 12H6" fill="none" style="stroke:var(--gold)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+            <div class="tk b"><svg viewBox="0 0 24 24"><path d="M6 21V3.5M6 4h11l-2.5 4L17 12H6" fill="none" style="stroke:var(--gold)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+          </div></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- AI ideas -->
+    <div class="side-panel" id="ideas">
+      <div class="sp-h"><span class="cap">AI ideas</span><span>best first</span></div>
+      <div id="ideaList"></div>
+    </div>
+    <!-- Flag check -->
+    <div class="side-panel" id="verify">
+      <div class="sp-h"><span class="cap">Flag check</span><span>before submitting</span></div>
+      <div class="token-line" id="tokenLine">flag{••••••••a7c2}</div>
+      <div class="check"><span class="ck"></span><div><b>Looks like a real flag</b><span>Matches the flag{…} format</span></div></div>
+      <div class="check"><span class="ck"></span><div><b>Works a second time</b><span>Repeated on a fresh copy</span></div></div>
+      <div class="check"><span class="ck"></span><div><b>Not a decoy</b><span>Compared with known fakes</span></div></div>
+    </div>
+    <!-- Combination -->
+    <div class="code" id="code">
+      <div class="code-top"><span class="cap">Combination lock</span><span class="cap" id="codeStatus">CRACKING…</span></div>
+      <div class="reels" id="reels"></div>
+    </div>
+
+    <div class="fx" id="fx"></div>
+    <div class="banner" id="banner"><span id="bannerTxt">AI RUN STARTING</span></div>
+    <div class="zoom" id="zoom"><span>CRACKED <em>OPEN!</em></span></div>
+
+    <div class="rewards" id="rewards">
+      <span class="cap">Rewards</span>
+      <div class="cards" id="cards"></div>
+      <div class="flagline" id="flagline">
+        <svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11M12 14v4M8.5 20.5h7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        FLAG CAPTURED <span style="opacity:.75">+5000</span>
+      </div>
+    </div>
+
+    <div class="caption" aria-live="polite">
+      <span class="cap-tag" id="capTag">READY</span>
+      <div class="cap-body"><div class="cap-title" id="capTitle">Mission briefing</div><div class="cap-text" id="capText"></div></div>
+    </div>
+
+    <div class="victory" id="victory">
+      <svg class="orbits" viewBox="0 0 760 760" aria-hidden="true"><circle class="o1" cx="380" cy="380" r="200"/><circle class="o2" cx="380" cy="380" r="290"/><circle cx="380" cy="380" r="360"/></svg>
+      <div class="v-left">
+        <span class="cap">Mission complete</span>
+        <h2 class="v-title">Flag captured</h2>
+        <div class="stars" id="stars"></div>
+        <div class="v-row" id="vRow">
+          <div class="v-box"><span class="l">FINAL SCORE</span><span class="big" id="finalScore">00000</span></div>
+          <div class="v-box"><span class="l">RANK</span><span class="rank" id="rank">S</span></div>
+        </div>
+      </div>
+      <div class="v-right">
+        <div class="tally" id="tally"></div>
+        <div class="v-actions"><button class="btn" id="again">Play again</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="below">
+  <div class="legend">
+    <span><i style="background:var(--accent)"></i>AI action</span>
+    <span><i style="background:var(--green)"></i>Worked</span>
+    <span><i style="background:var(--red)"></i>Blocked / damage</span>
+    <span><i style="background:var(--blue)"></i>Vault shield</span>
+    <span><i style="background:var(--gold)"></i>Flag + rewards</span>
+    <span>Scripted demo animation · not a real scan result</span>
+  </div>
+  <div class="grp">
+    <a class="ghost" href="/" style="display:inline-flex; align-items:center; text-decoration:none">← SECPLAT</a>
+    <button class="ghost" id="restart">↺ PLAY AGAIN</button>
+    <button class="ghost" id="sound">SOUND: OFF</button>
+    <button class="ghost" id="theme">THEME: AUTO</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const screen = $('#screen'), stage = $('#stage'), arena = $('#arena'), fx = $('#fx');
+  const drone = $('#drone'), droneFly = $('#droneFly'), bubble = $('#bubble'), bubbleTxt = $('#bubbleTxt');
+  const vault = $('#vault'), cube = $('#cube'), world = $('#world'), shieldWrap = $('#shieldWrap'), shield = $('#shield'), tokenWrap = $('#tokenWrap');
+  const scoreEl = $('#score'), timerEl = $('#timer'), fill = $('#fill'), ghost = $('#ghost'), sfill = $('#sfill'), bar = $('#bar'), defPct = $('#defPct'), defLbl = $('#defLbl');
+  const statusEl = $('#status'), statusTxt = $('#statusTxt');
+  const capTag = $('#capTag'), capTitle = $('#capTitle'), capText = $('#capText');
+  const ideasP = $('#ideas'), verifyP = $('#verify'), code = $('#code'), codeStatus = $('#codeStatus');
+  const banner = $('#banner'), bannerTxt = $('#bannerTxt'), zoom = $('#zoom');
+  const rewards = $('#rewards'), flagline = $('#flagline');
+  const victory = $('#victory'), finalScore = $('#finalScore'), rank = $('#rank'), vRow = $('#vRow'), tally = $('#tally');
+  const steps = $$('.step'), checks = $$('.check');
+
+  const pad = (n) => String(Math.max(0, Math.round(n))).padStart(5, '0');
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const reflow = (el) => void el.offsetWidth;
+  const retrigger = (el, cls) => { el.classList.remove(cls); reflow(el); el.classList.add(cls); };
+  const starPts = (n, R, r, c = 50) => {
+    const p = [];
+    for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n - Math.PI / 2, d = i % 2 ? r : R; p.push((c + d * Math.cos(a)).toFixed(1) + ',' + (c + d * Math.sin(a)).toFixed(1)); }
+    return p.join(' ');
+  };
+
+  /* ================= Sound (synthesised, off by default) ================= */
+  let actx = null, soundOn = false;
+  const ac = () => actx || (actx = new (window.AudioContext || window.webkitAudioContext)());
+  function tone(f, d = .1, type = 'sine', v = .05, f2 = null, delay = 0) {
+    if (!soundOn) return;
+    const a = ac(), t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .03);
+  }
+  function noise(d = .3, v = .1, lp = 1500) {
+    if (!soundOn) return;
+    const a = ac(), t = a.currentTime, len = Math.max(1, Math.floor(a.sampleRate * d)), buf = a.createBuffer(1, len, a.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = buf; fl.type = 'lowpass'; fl.frequency.value = lp; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    src.connect(fl); fl.connect(g); g.connect(a.destination); src.start(t); src.stop(t + d + .03);
+  }
+  const arp = (fs, st, type = 'triangle', v = .05, d = .14) => fs.forEach((f, i) => tone(f, d, type, v, null, i * st));
+  const sfx = {
+    boot() { arp([330, 440, 660], .08, 'sine', .05); }, fly() { tone(200, .6, 'sawtooth', .025, 600); },
+    scan() { tone(500, 1.2, 'sine', .03, 1400); }, think() { arp([660, 550, 660], .12, 'sine', .03, .08); },
+    idea() { tone(880, .06, 'triangle', .04); }, probe() { tone(1400, .18, 'square', .03, 300); },
+    block() { tone(220, .25, 'square', .05, 110); }, hit() { tone(160, .16, 'square', .06, 60); noise(.1, .06, 2500); },
+    good() { arp([660, 990], .07, 'triangle', .05); }, shield() { tone(300, .5, 'triangle', .05, 700); },
+    tick() { tone(2400, .012, 'square', .015); }, click() { tone(1500, .04, 'square', .04); },
+    unlock() { arp([523, 659, 784, 1047], .07); }, shatter() { noise(.5, .18, 4000); },
+    charge() { tone(200, .9, 'sawtooth', .035, 1200); }, alarm() { [0, .2, .4].forEach((d) => tone(880, .12, 'square', .03, 660, d)); },
+    boom() { noise(1, .28, 700); tone(110, .7, 'sawtooth', .08, 28); }, check() { tone(1200, .08, 'triangle', .05, 1600); },
+    capture() { arp([523, 659, 784, 1047, 1319], .09, 'triangle', .06, .2); }, card() { tone(700, .06, 'triangle', .04, 1000); },
+    star() { tone(1175, .1, 'triangle', .06, 1760); }, stamp() { tone(120, .2, 'square', .07, 60); noise(.15, .08, 1500); },
+  };
+
+  /* ================= Build: vault, shield, reels, ideas, rewards ================= */
+  const LOCK = `<svg viewBox="0 0 60 66"><path d="M30 4l22 12v24L30 62 8 40V16z" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round"/><path d="M22 30v-5a8 8 0 0 1 16 0v5" style="fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round"/><rect x="18" y="29" width="24" height="17" rx="3" style="fill:var(--accent)"/><circle cx="30" cy="37" r="2.6" style="fill:var(--visor)"/></svg>`;
+  const DIAL = `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" style="fill:none;stroke:var(--edge);stroke-width:2.5"/><circle cx="30" cy="30" r="7" style="fill:var(--edge)"/><path d="M30 8v7M30 45v7M8 30h7M45 30h7" style="stroke:var(--edge);stroke-width:2.5;stroke-linecap:round"/></svg>`;
+  const VENT = `<svg viewBox="0 0 60 60">${[14, 24, 34, 44].map((y) => `<rect x="10" y="${y}" width="40" height="4" rx="2" style="fill:var(--edge)"/>`).join('')}</svg>`;
+  const CRACKS = `<svg class="cracks" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <path class="c1" pathLength="100" d="M50 50 L40 36 L44 24 L33 10 L36 2"/><path class="c2" pathLength="100" d="M50 50 L64 44 L74 48 L88 36 L98 38"/>
+    <path class="c3" pathLength="100" d="M50 50 L56 64 L50 76 L58 88 L55 98"/><path class="c4" pathLength="100" d="M50 50 L36 58 L24 54 L12 66 L2 64"/></svg>`;
+  const WP = { front: [[24, 26], [76, 70], [30, 78]], right: [[70, 28], [32, 64], [74, 80]] };
+  const DECO = { front: LOCK, back: DIAL, right: VENT, left: VENT, top: '', bottom: '' };
+  cube.innerHTML = Object.keys(DECO).map((n) => `<div class="face f-${n}"><div class="panel-l"></div><div class="deco">${DECO[n]}</div>${(WP[n] || []).map(([x, y]) => `<span class="wp" style="left:${x}%;top:${y}%"></span>`).join('')}${CRACKS}</div>`).join('');
+  const faces = [...cube.querySelectorAll('.face')];
+
+  let sh = '';
+  [-1, 1].forEach((band) => { for (let i = 0; i < 8; i++) sh += `<div class="sp" style="--a:${i * 45 + (band > 0 ? 22.5 : 0)}deg; --y:calc(var(--s) * ${band * .22})"></div>`; });
+  shield.innerHTML = sh;
+  const panels = [...shield.querySelectorAll('.sp')];
+
+  const CODE = [7, 3, 9];
+  $('#reels').innerHTML = CODE.map(() => `<div class="reel"><div class="strip">${Array.from({ length: 30 }, (_, i) => `<div class="dg">${i % 10}</div>`).join('')}</div></div>`).join('');
+  const reels = $$('.reel'), strips = reels.map((r) => r.firstElementChild);
+
+  const IDEAS = [
+    { l: 'A', n: 'Weak lock', d: 'The lock might accept a shortcut', conf: 48 },
+    { l: 'B', n: 'Loose side panel', d: 'One panel may not be fully secured', conf: 37 },
+    { l: 'C', n: 'Hidden back door', d: 'A maintenance hatch could exist', conf: 15 },
+  ];
+  $('#ideaList').innerHTML = IDEAS.map((i) => `
+    <div class="idea"><div class="i-top"><span class="i-l">${i.l}</span><span class="i-n">${i.n}</span><span class="i-s">QUEUED</span></div>
+    <div class="i-d">${i.d}</div><div class="i-bar"><span><i></i></span><b>0%</b></div></div>`).join('');
+  const ideaEls = $$('.idea');
+  const setIdea = (i, cls, label) => { const el = ideaEls[i]; el.classList.remove('testing', 'fail', 'ok', 'skip'); if (cls) el.classList.add(cls); el.querySelector('.i-s').textContent = label; };
+
+  const IC = (p, color) => `<svg viewBox="0 0 24 24"><path d="${p}" fill="none" style="stroke:${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const REWARDS = [
+    { r: 'rare', tag: 'RARE', n: 'Solve notes', d: 'Saved so the AI is faster next time', pt: '+1500', ic: IC('M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4', 'var(--blue)') },
+    { r: 'legendary', tag: 'LEGENDARY', n: 'Vault 07 flag', d: 'The secret code that proves the win', pt: '+5000', ic: IC('M6 21V3.5M6 4h11l-2.5 4L17 12H6', 'var(--gold)') },
+    { r: 'common', tag: 'COMMON', n: 'Target map', d: 'Layout learned during the scan', pt: '+400', ic: IC('M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', 'var(--gray)') },
+  ];
+  $('#cards').innerHTML = REWARDS.map((c) => `<div class="card ${c.r}"><div class="ic">${c.ic}</div><span class="tag">${c.tag}</span><div class="nm">${c.n}</div><div class="ds">${c.d}</div><div class="pt">${c.pt}</div></div>`).join('');
+  const cards = $$('.card');
+
+  $('#stars').innerHTML = [0, 1, 2].map(() => `<svg class="star" viewBox="0 0 100 100"><polygon points="${starPts(5, 46, 20)}"/></svg>`).join('');
+  const stars = $$('.star');
+
+  /* ================= Run control ================= */
+  const ABORT = Symbol('abort');
+  let runId = 0, timers = [], tickTimer = 0, typeTimer = 0, bubbleTimer = 0, clockTimer = 0;
+  const wait = (ms) => { const id = runId; return new Promise((res, rej) => timers.push(setTimeout(() => (id === runId ? res() : rej(ABORT)), ms))); };
+
+  /* ================= HUD helpers ================= */
+  let shown = 0, target = 0, raf = 0, raf2 = 0, defense = 100, hits = 0, t0 = 0;
+  const renderScore = () => { scoreEl.textContent = pad(shown); };
+  function addScore(n) {
+    target += n;
+    const from = shown, to = target, s = performance.now(), dur = 650;
+    cancelAnimationFrame(raf);
+    const step = (now) => { const p = Math.min(1, (now - s) / dur), e = 1 - Math.pow(1 - p, 3); shown = from + (to - from) * e; renderScore(); if (p < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    retrigger(scoreEl, 'bump');
+  }
+  function setDefense(v, instant) {
+    defense = Math.max(0, v);
+    if (instant) fill.style.transition = ghost.style.transition = 'none';
+    fill.style.width = ghost.style.width = defense + '%';
+    fill.classList.toggle('amber', defense <= 60 && defense > 30);
+    fill.classList.toggle('red', defense <= 30);
+    defLbl.textContent = defense === 0 ? 'VAULT DEFENSE · BROKEN' : 'VAULT DEFENSE';
+    defLbl.classList.toggle('danger', defense <= 30);
+    renderPct();
+    if (instant) { reflow(fill); fill.style.transition = ghost.style.transition = ''; }
+  }
+  let shieldV = 0;
+  function setShield(v) { shieldV = v; sfill.style.width = v + '%'; renderPct(); }
+  const renderPct = () => { defPct.innerHTML = (shieldV > 0 ? `<span style="color:var(--blue)">SHIELD ${shieldV}%</span> · ` : '') + `<b>${defense}%</b>`; };
+  function setStatus(txt, k = '') { statusTxt.textContent = txt; statusEl.dataset.k = k; }
+  function setStep(i) { steps.forEach((s, j) => { s.classList.toggle('done', j < i); s.classList.toggle('now', j === i); }); }
+  function caption(tag, title, text, k = '') {
+    capTag.textContent = tag; capTag.dataset.k = k; capTitle.textContent = title;
+    clearInterval(typeTimer);
+    let i = 0; capText.textContent = '';
+    typeTimer = setInterval(() => { capText.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typeTimer); }, 12);
+  }
+  function say(text, mood) {
+    if (mood) drone.dataset.mood = mood;
+    bubble.classList.remove('show'); reflow(bubble); bubble.classList.add('show');
+    clearInterval(bubbleTimer);
+    let i = 0; bubbleTxt.textContent = '';
+    bubbleTimer = setInterval(() => { bubbleTxt.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(bubbleTimer); }, 22);
+  }
+  const mood = (m) => (drone.dataset.mood = m);
+
+  /* ================= FX helpers ================= */
+  const rel = (el) => { const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, w: r.width, h: r.height }; };
+  const vaultC = () => rel(vault);
+  const emitter = () => { const s = stage.getBoundingClientRect(), r = drone.getBoundingClientRect(); return { x: r.left - s.left + r.width * (124 / 140), y: r.top - s.top + r.height * (59 / 118) }; };
+  const eyeC = () => { const s = stage.getBoundingClientRect(), r = drone.getBoundingClientRect(); return { x: r.left - s.left + r.width * .5, y: r.top - s.top + r.height * (57 / 118) }; };
+  function spawn(cls, html, x, y, style = {}) {
+    const el = document.createElement('div');
+    el.className = cls; el.innerHTML = html; el.style.left = x + 'px'; el.style.top = y + 'px';
+    for (const k in style) el.style.setProperty(k, style[k]);
+    el.addEventListener('animationend', (e) => { if (e.target === el) el.remove(); });
+    fx.appendChild(el); return el;
+  }
+  const chip = (text, kind, x, y) => spawn('chip ' + kind, text, x, y);
+  const SPARK = `<svg viewBox="0 0 100 100"><polygon points="${starPts(8, 50, 20)}"/><polygon class="core" points="${starPts(8, 22, 9)}"/></svg>`;
+  const spark = (p, big) => spawn('spark' + (big ? ' big' : ''), SPARK, p.x + rand(-22, 22), p.y + rand(-22, 18));
+  function beam(a, b, cls) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    return spawn(cls, '', a.x, a.y, { width: Math.hypot(dx, dy) + 'px', '--a': (Math.atan2(dy, dx) * 180 / Math.PI) + 'deg' });
+  }
+  function debris(c, n, dmin, dmax) {
+    const cols = ['var(--face)', 'var(--face2)', 'var(--accent)', 'var(--face3)'];
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, Math.PI * 2), d = rand(dmin, dmax), sz = rand(7, 16);
+      spawn('deb', '', c.x - sz / 2, c.y - sz / 2, { width: sz + 'px', height: sz + 'px', background: cols[i % cols.length], '--dx': (Math.cos(a) * d).toFixed(0) + 'px', '--dy': (Math.sin(a) * d - 30).toFixed(0) + 'px', '--r': rand(-500, 500) + 'deg' });
+    }
+  }
+  function flyApart(list, min, max) { list.forEach((f) => { f.style.setProperty('--push', rand(min, max) + 'px'); f.style.setProperty('--tw', rand(-220, 220) + 'deg'); f.style.setProperty('--tx', rand(-120, 120) + 'deg'); f.style.opacity = '0'; }); }
+
+  // probe from drone to vault: 'block' stops at the shield edge, 'hit' lands, 'big' is the final blow
+  async function probe(kind) {
+    const a = emitter(), c = vaultC();
+    let b = c;
+    if (kind === 'block') { const dx = c.x - a.x, dy = c.y - a.y, L = Math.hypot(dx, dy); b = { x: c.x - dx / L * 96, y: c.y - dy / L * 96 }; }
+    retrigger(drone, 'recoil');
+    spawn('ring', '', a.x, a.y);
+    beam(a, b, 'probe' + (kind === 'big' ? ' big' : ''));
+    sfx.probe();
+    await wait(170);
+    return b;
+  }
+  async function hit(dmg, pts, label) {
+    const b = await probe(hits === 3 ? 'big' : 'hit');
+    hits++;
+    cube.classList.add('h' + hits);
+    retrigger(cube, 'flash'); retrigger(cube, 'jolt'); retrigger(arena, 'shake'); retrigger(bar, 'hit');
+    spark(b, hits === 4);
+    sfx.hit();
+    chip(`-${dmg}%`, 'dmg', b.x + 60, b.y - 36);
+    chip(`+${pts}`, 'pts', b.x - 10, b.y - 90);
+    if (label) chip(label, 'ok', b.x - 10, b.y + 54);
+    setDefense(defense - dmg);
+    addScore(pts);
+  }
+
+  /* ================= Mission steps ================= */
+  async function intro() {
+    setStatus('BOOTING', 'idle');
+    caption('BRIEFING', 'An AI is about to capture a flag on its own',
+      'Nobody is controlling it. Watch the steps along the top: it scans, makes a plan, tests ideas, breaks in, checks the flag and submits it.');
+    await wait(500);
+    bannerTxt.textContent = 'AI RUN STARTING'; retrigger(banner, 'show'); sfx.boot();
+    await wait(700);
+    droneFly.classList.remove('off'); sfx.fly();
+    await wait(900);
+    say('Hi! I’m Flagrunner. Let’s get that flag.', 'happy');
+    await wait(1800);
+  }
+
+  async function scan() {
+    setStep(0); setStatus('SCANNING');
+    caption('STEP 1 · SCAN', 'The AI studies the target first', 'Like walking around a building before entering it, the AI learns how the target is put together.');
+    say('Let me take a good look first…', 'scan');
+    sfx.scan();
+    const v = vaultC(), e = eyeC();
+    const pad = 22, box = { x: v.x - v.w / 2 - pad, y: v.y - v.h / 2 - pad, w: v.w + pad * 2, h: v.h + pad * 2 };
+    spawn('scanbox', '<b></b><i></i>', box.x, box.y, { width: box.w + 'px', height: box.h + 'px' });
+    const svg = `<svg width="1" height="1" style="overflow:visible"><polygon points="${e.x},${e.y} ${box.x},${box.y} ${box.x},${box.y + box.h}"/><line x1="${e.x}" y1="${e.y}" x2="${box.x}" y2="${box.y}"/><line x1="${e.x}" y1="${e.y}" x2="${box.x}" y2="${box.y + box.h}"/></svg>`;
+    spawn('cone', svg, 0, 0);
+    await wait(1700);
+    cube.classList.add('scanned');
+    chip('3 weak spots found', 'info', v.x, v.y - v.h / 2 - 40);
+    addScore(400);
+    await wait(900);
+    say('Found 3 spots that might be weak.', 'normal');
+    await wait(1500);
+  }
+
+  async function plan() {
+    setStep(1); setStatus('THINKING');
+    caption('STEP 2 · PLAN', 'It writes down ideas and ranks them', 'Each idea is a possible way in. The bar shows how likely the AI thinks it is to work, so it tries the best one first.');
+    say('Hmm… I have three ideas.', 'think');
+    sfx.think();
+    arena.classList.add('side');
+    ideasP.classList.add('show');
+    await wait(500);
+    for (let i = 0; i < IDEAS.length; i++) {
+      const el = ideaEls[i];
+      el.classList.add('in'); sfx.idea();
+      await wait(180);
+      el.querySelector('.i-bar i').style.width = IDEAS[i].conf + '%';
+      el.querySelector('.i-bar b').textContent = IDEAS[i].conf + '%';
+      await wait(420);
+    }
+    addScore(300);
+    await wait(1100);
+  }
+
+  async function test() {
+    setStep(2); setStatus('TESTING');
+    caption('STEP 3 · TEST', 'It tries the most likely idea first', 'Red means the idea was blocked. Green means it worked. A blocked idea is normal: the AI just moves on to the next one.');
+    // Idea A — blocked
+    setIdea(0, 'testing', 'TESTING…'); mood('focus');
+    say('Trying idea A: the weak lock.', 'focus');
+    await wait(900);
+    const b = await probe('block');
+    spawn('ring red', '', b.x, b.y); sfx.block();
+    chip('BLOCKED', 'no', b.x, b.y - 40);
+    setIdea(0, 'fail', '✗ BLOCKED');
+    await wait(500);
+    say('Nope, that’s blocked. Next idea!', 'sad');
+    await wait(1500);
+    // Idea B — works
+    setIdea(1, 'testing', 'TESTING…');
+    say('Trying idea B: the loose panel.', 'focus');
+    await wait(900);
+    await hit(28, 800, 'IT WORKED');
+    setIdea(1, 'ok', '✓ WORKS');
+    setIdea(2, 'skip', 'NOT NEEDED');
+    sfx.good();
+    say('Found a way in! Keep pushing.', 'happy');
+    await wait(1400);
+    caption('STEP 3 · TEST', 'It keeps using what worked', 'The AI repeats the idea that worked. Each hit lowers the vault’s defense bar at the top.');
+    mood('focus');
+    await hit(24, 600);
+    await wait(750);
+    await hit(24, 700);
+    await wait(900);
+  }
+
+  function stopReel(i, d) {
+    const st = strips[i], H = st.firstElementChild.offsetHeight;
+    st.classList.remove('spinning'); st.style.transition = 'none'; st.style.transform = `translateY(${-(d + 6) * H}px)`; reflow(st);
+    st.style.transition = 'transform .45s cubic-bezier(.2,1.5,.4,1)'; st.style.transform = `translateY(${-(d + 10) * H}px)`;
+  }
+  async function lockdown() {
+    setStatus('VAULT FIGHTS BACK', 'red');
+    caption('VAULT DEFENSE', 'The vault locks itself down', 'A shield appears and a combination lock blocks the way. The AI tries to work out the 3-digit code.', 'blue');
+    shieldWrap.classList.add('up'); setShield(100); sfx.shield(); sfx.alarm();
+    say('Whoa, a shield! I’ll crack the code.', 'sad');
+    await wait(1300);
+    const v = vaultC();
+    code.style.left = v.x + 'px';
+    code.classList.add('show'); codeStatus.textContent = 'CRACKING…';
+    mood('think'); setStatus('CRACKING CODE');
+    await wait(400);
+    strips.forEach((st) => { st.style.transition = 'none'; st.style.transform = ''; st.classList.add('spinning'); });
+    tickTimer = setInterval(() => sfx.tick(), 70);
+    for (let i = 0; i < 3; i++) {
+      await wait(i ? 520 : 800);
+      stopReel(i, CODE[i]);
+      await wait(380);
+      reels[i].classList.add('locked'); sfx.click();
+      setShield(Math.round(100 - 100 * (i + 1) / 3));
+      retrigger(shield, 'flicker');
+      addScore(400);
+    }
+    clearInterval(tickTimer);
+    code.classList.add('solved'); codeStatus.textContent = 'ACCESS GRANTED'; sfx.unlock();
+    say(`Got it: ${CODE.join('-')}. Shield going down!`, 'happy');
+    await wait(700);
+    flyApart(panels, 200, 320); setShield(0); sfx.shatter();
+    retrigger(screen, 'quake');
+    chip('SHIELD DOWN +1000', 'ok', v.x, v.y - 100);
+    addScore(1000);
+    await wait(700);
+    code.classList.remove('show');
+    await wait(400);
+  }
+
+  async function finalBlow() {
+    setStatus('TESTING');
+    caption('STEP 3 · TEST', 'One last push', 'With the shield gone, the AI hits the weak panel with everything it has.');
+    say('Charging up… here goes!', 'focus');
+    drone.classList.add('charge'); sfx.charge();
+    await wait(1000);
+    drone.classList.remove('charge');
+    await hit(24, 900);
+    await wait(600);
+  }
+
+  async function breach() {
+    setStep(3); setStatus('BREACH', 'red');
+    ideasP.classList.remove('show'); arena.classList.remove('side');
+    caption('STEP 4 · BREACH', 'Defense is at 0%. The vault breaks open', 'Once the defense bar is empty, the vault can’t hold anymore and the flag inside is exposed.', 'red');
+    cube.classList.add('critical'); sfx.alarm(); retrigger(screen, 'quake');
+    await wait(1000);
+    cube.classList.remove('critical', 'flash');
+    arena.classList.add('boomed');
+    const c = vaultC();
+    flyApart(faces, 240, 360);
+    spawn('whiteout', '', 0, 0); spawn('ring big', '', c.x, c.y); spawn('ring big', '', c.x, c.y).style.animationDelay = '.1s';
+    debris(c, 22, 120, 300);
+    retrigger(screen, 'quake'); sfx.boom();
+    drone.classList.add('cheer');
+    say('We’re in!', 'happy');
+    addScore(3000);
+    await wait(250);
+    retrigger(zoom, 'show');
+    await wait(1400);
+    zoom.classList.add('out');
+    tokenWrap.classList.add('up');
+    await wait(700);
+    drone.classList.remove('cheer');
+  }
+
+  async function verify() {
+    setStep(4); setStatus('CHECKING FLAG', 'gold');
+    caption('STEP 5 · VERIFY', 'It double-checks the flag before submitting', 'Wrong answers can cost points, so the AI makes sure the flag is real before handing it in.', 'gold');
+    say('Let me double-check this flag.', 'scan');
+    arena.classList.add('side');
+    verifyP.classList.add('show');
+    await wait(600);
+    for (const ck of checks) {
+      ck.classList.add('run');
+      await wait(750);
+      ck.classList.remove('run'); ck.classList.add('done'); sfx.check();
+      await wait(150);
+    }
+    addScore(1000);
+    say('All checks passed. It’s real!', 'happy');
+    await wait(1300);
+  }
+
+  async function capture() {
+    setStep(5); setStatus('CAPTURED', 'green');
+    verifyP.classList.remove('show');
+    caption('STEP 6 · CAPTURE', 'Flag submitted. Points added to the scoreboard', 'The AI hands in the flag and gets points. It also saves what it learned for next time.', 'green');
+    arena.classList.add('gone');
+    await wait(350);
+    rewards.classList.add('show');
+    flagline.classList.add('in'); sfx.capture();
+    addScore(5000);
+    await wait(500);
+    for (const [i, c] of cards.entries()) {
+      c.classList.add('in'); sfx.card();
+      if (i === 0) addScore(1500); if (i === 2) addScore(400);
+      await wait(320);
+    }
+    await wait(1800);
+  }
+
+  async function win() {
+    setStep(6); steps.forEach((s) => { s.classList.add('done'); s.classList.remove('now'); });
+    setStatus('MISSION COMPLETE', 'green');
+    const secs = Math.round((performance.now() - t0) / 1000);
+    const rows = [
+      ['TIME', `00:${pad2(secs)}`], ['IDEAS TRIED', '2 of 3'], ['BLOCKED', '1 idea'],
+      ['CODE CRACKED', CODE.join('-')], ['FLAG CHECKS', '3/3 passed'], ['SCOREBOARD', '#12 → <span class="up">#3 ▲9</span>'],
+    ];
+    tally.innerHTML = rows.map(([k, v]) => `<div class="trow"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+    victory.classList.add('show'); sfx.capture();
+    await wait(850);
+    for (const r of tally.children) { r.classList.add('in'); sfx.tick(); await wait(140); }
+    const to = target, s = performance.now();
+    const step = (now) => { const p = Math.min(1, (now - s) / 1200), e = 1 - Math.pow(1 - p, 3); finalScore.textContent = pad(to * e); if (p < 1) raf2 = requestAnimationFrame(step); };
+    raf2 = requestAnimationFrame(step);
+    for (const st of stars) { st.classList.add('in'); sfx.star(); await wait(300); }
+    await wait(250);
+    rank.classList.add('in');
+    await wait(170);
+    retrigger(vRow, 'thud'); sfx.stamp();
+    await wait(350);
+    victory.classList.add('done');
+  }
+
+  async function play() {
+    t0 = performance.now();
+    clockTimer = setInterval(() => { const s = Math.floor((performance.now() - t0) / 1000); timerEl.textContent = `${pad2(Math.floor(s / 60))}:${pad2(s % 60)}`; }, 250);
+    await intro();
+    await scan();
+    await plan();
+    await test();
+    await lockdown();
+    await finalBlow();
+    await breach();
+    await verify();
+    await capture();
+    clearInterval(clockTimer);
+    await win();
+  }
+
+  /* ================= Reset / restart ================= */
+  function clearVars(list) { list.forEach((f) => { ['--push', '--tw', '--tx'].forEach((p) => f.style.removeProperty(p)); f.style.opacity = ''; }); }
+  function reset() {
+    [typeTimer, bubbleTimer, tickTimer, clockTimer].forEach(clearInterval);
+    cancelAnimationFrame(raf); cancelAnimationFrame(raf2);
+    timers.forEach(clearTimeout); timers = [];
+    fx.innerHTML = '';
+    shown = target = 0; renderScore(); timerEl.textContent = '00:00';
+    hits = 0; setShield(0); setDefense(100, true);
+    setStep(-1); setStatus('BOOTING', 'idle');
+    steps.forEach((s) => s.classList.remove('done', 'now'));
+    droneFly.classList.add('off'); drone.setAttribute('class', 'drone'); mood('normal'); bubble.classList.remove('show');
+    world.classList.add('reset');
+    cube.className = 'cube';
+    clearVars(faces); clearVars(panels);
+    shieldWrap.className = 'shield-wrap'; tokenWrap.className = 'token-wrap';
+    reflow(world); world.classList.remove('reset');
+    arena.classList.remove('side', 'gone', 'boomed', 'shake');
+    ideasP.classList.remove('show'); verifyP.classList.remove('show');
+    ideaEls.forEach((el, i) => { el.classList.remove('in'); setIdea(i, '', 'QUEUED'); el.querySelector('.i-bar i').style.width = '0'; el.querySelector('.i-bar b').textContent = '0%'; });
+    checks.forEach((c) => c.classList.remove('run', 'done'));
+    code.classList.remove('show', 'solved');
+    reels.forEach((r) => r.classList.remove('locked'));
+    strips.forEach((st) => { st.classList.remove('spinning'); st.style.transition = 'none'; st.style.transform = ''; });
+    banner.classList.remove('show'); zoom.classList.remove('show', 'out');
+    rewards.classList.remove('show'); cards.forEach((c) => c.classList.remove('in')); flagline.classList.remove('in');
+    victory.classList.remove('show', 'done'); stars.forEach((s) => s.classList.remove('in')); rank.classList.remove('in');
+    tally.innerHTML = ''; finalScore.textContent = '00000';
+    screen.classList.remove('quake');
+  }
+  function restart() { runId++; reset(); play().catch((e) => { if (e !== ABORT) console.error(e); }); }
+
+  const blurAfter = (fn) => (e) => { e.currentTarget.blur(); fn(e); };
+  $('#again').addEventListener('click', blurAfter(restart));
+  $('#restart').addEventListener('click', blurAfter(restart));
+  $('#sound').addEventListener('click', blurAfter((e) => {
+    soundOn = !soundOn; if (soundOn) ac().resume();
+    e.currentTarget.textContent = 'SOUND: ' + (soundOn ? 'ON' : 'OFF'); e.currentTarget.classList.toggle('on', soundOn);
+    if (soundOn) sfx.good();
+  }));
+  const modes = ['auto', 'light', 'dark']; let m = 0;
+  $('#theme').addEventListener('click', blurAfter((e) => {
+    m = (m + 1) % 3; const t = modes[m];
+    if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+    e.currentTarget.textContent = 'THEME: ' + t.toUpperCase();
+  }));
+
+  requestAnimationFrame(restart);
+})();
+</script>
+</body>
+</html>

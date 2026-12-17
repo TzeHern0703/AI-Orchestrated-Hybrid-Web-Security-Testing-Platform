@@ -17,6 +17,7 @@ function TopBar() {
         <nav className="bar-nav" aria-label="Main">
           <NavLink to="/" end>Apps</NavLink>
           <NavLink to="/scans">All checks</NavLink>
+          <a href="/flag-capture.html" title="Animated demo of an AI capturing a flag (scripted, not a real scan)">Demo</a>
         </nav>
         <div className="bar-right">
           <span className="lab-note" title="Every check runs inside an isolated lab with no internet access">

@@ -99,6 +99,7 @@ export default function WatchView({ scan, report, fc }) {
               <p>See what was tried, in order, why each step was chosen, and what it turned up, ending with the cross-check
                 that decides what is real. Everything shown comes from this check's own record.</p>
               <button className="btn btn-lg" onClick={() => { setIdx(0); setPlaying(true) }}><Icon name="play" />Play</button>
+              <p className="w-demo">Want the animated version? <a href="/flag-capture.html">Watch the flag-capture demo</a> (a scripted animation, not this check's data).</p>
             </div>
           ) : (
             <div className="w-beat" key={idx}>

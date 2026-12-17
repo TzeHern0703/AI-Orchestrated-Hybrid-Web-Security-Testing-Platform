@@ -581,7 +581,9 @@ backend/
     built ONLY from the scan record (decision log or tool runs, findings, correlations) and ending
     on the cross-check (findings → issues → confirmed). No invented score/rank. Step result lines
     are rebuilt in the frontend from real finding counts (`plainSummary`) so the vocabulary stays
-    plain. The design system is documented in DESIGN.md (+ `.impeccable/design.json`). Type:
+    plain. A top-bar **Demo** link opens `frontend/public/flag-capture.html`, the author's scripted
+    "Flagrunner AI" animation, served as-is by Vite (own dark look, labelled "not a real scan result";
+    hard-coded content, no data). The design system is documented in DESIGN.md (+ `.impeccable/design.json`). Type:
     Atkinson Hyperlegible Next/Mono (self-hosted, OFL). Still read/trigger only — no backend,
     engine, tool or correlation change.
 - Enums are stored as strings with CHECK constraints (no native PG enums).
