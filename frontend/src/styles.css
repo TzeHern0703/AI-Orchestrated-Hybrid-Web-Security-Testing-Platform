@@ -422,13 +422,6 @@ tr.clickable { cursor: pointer; } tr.clickable:hover td { background: var(--tint
 .interp p { font-size: 17px; margin: 0 0 14px; max-width: 70ch; }
 .interp b { font-weight: 750; }
 
-.buckets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.buckets > .sec + .sec { border-top: none; border-left: 1px solid var(--rule); }
-.bucket .sec-h h3 { margin: 0; display: flex; align-items: center; gap: 8px; }
-.corr { border-top: 1px solid var(--rule); padding: 12px 0; }
-.corr:first-of-type { border-top: none; }
-.corr-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.type { font-weight: 700; } .conf { color: var(--ink-2); font-size: 13.5px; font-weight: 600; }
 .loc { font-family: var(--mono); font-size: 12.5px; color: var(--link); overflow-wrap: anywhere; margin: 3px 0; }
 .rationale { color: var(--ink-2); font-size: 14px; margin: 3px 0; }
 .grouped { margin: 6px 0 0; padding: 0; list-style: none; }
@@ -986,3 +979,30 @@ tr.seen td { color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) {
   .fr-floor svg, .fr-drone-wrap, .fr-token.up, .fr-anttip, .fr-thrust path { animation: none !important; }
 }
+
+/* ============ Cross-check tab (plainer, shorter) ============ */
+.xcheck-lead { max-width: 84ch; font-size: 15.5px; color: var(--ink-2); line-height: 1.55; margin: 0 0 18px; }
+.xcheck-lead b { color: var(--ink); }
+.xcheck .panel-h h2 { display: inline-flex; align-items: center; gap: 9px; }
+.xcheck .panel-h h2 .icon { color: var(--btn); }
+.xconf { list-style: none; margin: 16px 0 0; padding: 0; }
+.xconf-item { padding: 16px 0 4px; border-top: 1px solid var(--rule); }
+.xconf-item:first-child { border-top: none; }
+.xconf-h { display: flex; align-items: center; gap: 9px; font-size: 18px; margin-bottom: 12px; }
+.xconf-h .icon { color: var(--red-text); } .xconf-h b { font-weight: 750; }
+.xconf-tech { margin-top: 12px; }
+.xconf-tech summary { cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--link); width: fit-content; }
+.xconf-tech summary:hover { text-decoration: underline; }
+.xconf-tech .rationale { margin: 8px 0 6px; }
+
+.xcheck-aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.xbucket .panel-h h3 { font-size: 16px; }
+.xbucket-top { font-size: 15.5px; margin: 10px 0 12px; }
+.xbucket-more summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--link); width: fit-content; }
+.xbucket-more summary:hover { text-decoration: underline; }
+.xbucket-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px;
+  max-height: 460px; overflow: auto; }
+.xcorr { border-top: 1px solid var(--rule); padding-top: 12px; }
+.xcorr:first-child { border-top: none; padding-top: 0; }
+.xcorr-h { font-weight: 700; font-size: 14.5px; }
+@media (max-width: 860px) { .xcheck-aside { grid-template-columns: 1fr; } }

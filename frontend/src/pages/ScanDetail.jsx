@@ -13,14 +13,11 @@ import { WarningBanner, ImpactMatrix } from '../components/Forecast.jsx'
 import { buildReport } from '../report.js'
 import { forecast } from '../forecast.js'
 import { targetInfo, MODES } from '../targets.js'
-import { StatusPill, Flag, took } from './ScansList.jsx'
+import { plainKind } from '../watch.js'
+import { StatusPill, took } from './ScansList.jsx'
 
 const RUNNING = new Set(['queued', 'running'])
-const BUCKETS = [
-  ['confirmed', 'Seen while attacking AND found in the code: a real, cross-checked problem.'],
-  ['blackbox_only', 'Seen while attacking the running app, but no matching code was found.'],
-  ['whitebox_only', 'Found in the code but never reached while attacking (possibly a false alarm).'],
-]
+const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
 // [key, label, help, technical?] The plain tabs come first; the technical ones follow a divider.
 const TABS = [
   ['flag', 'Watch the attack', 'Watch the AI run this check as it happened — each tool it used, what it found, and the moment a vulnerability is confirmed by both sides. Replay it, or follow a running check live.'],
@@ -289,37 +286,55 @@ export default function ScanDetail() {
       {tab === 'console' && <AiTerminal scan={scan} wire={wire} />}
 
       {tab === 'correlation' && (
-        <section className="sheet">
-          <div className="sec">
-            <div className="sec-h"><h2>Confirmed links</h2><span className="muted">page that was attacked ↔ line of code behind it</span></div>
-            <div className="sec-b"><CorrelationGraph correlations={scan.correlations || []} /></div>
+        <div className="xcheck">
+          <p className="xcheck-lead">The cross-check lines up every attack on the running app with the app's own code.
+            When <b>both</b> sides point at the same thing, it is a confirmed, real problem. When only one side sees it,
+            it is set aside as lower priority — that is how the false alarms get filtered out.</p>
+
+          <section className="panel">
+            <div className="panel-h"><h2><Icon name="link" /> Confirmed by both checks</h2>
+              <span className="muted">{confirmed} real {confirmed === 1 ? 'problem' : 'problems'} — an attack matched to the exact line of code</span></div>
+            <div className="panel-b">
+              {corrOf('confirmed').length > 0 ? (
+                <>
+                  <CorrelationGraph correlations={scan.correlations || []} />
+                  <ul className="xconf">
+                    {corrOf('confirmed').map((c) => (
+                      <li key={c.id} className="xconf-item">
+                        <div className="xconf-h"><Icon name="flag" /><b>{cap(plainKind(c.type))}</b> <span className="tech-name">({c.type})</span></div>
+                        <div className="where">
+                          <div className="where-side where-live"><span className="where-k">Seen while attacking</span>
+                            {c.endpoint ? <code>{c.endpoint}</code> : <span className="muted">no page recorded</span>}</div>
+                          <span className="where-link" aria-label="matches"><Icon name="link" /></span>
+                          <div className="where-side where-code"><span className="where-k">Found in the code</span>
+                            {c.file_path ? <code>{c.file_path}{c.line_no ? ':' + c.line_no : ''}</code> : <span className="muted">no file recorded</span>}</div>
+                        </div>
+                        <details className="xconf-tech">
+                          <summary>Why it's confirmed · the {c.finding_ids.length} findings behind it</summary>
+                          <p className="rationale">{c.rationale}</p>
+                          <ul className="grouped">
+                            {c.finding_ids.map((fid) => byId[fid]).filter(Boolean).map((f) => (
+                              <li key={f.id} className={'clickable' + (seen.has(f.id) ? ' seen' : '')} onClick={() => openFinding(f)}>
+                                <span className={'src src-' + f.source}>{f.source === 'whitebox' ? 'code' : 'attack'}</span>
+                                <span className="gtool">{f.tool}</span> <span className="gloc">{breakable(locator(f))}</span></li>
+                            ))}
+                          </ul>
+                        </details>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : <p className="found-none">Nothing was confirmed by both checks in this scan.</p>}
+            </div>
+          </section>
+
+          <div className="xcheck-aside">
+            <SideBucket title="Seen while attacking only" sub="the attack flagged these, but the code check didn't back them up"
+              items={corrOf('blackbox_only')} byId={byId} onOpen={openFinding} seen={seen} />
+            <SideBucket title="In the code only" sub="the code looks risky here, but the attack never reached it (often a false alarm)"
+              items={corrOf('whitebox_only')} byId={byId} onOpen={openFinding} seen={seen} />
           </div>
-          <div className="sec buckets">
-            {BUCKETS.map(([b, desc]) => (
-              <div key={b} className={'sec bucket bucket-' + b}>
-                <div className="sec-h"><h3><Flag status={b} /> <span className="count">{corrOf(b).length}</span></h3></div>
-                <div className="sec-b">
-                  <p className="muted small">{desc}</p>
-                  {corrOf(b).map((c) => (
-                    <div key={c.id} className="corr">
-                      <div className="corr-head"><span className="type">{c.type}</span><span className="conf">confidence {c.confidence}</span></div>
-                      <div className="loc">{c.endpoint || ''}{c.file_path ? ' ↔ ' + c.file_path + ':' + c.line_no : ''}</div>
-                      <div className="rationale">{c.rationale}</div>
-                      <ul className="grouped">
-                        {c.finding_ids.map((fid) => byId[fid]).filter(Boolean).map((f) => (
-                          <li key={f.id} className={'clickable' + (seen.has(f.id) ? ' seen' : '')} onClick={() => openFinding(f)}>
-                            <span className={'src src-' + f.source}>{f.source}</span>
-                            <span className="gtool">{f.tool}</span> <span className="gloc">{breakable(locator(f))}</span></li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                  {corrOf(b).length === 0 && <p className="muted small">None in this scan.</p>}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+        </div>
       )}
 
       {tab === 'traffic' && (
@@ -369,6 +384,47 @@ export default function ScanDetail() {
       <FindingDrawer finding={drawer.finding} onClose={drawer.close} />
       <Hepu scan={scan} open={hepuOpen} onClose={() => setHepuOpen(false)} />
     </div>
+  )
+}
+
+// One of the two "only one side saw it" groups on the Cross-check tab. Compact by default:
+// a plain one-line summary of the top kinds, with the full per-item list behind "Show all".
+function SideBucket({ title, sub, items, byId, onOpen, seen }) {
+  const counts = {}
+  items.forEach((c) => { counts[c.type] = (counts[c.type] || 0) + 1 })
+  const top = Object.entries(counts).sort((x, y) => y[1] - x[1])
+  const lead = top.slice(0, 3).map(([t, n]) => `${n} ${plainKind(t, n)}`)
+  const rest = top.length > 3 ? top.slice(3).reduce((s, [, n]) => s + n, 0) : 0
+  return (
+    <section className="panel xbucket">
+      <div className="panel-h"><h3>{title}</h3><span className="count">{items.length}</span></div>
+      <div className="panel-b">
+        <p className="muted small">{cap(sub)}.</p>
+        {items.length === 0 ? <p className="muted small">None in this check.</p> : (
+          <>
+            <p className="xbucket-top">Mostly {lead.join(', ')}{rest ? `, and ${rest} more` : ''}.</p>
+            <details className="xbucket-more">
+              <summary>Show all {items.length}</summary>
+              <ul className="xbucket-list">
+                {items.map((c) => (
+                  <li key={c.id} className="xcorr">
+                    <div className="xcorr-h"><b>{cap(plainKind(c.type))}</b> <span className="tech-name">({c.type})</span></div>
+                    <div className="loc">{c.endpoint || (c.file_path ? c.file_path + (c.line_no ? ':' + c.line_no : '') : '—')}</div>
+                    <ul className="grouped">
+                      {c.finding_ids.map((fid) => byId[fid]).filter(Boolean).map((f) => (
+                        <li key={f.id} className={'clickable' + (seen.has(f.id) ? ' seen' : '')} onClick={() => onOpen(f)}>
+                          <span className={'src src-' + f.source}>{f.source === 'whitebox' ? 'code' : 'attack'}</span>
+                          <span className="gtool">{f.tool}</span> <span className="gloc">{breakable(locator(f))}</span></li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </>
+        )}
+      </div>
+    </section>
   )
 }
 
