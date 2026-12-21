@@ -19,6 +19,7 @@ def main():
     parser = argparse.ArgumentParser(description="AI Agentic Pentesting Framework")
     parser.add_argument("--version", action="version", version=f"watchtower {__version__}")
     parser.add_argument("-t", "--target", help="Target URL or IP", required=False)
+    parser.add_argument("--source", help="Source code for white-box analysis: a git repo URL (cloned) or a local path. Enables semgrep/bandit/njsscan and black-box/white-box correlation.")
     parser.add_argument("--skip-ask-tools", action="store_true", help="Skip tool selection")
     parser.add_argument("--provider", help="LLM provider: ollama for a local model, an OpenAI-compatible URL, or a name such as openai, anthropic (or claude), openrouter, litellm")
     parser.add_argument("--model", help="Custom model string")
@@ -120,9 +121,13 @@ def main():
     
     graph = create_agent_graph()
     logging.info("Multi-agent state graph compiled successfully.")
-    
+
+    if args.source:
+        logging.info(f"White-box source for this run: {args.source}")
+
     initial_state = {
         "scope_targets": [args.target],
+        "source_target": args.source,
         "available_tools": selected_tools,
         "messages": [],
         "findings": [],

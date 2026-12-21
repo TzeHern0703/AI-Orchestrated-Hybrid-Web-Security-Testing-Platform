@@ -54,8 +54,9 @@
 
 ## Features
 
-- **Multi-agent architecture**: a Planner picks the next tools, a Worker runs them (in parallel when asked), an Analyst turns every tool's output into structured findings, and a Logic Analyst looks for business-logic and IDOR risk.
-- **28 integrated security tools** across port scanning, web fingerprinting, crawling and URL discovery, subdomain and DNS enumeration, vulnerability scanning, TLS analysis, content discovery, parameter and API discovery, XSS and SQL injection, and secret scanning.
+- **Multi-agent architecture**: a Planner picks the next tools, a Worker runs them (in parallel when asked), an Analyst turns every tool's output into structured findings, a Logic Analyst looks for business-logic and IDOR risk, and a Correlator cross-checks black-box and white-box findings.
+- **Black-box + white-box with correlation**: point `--source` at the app's source (a git URL or local path) and the AI also runs source analysis (semgrep, bandit, njsscan). At the end, the Correlator matches outside-in findings against source findings and reports the ones both agree on as confirmed — the cross-check that cuts false positives.
+- **31 integrated security tools** across port scanning, web fingerprinting, crawling and URL discovery, subdomain and DNS enumeration, vulnerability scanning, TLS analysis, content discovery, parameter and API discovery, XSS and SQL injection, secret scanning, and white-box static analysis (SAST).
 - **You choose the toolbox**: an interactive checklist (installed tools pre-ticked) decides which tools the AI may use. The planner cannot run anything outside that list.
 - **Parallel reconnaissance**: the planner can return several tools for one step; the worker runs up to 5 at a time.
 - **Smart truncation**: long tool output is cut down to the lines that matter before it reaches the model, which keeps prompts small and cheap.
@@ -72,7 +73,8 @@ Watchtower compiles a LangGraph state machine with four nodes and runs it until 
 ```mermaid
 flowchart LR
     S([Start]) --> P[Planner]
-    P -- "is_finished" --> E([End])
+    P -- "is_finished" --> C[Correlator]
+    C --> E([End])
     P -- "next_step: tool or [tools]" --> W[Worker]
     W -- "observations" --> A[Analyst]
     A -- "findings" --> L[Logic Analyst]
@@ -82,11 +84,12 @@ flowchart LR
 | Node | File | What it does |
 | --- | --- | --- |
 | **Planner** | [`watchtower/agents/planner.py`](watchtower/agents/planner.py) | Sees the target (and whether it is an IP or a hostname), the allowed tools, all findings so far, and the last 3 observations. Returns an updated plan, the next tool or list of tools, and whether the test is finished. Any model error ends the run cleanly. |
-| **Worker** | [`watchtower/agents/worker.py`](watchtower/agents/worker.py) | Imports `watchtower.tools.<name>` and calls its `run(target, auth_metadata=...)`. Tools that are not in the allowed list are silently dropped. Several tools run in a thread pool (max 5). |
-| **Analyst** | [`watchtower/agents/analyst.py`](watchtower/agents/analyst.py) | Reviews the output of every tool from the latest step and returns findings with `title`, `severity` (Critical, High, Medium, Low, Info), `description`, and `evidence`. False positives and plain tool errors should produce an empty list. |
+| **Worker** | [`watchtower/agents/worker.py`](watchtower/agents/worker.py) | Imports `watchtower.tools.<name>` and calls its `run(target, auth_metadata=..., source=...)`. Black-box tools attack `target`; white-box tools read `source`. Tools that are not in the allowed list are silently dropped. Several tools run in a thread pool (max 5). |
+| **Analyst** | [`watchtower/agents/analyst.py`](watchtower/agents/analyst.py) | Reviews the output of every tool from the latest step and returns findings with `title`, `severity` (Critical, High, Medium, Low, Info), `description`, and `evidence`. Each finding is tagged `analysis_type` (`black-box` or `white-box`) from the tools that produced it. False positives and plain tool errors should produce an empty list. |
 | **Logic Analyst** | [`watchtower/agents/logic_analysis.py`](watchtower/agents/logic_analysis.py) | Runs only when the latest step included a recon tool (`httpx`, `kiterunner`, `arjun`, `gobuster`, `ffuf`, `katana`, `gau`). Produces an "IDOR Logic Analysis Plan" finding with a 1 to 10 confidence score, business impact, high-risk endpoints, and a step-by-step token and user-ID swapping test plan. |
+| **Correlator** | [`watchtower/agents/correlator.py`](watchtower/agents/correlator.py) | Runs once, after the planner finishes, when there are both black-box and white-box findings. Matches the two sets by weakness class (CWE), affected endpoint/parameter, and source location, emitting one "Confirmed (black-box + white-box)" finding per corroborated pair with a 1 to 10 confidence. This is what turns outside-in testing and source analysis into confirmed, lower-false-positive results. |
 
-The shared state ([`watchtower/core/state.py`](watchtower/core/state.py)) carries the scope target, allowed tools, accumulated `observations` and `findings`, the latest step's observations, the current plan, the next step, auth metadata, and the `is_finished` flag. As the graph streams, [`watchtower/main.py`](watchtower/main.py) writes every observation and finding to SQLite under the current run id.
+The shared state ([`watchtower/core/state.py`](watchtower/core/state.py)) carries the scope target, the optional white-box `source_target`, allowed tools, accumulated `observations` and `findings`, the latest step's observations, the current plan, the next step, auth metadata, and the `is_finished` flag. As the graph streams, [`watchtower/main.py`](watchtower/main.py) writes every observation and finding to SQLite under the current run id.
 
 ## Requirements
 
@@ -226,7 +229,16 @@ When reasoning is on, temperature is not sent (reasoning models reject it). With
 python -m watchtower.main -t https://www.example.com
 ```
 
-You get a checklist of all 28 tools with the installed ones pre-ticked. The tools you leave ticked are the only ones the planner may use. Then the agent loop starts and logs every node it executes and every state update.
+You get a checklist of all 31 tools with the installed ones pre-ticked. The tools you leave ticked are the only ones the planner may use. Then the agent loop starts and logs every node it executes and every state update.
+
+### Black-box + white-box run (with correlation)
+
+```bash
+python -m watchtower.main -t https://www.example.com \
+  --source https://github.com/owner/repo
+```
+
+Point `--source` at the running app's source — a git URL (cloned once) or a local path. The planner then runs the white-box tools (`semgrep`, `bandit`, `njsscan`) alongside the black-box ones, and at the end the Correlator reports the vulnerabilities both methods agree on as confirmed. With no `--source`, white-box tools skip and the run is pure black-box.
 
 ### Headless run (CI, scripts, Docker)
 
@@ -260,6 +272,7 @@ python -m watchtower.main [options]
 | Option | Description |
 | --- | --- |
 | `-t, --target TARGET` | Target URL, domain, or IP. Required unless you use `--report`. |
+| `--source SOURCE` | Source code for white-box analysis: a git repo URL (cloned once) or a local path. Enables `semgrep`, `bandit`, `njsscan`, and black-box/white-box correlation. |
 | `--skip-ask-tools` | Do not show the tool checklist; allow every installed tool. |
 | `--provider NAME_OR_URL` | `openai`, `anthropic` / `claude`, `openrouter`, `litellm`, `ollama`, an OpenAI-compatible URL, or another LangChain provider name. |
 | `--model MODEL` | Model id for `--provider`. Required for `ollama` and URL providers. |
@@ -325,6 +338,11 @@ Every tool has a small wrapper in [`watchtower/tools/`](watchtower/tools/) that 
 | | `kiterunner` | `kr scan <url> -A=apiroutes-2202` |
 | Secrets (git repos) | `gitleaks` | shallow `git clone`, then `gitleaks detect --source <clone> -v` |
 | | `trufflehog` | `trufflehog git <repo> --results=verified,unknown --json --no-update` |
+| White-box (SAST) | `semgrep` | `semgrep scan --config auto --quiet --metrics off <source>` |
+| | `bandit` | `bandit -r <source> -ll -f txt` (Python) |
+| | `njsscan` | `njsscan <source>` (JavaScript / Node.js) |
+
+The three white-box tools read `--source` (a git URL cloned once, or a local path) instead of the live target, and skip cleanly when no source is given. Everything else is black-box and attacks the target over the network.
 
 Some of these (`sqlmap` at level and risk 2, `masscan` across all 65535 ports, `nmap -A`, `wpscan` user enumeration) are intrusive and noisy. Untick them in the checklist when the engagement does not allow active exploitation or heavy scanning.
 

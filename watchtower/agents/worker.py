@@ -8,10 +8,12 @@ from watchtower.core.state import AgentState
 MAX_CONCURRENCY = 5
 
 
-def _run_tool(tool_name: str, target: str, auth_metadata: dict) -> dict:
+def _run_tool(tool_name: str, target: str, auth_metadata: dict, source: str | None) -> dict:
     try:
         tool_module = importlib.import_module(f"watchtower.tools.{tool_name}")
-        raw_output = tool_module.run(target, auth_metadata=auth_metadata)
+        # `source` reaches white-box tools; black-box tools accept **kwargs and
+        # ignore it. Black-box tools attack `target`; white-box tools read `source`.
+        raw_output = tool_module.run(target, auth_metadata=auth_metadata, source=source)
     except Exception as e:
         raw_output = f"Error: {e}"
 
@@ -30,20 +32,21 @@ def worker_node(state: AgentState) -> dict:
         return _step_result([])
 
     target = state["scope_targets"][0]
+    source = state.get("source_target")
     runnable = [t for t in tools_to_run if t in available_tools]
 
     if not runnable:
         return _step_result([])
 
     if len(runnable) == 1:
-        return _step_result([_run_tool(runnable[0], target, auth_metadata)])
+        return _step_result([_run_tool(runnable[0], target, auth_metadata, source)])
 
     # Each tool is a blocking subprocess, so threads give real concurrency.
     # executor.map preserves input order, keeping observations deterministic.
     max_workers = min(len(runnable), MAX_CONCURRENCY)
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         observations = list(
-            executor.map(lambda t: _run_tool(t, target, auth_metadata), runnable)
+            executor.map(lambda t: _run_tool(t, target, auth_metadata, source), runnable)
         )
 
     return _step_result(observations)

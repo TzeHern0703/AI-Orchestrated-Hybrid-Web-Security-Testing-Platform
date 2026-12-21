@@ -7,6 +7,7 @@ class AgentState(TypedDict):
     Represents the state of the LangGraph execution.
     """
     scope_targets: List[str]                  # Targets allowed to scan
+    source_target: str                        # Source code for white-box tools: a git URL or local path (optional)
     available_tools: List[str]                # Tools the user has explicitly permitted the LLM to use
     messages: Annotated[List[str], operator.add] 
     findings: Annotated[List[Dict[str, Any]], operator.add]  # Confirmed vulnerabilities

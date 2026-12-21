@@ -133,6 +133,29 @@ def _describe_target(state: AgentState) -> str:
     )
 
 
+def _describe_source(state: AgentState) -> str:
+    from watchtower.tools import WHITEBOX_TOOLS
+
+    source = state.get("source_target")
+    available = set(state.get("available_tools", []))
+    whitebox_available = sorted(WHITEBOX_TOOLS & available)
+
+    if source and whitebox_available:
+        return (
+            f"Source code IS available for white-box analysis: {source}\n"
+            f"White-box (SAST) tools you can run on it: {', '.join(whitebox_available)}.\n"
+            "Run white-box tools as well as black-box ones. Findings from both sides are "
+            "cross-checked at the end to confirm real, exploitable vulnerabilities, so "
+            "running both gives much stronger results."
+        )
+    if whitebox_available:
+        return (
+            f"White-box tools ({', '.join(whitebox_available)}) are allowed but NO source "
+            "was provided, so they will skip. Prefer black-box tools."
+        )
+    return "No source code provided: this is a black-box test."
+
+
 def planner_node(state: AgentState) -> dict:
     findings = state.get("findings", [])
     observations = state.get("observations", [])
@@ -147,6 +170,8 @@ You are an expert autonomous pentesting planner.
 Your goal is to strategize the next sequence of actions based on current findings.
 
 {_describe_target(state)}
+
+{_describe_source(state)}
 
 Available tools you can specify in next_step (Do NOT hallucinate tools outside this list!!):
 {tool_list_str}

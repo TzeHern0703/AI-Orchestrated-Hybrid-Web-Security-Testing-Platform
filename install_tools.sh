@@ -5,7 +5,7 @@
 #           amass, dnsrecon, nuclei, nikto, sqlmap, wpscan, testssl,
 #           sslyze, gobuster, ffuf, arjun, xsstrike, gitleaks,
 #           cmseek, retire, dalfox, kiterunner, naabu, katana, dnsx,
-#           gau, trufflehog
+#           gau, trufflehog, semgrep, bandit, njsscan
 # ============================================================
 
 set -e
@@ -385,6 +385,24 @@ go_install gau github.com/lc/gau/v2/cmd/gau@latest
 github_release_install trufflehog "trufflesecurity/trufflehog" "trufflehog_[0-9.]+_linux_${RELEASE_ARCH}\.tar\.gz$" "trufflehog"
 
 # ════════════════════════════════════════════════════════════
+# 28. semgrep (white-box / SAST, multi-language)
+# ════════════════════════════════════════════════════════════
+log "Installing semgrep..."
+pip3 install semgrep --break-system-packages 2>/dev/null || pip3 install semgrep || warn "semgrep install failed"
+
+# ════════════════════════════════════════════════════════════
+# 29. bandit (white-box / SAST, Python)
+# ════════════════════════════════════════════════════════════
+log "Installing bandit..."
+pip3 install bandit --break-system-packages 2>/dev/null || pip3 install bandit || warn "bandit install failed"
+
+# ════════════════════════════════════════════════════════════
+# 30. njsscan (white-box / SAST, JavaScript / Node.js)
+# ════════════════════════════════════════════════════════════
+log "Installing njsscan..."
+pip3 install njsscan --break-system-packages 2>/dev/null || pip3 install njsscan || warn "njsscan install failed"
+
+# ════════════════════════════════════════════════════════════
 # Download nuclei templates
 # ════════════════════════════════════════════════════════════
 if command -v nuclei &>/dev/null; then
@@ -402,7 +420,8 @@ echo "════════════════════════�
 
 TOOLS=(nmap masscan whatweb wafw00f pd-httpx subfinder amass dnsrecon nuclei \
        nikto sqlmap wpscan testssl sslyze gobuster ffuf arjun xsstrike \
-       gitleaks cmseek retire dalfox kr naabu katana dnsx gau trufflehog)
+       gitleaks cmseek retire dalfox kr naabu katana dnsx gau trufflehog \
+       semgrep bandit njsscan)
 
 for t in "${TOOLS[@]}"; do
   if command -v "$t" &>/dev/null; then

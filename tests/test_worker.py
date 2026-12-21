@@ -29,7 +29,7 @@ class WorkerTests(unittest.TestCase):
         # execution would make barrier.wait() time out and break.
         barrier = threading.Barrier(len(tools), timeout=5)
 
-        def run_fn(target, auth_metadata=None):
+        def run_fn(target, auth_metadata=None, **kwargs):
             barrier.wait()
             return f"ok:{target}"
 
@@ -52,7 +52,7 @@ class WorkerTests(unittest.TestCase):
 
     def test_skips_unavailable_tools(self):
         def fake_import(path):
-            return _fake_module(path, lambda target, auth_metadata=None: "ran")
+            return _fake_module(path, lambda target, auth_metadata=None, **kwargs: "ran")
 
         with mock.patch("watchtower.agents.worker.importlib.import_module", side_effect=fake_import):
             result = worker.worker_node({
@@ -65,7 +65,7 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual([o["tool"] for o in result["observations"]], ["nmap"])
 
     def test_captures_tool_errors(self):
-        def boom(target, auth_metadata=None):
+        def boom(target, auth_metadata=None, **kwargs):
             raise RuntimeError("kaboom")
 
         with mock.patch("watchtower.agents.worker.importlib.import_module",

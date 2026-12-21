@@ -6,6 +6,7 @@ from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_core.output_parsers import PydanticOutputParser
 from watchtower.core.state import AgentState, latest_step_observations
 from watchtower.agents.planner import get_llm
+from watchtower.tools import WHITEBOX_TOOLS
 
 class Finding(BaseModel):
     title: str = Field(description="A concise title for the discovered vulnerability or configuration issue.")
@@ -32,7 +33,12 @@ def analyst_node(state: AgentState) -> dict:
         return {"findings": []}
 
     target = latest[0].get("target", "Unknown")
-    tools = ", ".join(obs.get("tool", "Unknown") for obs in latest)
+    step_tools = [obs.get("tool", "Unknown") for obs in latest]
+    tools = ", ".join(step_tools)
+    # A step that ran any white-box (SAST) tool produces white-box findings;
+    # otherwise the findings came from live black-box testing. The correlator
+    # later matches the two sets to confirm real, exploitable vulnerabilities.
+    analysis_type = "white-box" if any(t in WHITEBOX_TOOLS for t in step_tools) else "black-box"
 
     parser = PydanticOutputParser(pydantic_object=AnalystOutput)
 
@@ -55,7 +61,12 @@ Review every tool's output. Extract any true findings as structured data. If the
         llm = get_llm()
         chain = llm | parser
         result = chain.invoke([HumanMessage(content=prompt)])
-        new_findings = [f.model_dump() for f in result.findings]
+        new_findings = []
+        for f in result.findings:
+            finding = f.model_dump()
+            finding["analysis_type"] = analysis_type
+            finding["source_tools"] = step_tools
+            new_findings.append(finding)
         return {"findings": new_findings}
     except Exception as e:
         logging.error(f"Analyst execution error: {e}")
