@@ -29,7 +29,10 @@
 #     descriptive name (reported by the scorer as outside the taxonomy). Same vocabulary as
 #     vampi.toml / nodegoat.toml.
 #   * `endpoints = ["*"]` (app-wide) is used twice (JS-23 error handling, JS-25 JWT). That is
-#     a LENIENT match (any finding of that type anywhere counts); check those rows by hand.
+#     a LENIENT match (any finding of that type anywhere counts). JS-23 is `manual = true`
+#     (its info_disclosure `*` would wrongly credit the /ftp listing etc., so it is scored by
+#     hand, not in recall). JS-25 (auth_bypass) stays a by-hand check: no auth_bypass finding
+#     currently credits it, so leaving it in recall as a true miss is the honest scoring.
 app = "juiceshop"
 version = "v17.1.1"
 documented_count = 46
@@ -250,6 +253,10 @@ evidence = "lib/insecurity.ts:138 `url.includes(allowedUrl)` (vuln-line marker);
 id = "JS-19"
 title = "Directory listing of /ftp exposing confidential documents"
 type = "directory_listing"
+# gobuster labels the browsable /ftp directory `info_disclosure` (its classify_path lumps
+# /ftp, .git, .env, backups there) rather than the finer `directory_listing`. That is still
+# a real detection of THIS exposed directory, so the key accepts it. (Post-hoc Phase 7a note.)
+accept_types = ["info_disclosure"]
 endpoints = ["GET /ftp"]
 files = ["server.ts:260"]
 auth = false
@@ -294,6 +301,10 @@ type = "info_disclosure"
 endpoints = ["*"]
 files = ["server.ts:648"]
 auth = false
+# App-wide verbose errors can't be pinned to a (type, endpoint): the `*` endpoint would
+# auto-credit ANY info_disclosure finding (e.g. the /ftp listing), which is a false match.
+# So this entry is scored by hand, not counted in recall. (Post-hoc Phase 7a note.)
+manual = true
 challenges = ["errorHandlingChallenge"]
 evidence = "server.ts:648 `app.use(errorhandler())` renders full errors app-wide (LENIENT `*` match: check by hand)"
 

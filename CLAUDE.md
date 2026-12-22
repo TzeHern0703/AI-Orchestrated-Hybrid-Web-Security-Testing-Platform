@@ -819,10 +819,17 @@ Gotchas:
     in-scope; NodeGoat fixed 4/17 all, 4/7 in-scope, 0 confirmed; Juice Shop fixed & ai both
     5/47 all, 5/11 reachable, confirmed precision 2/2 (the login & search sqli). Most
     documented vulns are outside the taxonomy (access control, mass assignment, business
-    logic, ...). NOTE two Juice Shop rows need manual correction (they cancel out): JS-23
-    error-handling is a lenient `*` match credited to unrelated info_disclosure findings, and
-    JS-19 `/ftp` is a real hit the scorer misses because gobuster typed it `info_disclosure`
-    not `directory_listing`.
+    logic, ...). The two mis-scored Juice Shop rows are now FIXED (post-hoc, 2026-12-22,
+    keys + scorer; re-scored on scan 5e1f57fc -> `eval/results/2026-12-22_juiceshop_phase7a_scorerfix.json`;
+    they cancel in aggregate and the headline precision 2/2 & raw-high 5/5 are unchanged, recall
+    reachable moves 5/11 -> 5/10 as JS-23 leaves the denominator): JS-19 `/ftp` now matches via a
+    new per-entry `accept_types=["info_disclosure"]` (gobuster's coarser-but-valid label for the
+    browsable dir); JS-23 error-handling is now `manual=true` (its `*` info_disclosure match would
+    wrongly credit the /ftp listing, so it is scored by hand and left OUT of the recall denominator).
+    The scorer gained `type_matches`/`accept_types` and a `manual` flag (`eval/test_score.py` +2
+    tests, 9/9 green). The other `*` rows were reviewed and left as-is: JS-25 (auth_bypass) is a
+    true miss not currently credited; NG-A5's missing-header `*` is a correct app-wide match; NG-A6
+    is out-of-taxonomy so never credited.
   - **Found a false confirmation in the engine (FIXED 2026-12-08, post-hoc, user-approved):**
     on VAmPI, ZAP `unclassified` (POST /users/v1/login) + Bandit `unclassified` (config.py:13,
     really the weak JWT key) were "confirmed" only because they share the FALLBACK type and the

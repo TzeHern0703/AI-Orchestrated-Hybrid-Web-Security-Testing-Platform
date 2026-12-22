@@ -90,8 +90,15 @@ def file_matches(vuln: dict, file_path: str | None, line_no: int | None) -> bool
     return False
 
 
+def type_matches(vuln: dict, type_: str | None) -> bool:
+    """The platform's class for this vuln, OR a coarser-but-valid class the key explicitly
+    accepts via `accept_types` (e.g. gobuster labels a browsable `/ftp` directory
+    `info_disclosure`, not `directory_listing` — still a real detection of the same issue)."""
+    return type_ == vuln["type"] or type_ in vuln.get("accept_types", [])
+
+
 def finding_matches(vuln: dict, f: dict) -> bool:
-    if f.get("type") != vuln["type"]:
+    if not type_matches(vuln, f.get("type")):
         return False
     if f.get("source") == "blackbox":
         return endpoint_matches(vuln, f.get("endpoint")) and param_ok(vuln, f.get("http_param"))
@@ -99,7 +106,7 @@ def finding_matches(vuln: dict, f: dict) -> bool:
 
 
 def correlation_matches(vuln: dict, c: dict) -> bool:
-    return (c.get("status") == "confirmed" and c.get("type") == vuln["type"]
+    return (c.get("status") == "confirmed" and type_matches(vuln, c.get("type"))
             and (endpoint_matches(vuln, c.get("endpoint")) or file_matches(vuln, c.get("file_path"), c.get("line_no"))))
 
 
@@ -116,14 +123,18 @@ def score(key: dict, scan: dict) -> dict:
         matched_ids |= {f["id"] for f in findings if finding_matches(v, f)}
         rows.append({"id": v["id"], "title": v["title"], "type": v["type"], "auth": v.get("auth", False),
                      "in_scope": v["type"] in PLATFORM_TYPES, "derived": v.get("derived", False),
-                     "live": v.get("runtime_enabled", True),
+                     "live": v.get("runtime_enabled", True), "manual": v.get("manual", False),
                      "blackbox": bb, "whitebox": wb, "confirmed": conf, "found": bool(bb or wb)})
 
     def recall(subset):
         return {"found": sum(r["found"] for r in subset), "confirmed": sum(r["confirmed"] for r in subset),
                 "total": len(subset)}
 
-    in_scope = [r for r in rows if r["in_scope"]]
+    # `manual` vulns can't be auto-scored by (type, endpoint) — e.g. app-wide verbose error
+    # pages matched only by a lenient `*` endpoint, which would over-credit unrelated findings.
+    # They are listed and shown with their matched tools, but left OUT of the recall denominators.
+    auto = [r for r in rows if not r["manual"]]
+    in_scope = [r for r in auto if r["in_scope"]]
     confirmed = [c for c in corrs if c.get("status") == "confirmed"]
     confirmed_ok = [c for c in confirmed if any(correlation_matches(v, c) for v in vulns)]
     high = [f for f in findings if f.get("source") == "blackbox" and f.get("severity") in ("high", "critical")]
@@ -135,8 +146,9 @@ def score(key: dict, scan: dict) -> dict:
     return {
         "scan_id": scan.get("scan_id"), "target": scan.get("target"), "mode": scan.get("mode"),
         "status": scan.get("status"), "rows": rows,
-        "recall": {"all": recall(rows), "in_scope": recall(in_scope),
+        "recall": {"all": recall(auto), "in_scope": recall(in_scope),
                    "reachable": recall([r for r in in_scope if not r["auth"] and r["live"]])},
+        "manual": [r["id"] for r in rows if r["manual"]],
         "precision": {"confirmed": {"match": len(confirmed_ok), "total": len(confirmed)},
                       "raw_high_blackbox": {"match": len(high_ok), "total": len(high)}},
         "unmatched_by_type": dict(sorted(unmatched.items(), key=lambda kv: -kv[1])),
@@ -156,13 +168,16 @@ def print_report(s: dict) -> None:
         print(f"{r['id']:10} {r['type'][:24]:24} {'in' if r['in_scope'] else 'out':6} "
               f"{'yes' if r['auth'] else 'no':5} {(','.join(r['blackbox']) or '-')[:22]:22} "
               f"{(','.join(r['whitebox']) or '-')[:16]:16} {'YES' if r['confirmed'] else '-'}"
-              + ("   (derived)" if r["derived"] else "") + ("   (off at runtime)" if not r["live"] else ""))
+              + ("   (derived)" if r["derived"] else "") + ("   (off at runtime)" if not r["live"] else "")
+              + ("   (manual review)" if r["manual"] else ""))
     rc, p = s["recall"], s["precision"]
     print(f"recall    all {_frac(rc['all'])} | in-scope {_frac(rc['in_scope'])} | "
           f"reachable in-scope {_frac(rc['reachable'])}")
     print(f"confirmed all {_frac(rc['all'], 'confirmed')} | in-scope {_frac(rc['in_scope'], 'confirmed')}")
     print(f"precision confirmed correlations {_frac(p['confirmed'], 'match')} | "
           f"raw high-severity black-box {_frac(p['raw_high_blackbox'], 'match')}")
+    if s.get("manual"):
+        print("manual-review items (not auto-scored; verify by hand): " + ", ".join(s["manual"]))
     if s["unmatched_by_type"]:
         print("unmatched findings (review by hand, not automatically false positives): "
               + ", ".join(f"{t} {n}" for t, n in s["unmatched_by_type"].items()))
