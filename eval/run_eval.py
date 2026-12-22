@@ -1,14 +1,29 @@
 """Run lab scans one after another and record comparable metrics (for the evaluation).
 
 usage: python run_eval.py <out.json> <target>:<mode> [<target>:<mode> ...]
-Talks only to the platform's own backend on loopback (127.0.0.1:8001).
+Talks only to the platform's own backend on loopback (127.0.0.1:<BACKEND_PORT>,
+read from .env; default 8001).
 """
 import json
 import sys
 import time
 import urllib.request
+from pathlib import Path
 
-API = "http://127.0.0.1:8001"
+
+def _api_base() -> str:
+    port = "8001"
+    env = Path(__file__).resolve().parent.parent / ".env"
+    try:
+        for line in env.read_text().splitlines():
+            if line.strip().startswith("BACKEND_PORT="):
+                port = line.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return f"http://127.0.0.1:{port}"
+
+
+API = _api_base()
 
 
 def call(path, body=None, timeout=60):
