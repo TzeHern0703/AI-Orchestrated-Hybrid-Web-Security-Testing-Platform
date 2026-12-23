@@ -1,0 +1,442 @@
+{
+ "runs": [
+  {
+   "target": "juiceshop",
+   "mode": "fixed",
+   "scan_id": "c4bd1bdf-6601-4475-a5e7-e2bf6e56e60d",
+   "status": "done",
+   "seconds": 901,
+   "tools": [
+    {
+     "tool": "nmap",
+     "status": "done",
+     "findings": 1,
+     "error": null
+    },
+    {
+     "tool": "gobuster",
+     "status": "done",
+     "findings": 20,
+     "error": null
+    },
+    {
+     "tool": "nuclei",
+     "status": "done",
+     "findings": 13,
+     "error": null
+    },
+    {
+     "tool": "zap",
+     "status": "done",
+     "findings": 64,
+     "error": null
+    },
+    {
+     "tool": "hydra",
+     "status": "done",
+     "findings": 1,
+     "error": null
+    },
+    {
+     "tool": "semgrep",
+     "status": "done",
+     "findings": 6,
+     "error": null
+    },
+    {
+     "tool": "bandit",
+     "status": "done",
+     "findings": 0,
+     "error": null
+    },
+    {
+     "tool": "sqlmap",
+     "status": "done",
+     "findings": 2,
+     "error": null
+    },
+    {
+     "tool": "correlation",
+     "status": "done",
+     "findings": 64,
+     "error": null
+    }
+   ],
+   "findings": 107,
+   "by_type": {
+    "open_port": 1,
+    "content_discovery": 18,
+    "info_disclosure": 9,
+    "missing_security_header": 23,
+    "technology": 6,
+    "misconfiguration": 4,
+    "cors_misconfig": 33,
+    "unclassified": 2,
+    "sqli": 10,
+    "weak_credentials": 1
+   },
+   "correlation": {
+    "by_status": {
+     "blackbox_only": 58,
+     "confirmed": 2,
+     "whitebox_only": 4
+    },
+    "by_type": {
+     "missing_security_header": {
+      "blackbox_only": 13
+     },
+     "weak_credentials": {
+      "blackbox_only": 1
+     },
+     "cors_misconfig": {
+      "blackbox_only": 33
+     },
+     "info_disclosure": {
+      "blackbox_only": 8
+     },
+     "misconfiguration": {
+      "blackbox_only": 3
+     },
+     "sqli": {
+      "confirmed": 2,
+      "whitebox_only": 4
+     }
+    }
+   },
+   "confirmed": [
+    {
+     "type": "sqli",
+     "endpoint": "GET /rest/products/search",
+     "http_param": "q",
+     "file_path": "routes/search.ts",
+     "line_no": 23,
+     "confidence": 0.95
+    },
+    {
+     "type": "sqli",
+     "endpoint": "POST /rest/user/login",
+     "http_param": "email",
+     "file_path": "routes/login.ts",
+     "line_no": 36,
+     "confidence": 0.95
+    }
+   ],
+   "whitebox_only": [
+    {
+     "type": "sqli",
+     "file_path": "data/static/codefixes/unionSqlInjectionChallenge_1.ts",
+     "line_no": 6
+    },
+    {
+     "type": "sqli",
+     "file_path": "data/static/codefixes/dbSchemaChallenge_3.ts",
+     "line_no": 11
+    },
+    {
+     "type": "sqli",
+     "file_path": "data/static/codefixes/unionSqlInjectionChallenge_3.ts",
+     "line_no": 10
+    },
+    {
+     "type": "sqli",
+     "file_path": "data/static/codefixes/dbSchemaChallenge_1.ts",
+     "line_no": 5
+    }
+   ],
+   "decision_log": [],
+   "wire": {
+    "packets": 0,
+    "bytes": 0,
+    "http_requests": 0,
+    "requests_by_tool": {},
+    "responses_by_class": {},
+    "error": null
+   }
+  },
+  {
+   "target": "juiceshop",
+   "mode": "ai",
+   "scan_id": "7a57be00-d456-4cf7-a8f9-871cf732f056",
+   "status": "done",
+   "seconds": 894,
+   "tools": [
+    {
+     "tool": "nmap",
+     "status": "done",
+     "findings": 1,
+     "error": null
+    },
+    {
+     "tool": "gobuster",
+     "status": "done",
+     "findings": 20,
+     "error": null
+    },
+    {
+     "tool": "nuclei",
+     "status": "done",
+     "findings": 13,
+     "error": null
+    },
+    {
+     "tool": "zap",
+     "status": "done",
+     "findings": 64,
+     "error": null
+    },
+    {
+     "tool": "sqlmap",
+     "status": "done",
+     "findings": 2,
+     "error": null
+    },
+    {
+     "tool": "semgrep",
+     "status": "done",
+     "findings": 6,
+     "error": null
+    },
+    {
+     "tool": "hydra",
+     "status": "done",
+     "findings": 1,
+     "error": null
+    },
+    {
+     "tool": "bandit",
+     "status": "done",
+     "findings": 0,
+     "error": null
+    },
+    {
+     "tool": "correlation",
+     "status": "done",
+     "findings": 64,
+     "error": null
+    }
+   ],
+   "findings": 107,
+   "by_type": {
+    "open_port": 1,
+    "content_discovery": 18,
+    "info_disclosure": 9,
+    "technology": 6,
+    "missing_security_header": 23,
+    "misconfiguration": 4,
+    "cors_misconfig": 33,
+    "unclassified": 2,
+    "sqli": 10,
+    "weak_credentials": 1
+   },
+   "correlation": {
+    "by_status": {
+     "blackbox_only": 58,
+     "confirmed": 2,
+     "whitebox_only": 4
+    },
+    "by_type": {
+     "cors_misconfig": {
+      "blackbox_only": 33
+     },
+     "missing_security_header": {
+      "blackbox_only": 13
+     },
+     "misconfiguration": {
+      "blackbox_only": 3
+     },
+     "weak_credentials": {
+      "blackbox_only": 1
+     },
+     "info_disclosure": {
+      "blackbox_only": 8
+     },
+     "sqli": {
+      "confirmed": 2,
+      "whitebox_only": 4
+     }
+    }
+   },
+   "confirmed": [
+    {
+     "type": "sqli",
+     "endpoint": "GET /rest/products/search",
+     "http_param": "q",
+     "file_path": "routes/search.ts",
+     "line_no": 23,
+     "confidence": 0.95
+    },
+    {
+     "type": "sqli",
+     "endpoint": "POST /rest/user/login",
+     "http_param": "email",
+     "file_path": "routes/login.ts",
+     "line_no": 36,
+     "confidence": 0.95
+    }
+   ],
+   "whitebox_only": [
+    {
+     "type": "sqli",
+     "file_path": "data/static/codefixes/dbSchemaChallenge_3.ts",
+     "line_no": 11
+    },
+    {
+     "type": "sqli",
+     "file_path": "data/static/codefixes/dbSchemaChallenge_1.ts",
+     "line_no": 5
+    },
+    {
+     "type": "sqli",
+     "file_path": "data/static/codefixes/unionSqlInjectionChallenge_1.ts",
+     "line_no": 6
+    },
+    {
+     "type": "sqli",
+     "file_path": "data/static/codefixes/unionSqlInjectionChallenge_3.ts",
+     "line_no": 10
+    }
+   ],
+   "decision_log": [
+    {
+     "step": 1,
+     "action": "run_nmap",
+     "source": "ai",
+     "tool": "nmap",
+     "reason": "We need to orchestrate tools. The instruction: run recon/discovery and detectors, then confirm any sqli candidates with sqlmap, run the white-box analyzer, and finish. So order: first recon (nmap), then content discovery (gobuster), then detectors (nuclei, zap). After detectors, if any sqli candidates, run sqlmap. Then run white-box analyzer (semgrep, bandit). Then finish.\n\nWe must call exactly one function each turn. So first turn: run_nmap. Provide narration and reason."
+    },
+    {
+     "step": 2,
+     "action": "run_gobuster",
+     "source": "ai",
+     "tool": "gobuster",
+     "reason": "We have run nmap, got open_port 1 (maybe HTTP). No sqli candidates. Next step: we need discovery of web paths (gobuster) to find endpoints. Then run detectors (nuclei, zap). Then run sqlmap if zap finds sqli. Also run semgrep for static analysis. Order: after nmap, run gobuster to enumerate directories. Then run nuclei for known vulnerabilities. Then run zap for active scanning to find sqli candidates. Then run sqlmap to confirm. Then run semgrep for static analysis. Finally finish.\n\nWe need to "
+    },
+    {
+     "step": 3,
+     "action": "run_nuclei",
+     "source": "ai",
+     "tool": "nuclei",
+     "reason": "We have run nmap (found open_port 1) and gobuster (found content discovery 18, info disclosure 2). No sqli candidates yet. Next step: run nuclei for template-based vulnerability scan. Then zap for active web scan to find sqli candidates. Then sqlmap to confirm. Also run semgrep for static analysis. Order: after recon, run nuclei, then zap, then sqlmap, then semgrep/bandit maybe. The instruction: \"run recon/discovery and detectors, then confirm any sqli candidates with sqlmap, run the white-box a"
+    },
+    {
+     "step": 4,
+     "action": "run_zap",
+     "source": "ai",
+     "tool": "zap",
+     "reason": "We have run nmap, gobuster, nuclei. No sqli candidates yet. Next step should be active web scan with zap to find sqli/xss candidates. Then run sqlmap if candidates found. Also run semgrep for static analysis. According to instruction: run recon/discovery and detectors, then confirm any sqli candidates with sqlmap, run white-box analyzer, and finish. So after detectors (nuclei, zap) we should run sqlmap if any candidates, then semgrep/bandit. Since we haven't run zap yet, do that next."
+    },
+    {
+     "step": 5,
+     "action": "run_sqlmap",
+     "source": "ai",
+     "tool": "sqlmap",
+     "reason": "We have run recon, gobuster, nuclei, zap. Zap found 2 sqli candidates: GET /rest/products/search?q and POST /rest/user/login email. Next step: confirm with sqlmap. Also we should run white-box analysis (semgrep) for static detection. The instruction: run recon/discovery and detectors, then confirm any sqli candidates with sqlmap, run the white-box analyzer, and finish. So after zap, we should run sqlmap to confirm. Then run semgrep (and maybe bandit). Then finish.\n\nWe need to call one function p"
+    },
+    {
+     "step": 6,
+     "action": "run_semgrep",
+     "source": "ai",
+     "tool": "semgrep",
+     "reason": "We have run nmap, gobuster, nuclei, zap, sqlmap. The sqlmap output shows sqli candidates confirmed? It says by_type sqli:2 and repeats candidates. Likely sqlmap attempted and maybe succeeded? The output doesn't indicate success details, but we have sqli candidates. Next step: run white-box analysis (semgrep) to see code-level issues. Then finish. So next action: run_semgrep."
+    },
+    {
+     "step": 7,
+     "action": "finish",
+     "source": "ai",
+     "tool": null,
+     "reason": "We have run all tools: nmap, gobuster, nuclei, zap, sqlmap, semgrep. The instructions: \"run recon/discovery and detectors, then confirm any sqli candidates with sqlmap, run the white-box analyzer, and finish.\" We have done that. Now we should finish. Provide reason."
+    },
+    {
+     "step": 8,
+     "action": "run_hydra",
+     "source": "fallback",
+     "tool": "hydra",
+     "reason": "fixed-pipeline safety net"
+    },
+    {
+     "step": 9,
+     "action": "run_bandit",
+     "source": "fallback",
+     "tool": "bandit",
+     "reason": "fixed-pipeline safety net"
+    }
+   ],
+   "wire": {
+    "packets": 0,
+    "bytes": 0,
+    "http_requests": 0,
+    "requests_by_tool": {},
+    "responses_by_class": {},
+    "error": null
+   }
+  }
+ ],
+ "summary": {
+  "juiceshop/fixed": {
+   "mode": "fixed",
+   "runs": 1,
+   "seconds": {
+    "n": 1,
+    "mean": 901.0,
+    "min": 901,
+    "max": 901
+   },
+   "findings": {
+    "n": 1,
+    "mean": 107.0,
+    "min": 107,
+    "max": 107
+   },
+   "confirmed": {
+    "n": 1,
+    "mean": 2.0,
+    "min": 2,
+    "max": 2
+   },
+   "per_run": [
+    {
+     "scan_id": "c4bd1bdf-6601-4475-a5e7-e2bf6e56e60d",
+     "status": "done",
+     "seconds": 901,
+     "findings": 107,
+     "confirmed": 2,
+     "llm_driven": null
+    }
+   ]
+  },
+  "juiceshop/ai": {
+   "mode": "ai",
+   "runs": 1,
+   "seconds": {
+    "n": 1,
+    "mean": 894.0,
+    "min": 894,
+    "max": 894
+   },
+   "findings": {
+    "n": 1,
+    "mean": 107.0,
+    "min": 107,
+    "max": 107
+   },
+   "confirmed": {
+    "n": 1,
+    "mean": 2.0,
+    "min": 2,
+    "max": 2
+   },
+   "per_run": [
+    {
+     "scan_id": "7a57be00-d456-4cf7-a8f9-871cf732f056",
+     "status": "done",
+     "seconds": 894,
+     "findings": 107,
+     "confirmed": 2,
+     "llm_driven": true
+    }
+   ],
+   "llm_driven_runs": 1,
+   "valid_for_rq3": true
+  }
+ }
+}
