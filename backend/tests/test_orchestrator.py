@@ -6,7 +6,7 @@ target is fixed by the caller and every run still goes through run()->ensure_lab
 import pytest
 
 from app.core.llm.base import LLMClient, LLMError, LLMResponse, ToolCall
-from app.core.orchestrator import ActionResult, orchestrate
+from app.core.orchestrator import ActionResult, fallback_narration, orchestrate, summarize_result
 
 TOOLS = ["nmap", "gobuster", "nuclei", "zap", "semgrep", "sqlmap"]
 
@@ -97,3 +97,44 @@ def test_llm_error_propagates_for_caller_fallback():
     with pytest.raises(LLMError):
         orchestrate(target_name="juiceshop", available_tools=TOOLS,
                     llm=FakeLLM([LLMError("ollama down")]), run_tool=run_tool, max_steps=12)
+
+
+# --- plain-language narration (Phase N) ---------------------------------------------
+def test_decision_carries_plain_language_narration_and_result_summary():
+    run_tool, _ = _runner()
+    llm = FakeLLM([_call("run_zap", "Let me test the search for injection"), _call("finish")])
+    _, decisions = orchestrate(target_name="juiceshop", available_tools=TOOLS,
+                               llm=llm, run_tool=run_tool, max_steps=12)
+    assert decisions[0]["narration"] == "Let me test the search for injection"  # why, in human terms
+    assert decisions[0]["result_summary"]  # what it found, in plain language
+
+
+def test_narration_prefers_the_narration_argument_over_content():
+    run_tool, _ = _runner()
+    call = LLMResponse(tool_call=ToolCall("run_zap", {"narration": "The search looks injectable."}), content="because")
+    _, decisions = orchestrate(target_name="juiceshop", available_tools=TOOLS,
+                               llm=FakeLLM([call, _call("finish")]), run_tool=run_tool, max_steps=12)
+    assert decisions[0]["narration"] == "The search looks injectable."
+
+
+def test_narration_falls_back_to_a_canned_line_when_blank():
+    run_tool, _ = _runner()
+    _, decisions = orchestrate(target_name="juiceshop", available_tools=TOOLS,
+                               llm=FakeLLM([LLMResponse(ToolCall("finish"), "")]), run_tool=run_tool, max_steps=12)
+    assert decisions[-1]["narration"]  # non-empty, readable canned finish line
+
+
+def test_result_summary_reads_in_plain_language_per_type():
+    zap = ActionResult(tool="zap", status="done", findings=2, summary={"by_type": {"sqli": 2}})
+    assert summarize_result(zap) == "Flagged 2 SQL-injection points."
+    sqlmap = ActionResult(tool="sqlmap", status="done", findings=1, summary={"by_type": {"sqli": 1}})
+    assert summarize_result(sqlmap) == "Confirmed 1 SQL-injection point by live exploitation."
+    empty = ActionResult(tool="nmap", status="done", findings=0, summary={"by_type": {}})
+    assert "nothing" in summarize_result(empty).lower()
+    failed = ActionResult(tool="zap", status="failed", findings=0, summary={})
+    assert "didn't finish" in summarize_result(failed)
+
+
+def test_fallback_narration_names_the_tool_in_plain_language():
+    assert fallback_narration("zap") == "Falling back to the standard checklist — running the web scanner next."
+    assert "standard checklist" in fallback_narration("nmap")

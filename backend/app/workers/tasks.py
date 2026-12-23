@@ -23,7 +23,7 @@ from app.core.bridges import build_bridges
 from app.core.config import get_settings
 from app.core.correlation import correlate
 from app.core.llm import GroqClient, LLMClient, LLMError, OllamaClient
-from app.core.orchestrator import ActionResult, orchestrate
+from app.core.orchestrator import ActionResult, fallback_narration, orchestrate, summarize_result
 from app.core.findings import Finding, Source
 from app.core.safety import lab_base_url, lab_source_dir
 from app.core.scans import ScanStatus, ToolRun, ToolRunStatus
@@ -197,15 +197,25 @@ def _run_ai(sid: UUID, target: Target, target_name: str, tool_names: list[str]) 
     except LLMError as exc:
         log.warning("run_scan %s: LLM unavailable (%s); falling back to fixed pipeline", sid, exc)
         decisions.append({"step": len(decisions) + 1, "action": "error", "reason": str(exc)[:300],
-                          "tool": None, "outcome": "LLM error; handing off to fixed pipeline", "source": "ai"})
+                          "tool": None, "outcome": "LLM error; handing off to fixed pipeline", "source": "ai",
+                          "narration": "The AI assistant was unavailable, so I'm switching to the standard checklist.",
+                          "result_summary": ""})
 
     # Safety net: run every tool the AI did not, in fixed order.
     for name in tool_names:
         if name not in results:
-            run_tool(name)
+            res = run_tool(name)
             decisions.append({"step": len(decisions) + 1, "action": "run_" + name, "reason":
                               "fixed-pipeline safety net", "tool": name,
-                              "outcome": f"{name} run by safety net", "source": "fallback"})
+                              "outcome": f"{name} run by safety net", "source": "fallback",
+                              "narration": fallback_narration(name), "result_summary": summarize_result(res)})
+
+    # Stamp the provider/model that drove this run onto each step (recorded at run time, so the
+    # UI shows the model actually in use — Groq vs Ollama — not a hard-coded guess).
+    provider = (settings.llm_provider or "ollama").strip().lower()
+    model = settings.groq_model if provider == "groq" else settings.ollama_model
+    for d in decisions:
+        d["model"], d["provider"] = model, provider
     return runs, decisions
 
 

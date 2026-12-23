@@ -41,6 +41,15 @@ class Matching(unittest.TestCase):
     def test_type_must_match(self):
         self.assertFalse(score.finding_matches(SQLI, bb(type="xss", endpoint="GET /users/v1/x")))
 
+    def test_accept_types_allows_a_coarser_platform_class(self):
+        v = {"id": "d", "title": "t", "type": "directory_listing", "endpoints": ["GET /ftp"],
+             "files": [], "accept_types": ["info_disclosure"]}
+        # the finer class matches, and so does the explicitly accepted coarser one
+        self.assertTrue(score.finding_matches(v, bb(type="directory_listing", endpoint="GET /ftp")))
+        self.assertTrue(score.finding_matches(v, bb(type="info_disclosure", endpoint="GET /ftp")))
+        # an unrelated class still does not
+        self.assertFalse(score.finding_matches(v, bb(type="xss", endpoint="GET /ftp")))
+
 
 class Scoring(unittest.TestCase):
     def test_recall_precision_and_false_confirmation(self):
@@ -64,6 +73,21 @@ class Scoring(unittest.TestCase):
         self.assertEqual(s["precision"]["confirmed"], {"match": 1, "total": 2})
         self.assertEqual(s["unmatched_by_type"], {"unclassified": 1})
 
+
+    def test_manual_vuln_is_listed_but_left_out_of_recall(self):
+        auto = {**SQLI, "id": "A-1", "auth": False}
+        man = {**SQLI, "id": "M-1", "type": "info_disclosure", "endpoints": ["*"],
+               "params": [], "files": [], "auth": False, "manual": True}
+        scan = {"findings": [bb(id="x", type="info_disclosure", endpoint="GET /ftp", severity="low")],
+                "correlations": []}
+        s = score.score({"app": "x", "vuln": [auto, man]}, scan)
+        self.assertEqual(s["manual"], ["M-1"])
+        # the manual row is dropped from every recall denominator (only the auto vuln counts)
+        self.assertEqual(s["recall"]["all"]["total"], 1)
+        self.assertEqual(s["recall"]["in_scope"]["total"], 1)
+        self.assertEqual(s["recall"]["reachable"]["total"], 1)
+        # but it is still present as a row (shown, marked manual)
+        self.assertEqual({r["id"] for r in s["rows"]}, {"A-1", "M-1"})
 
     def test_runtime_disabled_entries_leave_the_reachable_denominator(self):
         off = {**SQLI, "id": "X-3", "auth": False, "runtime_enabled": False}

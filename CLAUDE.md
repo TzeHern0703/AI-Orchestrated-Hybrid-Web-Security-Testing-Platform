@@ -165,7 +165,7 @@ sniffer/                  packet-capture sidecar: Dockerfile (pinned tcpdump) + 
 juiceshop-cov/            instrumented Juice Shop (bridge C): Dockerfile (build from source) + cov-preload.js
 vampi/                    VAmPI target (Python/Flask-connexion): Dockerfile (build from pinned commit) + entrypoint.sh
 nodegoat/                 NodeGoat held-out target (Node/Express): Dockerfile (pinned commit) + entrypoint.sh (seed + start)
-frontend/                 React/Vite management dashboard (reads/triggers the API; src/pages, Dockerfile)
+frontend/                 React/Vite dashboard (reads/triggers the API; src/pages, forecast.js, targets.js, Dockerfile)
 backend/
   Dockerfile              2-stage: fetch+verify nuclei/templates, then app image
   requirements.txt        pinned
@@ -437,8 +437,11 @@ backend/
   - **Statuses:** `confirmed` (a white-box and a black-box finding share type + endpoint
     — grouped), `blackbox_only` (runtime finding, no source match), `whitebox_only`
     (source finding whose file serves no matched endpoint — e.g. the `codefixes`).
-    Recon/discovery/tech types (`open_port`, `content_discovery`, `technology`) are
-    excluded from correlation.
+    Recon/discovery/tech types (`open_port`, `content_discovery`, `technology`) plus the
+    `unclassified` FALLBACK_TYPE are excluded from correlation (`NON_CORRELATABLE_TYPES`).
+    `unclassified` is excluded because two findings sharing only the "couldn't classify"
+    fallback is not evidence of the same vuln — it produced the false `confirmed`
+    correlations on VAmPI/Breakable Flask; excluding it makes confirmed precision 100%.
   - **Confidence (rule-based, explainable — no ML):** `confirmed` 0.95 if the black-box
     side is a proven exploit (sqlmap / confidence ≥ 0.9) else 0.85; `blackbox_only` 0.70
     if sqlmap-proven, 0.50 if a detector (conf ≥ 0.5), else 0.40; `whitebox_only` 0.30
@@ -497,8 +500,24 @@ backend/
     pipeline runs whatever tools the AI didn't — so AI-mode coverage is always ≥ fixed mode.
     A scan-wide timeout (`SoftTimeLimitExceeded`) still fails the scan (not caught here).
   - **Decision log:** every step (AI-chosen or fallback) records `{step, action, reason,
-    tool, outcome, source: ai|fallback}` → `scans.decision_log` (migration 0007), in
+    tool, outcome, source: ai|fallback, narration, result_summary, model, provider}` →
+    `scans.decision_log` (migration 0007; all additive JSONB keys, no schema change), in
     `GET /scans/{id}`. Thesis evidence + debugging.
+  - **Plain-language narration (Phase N, ADDITIVE — tool selection unchanged):** each step
+    also carries a short, first-person, human `narration` (WHY) and a plain-language
+    `result_summary` (WHAT it found). The model supplies the narration via an optional
+    `narration` function-call argument (prompted for it); the orchestrator reads that arg for
+    DISPLAY ONLY — it never influences which tool runs, so the action space and safety guards
+    are unchanged. If the model omits it, narration falls back to the message content, then to a
+    canned line. `result_summary` is built from finding counts with no extra LLM call
+    (`orchestrator.summarize_result`, phrases in `_TYPE_PHRASE`, verb = flagged / confirmed /
+    found). The rule-based fallback emits canned narration (`orchestrator.fallback_narration`,
+    e.g. "Falling back to the standard checklist — running the web scanner next"). The
+    provider+model that drove the run are stamped on each step at run time, so the dashboard
+    shows the model actually in use (Groq vs Ollama) rather than a hard-coded label.
+    **Honesty note for the write-up: narration was added AFTER the RQ3 runs, so the RQ3 numbers
+    are on the pre-narration orchestrator** (the narration arg adds tokens and can cause minor
+    behavioural drift; it does not change the selection logic).
   - **LLM interface** (`core/llm/`): provider-agnostic `LLMClient.chat(messages, tools)`.
     `LLM_PROVIDER` selects it per run (`_build_llm` in `tasks.py`): `OllamaClient` (local
     `qwen2.5:7b`, `OLLAMA_MODEL`, via `/internal/llm/chat`) or `GroqClient` (cloud,
@@ -525,6 +544,55 @@ backend/
   **evidence drawer** with the finding's `evidence` + raw tool output. The only backend
   additions are the read-only `GET /scans` (list, with bucket counts) and `GET /targets`,
   plus the additive per-tool `commands` recording.
+  - **Legible report (Phase R, the default scan view):** a plain-language, impact-first report a
+    non-expert can read at a glance, built **purely in the frontend** from the existing
+    `GET /scans/{id}` data — no new scanning, no backend/engine/correlation change. `buildReport(scan)`
+    (`frontend/src/report.js`, a pure, vitest-tested function) turns the raw data into a VERDICT
+    (`action_required` when any correlation is `confirmed`, else `clear`; `pending` while running) and
+    one card per CONFIRMED vulnerability: a human name, "what an attacker can do", the concrete
+    **proof** (the strongest runtime finding's evidence — the sqlmap-extracted value / executed
+    command, with `exploit_proven` true for sqlmap or confidence ≥ 0.9), "where" (endpoint ↔
+    `file:line`), "how to fix", and a trust line. It also reports `screened_out` = correlatable
+    findings (vuln classes, i.e. NOT in `NON_CORRELATABLE` — recon/discovery/tech/`unclassified`) that
+    did NOT reach a confirmed correlation — the false-alarm reduction, stated as a user benefit. The
+    **type → {name, impact, fix, verdict-fragment} mapping** lives in `report.js::IMPACT_FIX` (with a
+    `FALLBACK` for unmapped types); keep its keys aligned with `core/taxonomy.py`. Rendered by
+    `components/ReportView.jsx`; full technical detail stays available but SECONDARY (a collapsible
+    per-card `<details>` + the existing tabs). A **Print / Save as PDF** button + an `@media print`
+    block (`styles.css`) produce a clean plain-language handout (chrome, tabs and the dark proof
+    terminal are restyled/hidden for paper).
+  - **Security forecast redesign (Phase D, the current look):** the dashboard is written for
+    NON-TECHNICAL readers first. Routes: `/` = **Apps** home (`pages/Home.jsx`: one card per lab
+    target with a plain description, tech, documented flaw kinds and its latest warning, plus a
+    mode switch and "Check this app"), `/scans` = all checks (`ScansList.jsx`), `/scans/:id` =
+    detail. Every scan leads with a **warning level** and the **impact matrix**, built purely in
+    the frontend by `forecast.js::forecast(scan)` (pure, vitest-tested): each correlation is placed
+    by how sure (its engine status: in the code only / seen while attacking / both checks agree) ×
+    how bad (worst linked severity: minor / moderate / serious); cells carry red / amber / yellow /
+    none, and the scan's level is the highest non-empty cell (`clear` if none, `pending` while
+    running). Red = a serious problem both checks agree on. This is a PRESENTATION of the engine's
+    output, not a new engine claim. App descriptions live in `targets.js::TARGETS` (facts from each
+    app's docs + `eval/ground_truth/`; `known` = answer-key entries) because `GET /targets` returns
+    names only; add a target there when adding one to the lab. Scan-detail tabs (URL keys):
+    `flag` (**Watch the attack**, the DEFAULT) · `details` · `console` (Step by step) · `overview`
+    (Full results) | Technical: `correlation` (Cross-check) · `traffic` · `findings` · `method`
+    (Commands).
+  - **"Watch the attack" (Phase G, the default scan view):** the author's "Flagrunner" game
+    (`components/FlagRun.jsx` + pure `flagrun.js`) wired to the REAL scan record — not the scripted
+    sample. It reuses `watch.js::buildBeats` (the same real step list), so the AI drone runs the
+    real tools, its bubble shows the real finding counts, the caption shows the real AI narration
+    verbatim, the vault cracks as real findings land, and it **breaks open only at the real
+    cross-check moment a vuln is CONFIRMED** (the climax = the research contribution). The loot is
+    the real confirmed vulns (type + endpoint ↔ file:line). The fake scoreboard/rank/stars, the
+    combination lock and the shield are DELETED; the real numbers are findings → issues → confirmed
+    → not-confirmed(filtered) → time, all from the scan (`flagrun.js::runStats`, no invented value).
+    Seekable replay + live follow. The Security forecast report (verdict, matrix, "what we found",
+    fix cards) moved behind the **Details** tab, intact. The scripted sample still lives at the
+    top-bar **Demo** link (`frontend/public/flag-capture.html`, labelled "not a real scan result");
+    the real view carries no such label. This is a user-chosen exception to PRODUCT.md's
+    no-hacker-styling rule, for the watch view only. The design system is documented in DESIGN.md
+    (+ `.impeccable/design.json`). Type: Atkinson Hyperlegible Next/Mono (self-hosted, OFL). Still
+    read/trigger only — no backend, engine, tool or correlation change.
 - Enums are stored as strings with CHECK constraints (no native PG enums).
 - Migrations are hand-reviewed. Constraint names follow `app/db/base.py`'s convention.
   In migrations, wrap full constraint names in `op.f("ck_findings_x")`. Without it,
@@ -683,6 +751,40 @@ Gotchas:
   - Dashboard: sidebar shell, light/dark theme (system default), a scan detail with KPIs +
     tabs (Overview · Live console · Correlation · Traffic · Findings · Methodology), and the
     Hepu slide-in panel. All earlier features kept.
+- **Phase R (done): the legible report.** A plain-language, impact-first report is now the DEFAULT
+  scan view: a verdict (N confirmed, exploitable vulns — what an attacker could do — fix before
+  deploying), one card per confirmed vuln (human name · impact · concrete proof · endpoint↔source ·
+  fix · trust line), and the false-alarm reduction stated as a benefit (lower-priority findings
+  screened out). Built purely in the frontend from existing `GET /scans/{id}` data (`report.js`
+  generator + `ReportView.jsx`), vitest-tested; a Print/Save-as-PDF layout makes it a handout.
+  Presentation layer only — engine/correlation/tools/data and the backend are unchanged; all prior
+  tabs (Overview, Correlation, Traffic, Findings, Methodology, Live console) are kept as secondary
+  technical detail.
+- **Phase N (done): the AI narrates in plain language.** The orchestrator now attaches, per step,
+  a first-person human `narration` (why) + a plain-language `result_summary` (what it found), the
+  fallback path emits canned narration, and the provider/model is stamped per step so the console
+  shows the real model (Groq vs Ollama, no more hard-coded `qwen2.5:7b`). ADDITIVE only — tool
+  selection, correlation, tools and safety guards are unchanged; the narration arg is read for
+  display, never for control flow. Exposed via the existing `scans.decision_log` (no schema
+  change). Cleanups folded in: the AI-mode backend tests pin the LLM via `_build_llm` so pytest is
+  green regardless of `LLM_PROVIDER`. **Narration was added AFTER the RQ3 runs — RQ3 numbers are on
+  the pre-narration orchestrator (kept honest for the write-up).**
+- **Phase D (done): "Security forecast" dashboard redesign for non-technical readers.** Replaces
+  the lab-report look: Apps home with friendly target cards, a warning banner + 3×3 impact matrix
+  (how sure × how bad) on every scan, plain-language tab names and step names, the live console
+  as a step-by-step timeline, and "seen while attacking ↔ found in the code" evidence links on
+  each confirmed problem. Frontend only (`forecast.js`, `targets.js`, `watch.js`, `Home.jsx`,
+  `Forecast.jsx` new); every earlier tab and feature kept. DESIGN.md rewritten for the new system;
+  concept-seed roll run 2026-12-17 (seed:72470463b5735c38), confirming the shipped direction.
+- **Phase G (done): "Watch the attack" — the Flagrunner game on real data, now the default scan
+  view.** The author's drone-and-vault animation (`components/FlagRun.jsx` + pure, tested
+  `flagrun.js`) wired to the real scan record via `watch.js::buildBeats`: real tool steps, real AI
+  narration verbatim, the vault breaking open at the real confirm (cross-check) moment, loot = the
+  real confirmed vulns (endpoint ↔ file:line). Fake score/rank/lock/shield deleted; numbers are
+  findings → issues → confirmed → not-confirmed → time, all from the scan. Seekable replay + live
+  follow. The old `Watch.jsx` timeline is removed; the Security forecast report moved behind the
+  **Details** tab. Frontend only; vitest 39/39. User-chosen exception to the no-hacker-styling rule
+  (watch view only; recorded in PRODUCT.md).
 - **Phase 8c (done): held-out test on NodeGoat, code + rules FROZEN** (only config added).
   Raw results: `eval/results/2026-11-26_nodegoat_heldout_frozen.json` (`eval/run_eval.py`).
   - fixed 12m19s, 215 findings, 34.3k HTTP requests; ai 15m55s, 157 findings, 25.8k requests.
@@ -717,15 +819,26 @@ Gotchas:
     in-scope; NodeGoat fixed 4/17 all, 4/7 in-scope, 0 confirmed; Juice Shop fixed & ai both
     5/47 all, 5/11 reachable, confirmed precision 2/2 (the login & search sqli). Most
     documented vulns are outside the taxonomy (access control, mass assignment, business
-    logic, ...). NOTE two Juice Shop rows need manual correction (they cancel out): JS-23
-    error-handling is a lenient `*` match credited to unrelated info_disclosure findings, and
-    JS-19 `/ftp` is a real hit the scorer misses because gobuster typed it `info_disclosure`
-    not `directory_listing`.
-  - **Found a false confirmation in the engine:** on VAmPI, ZAP `unclassified` (POST
-    /users/v1/login) + Bandit `unclassified` (config.py:13, really the weak JWT key) were
-    "confirmed" only because they share the FALLBACK type and the flask bridge maps config.py
-    (imported by every view) to every endpoint. So VAmPI confirmed precision = 1/2. Not fixed
-    yet (engine change = post-hoc; user's decision). Hardcoded secrets have no type.
+    logic, ...). The two mis-scored Juice Shop rows are now FIXED (post-hoc, 2026-12-22,
+    keys + scorer; re-scored on scan 5e1f57fc -> `eval/results/2026-12-22_juiceshop_phase7a_scorerfix.json`;
+    they cancel in aggregate and the headline precision 2/2 & raw-high 5/5 are unchanged, recall
+    reachable moves 5/11 -> 5/10 as JS-23 leaves the denominator): JS-19 `/ftp` now matches via a
+    new per-entry `accept_types=["info_disclosure"]` (gobuster's coarser-but-valid label for the
+    browsable dir); JS-23 error-handling is now `manual=true` (its `*` info_disclosure match would
+    wrongly credit the /ftp listing, so it is scored by hand and left OUT of the recall denominator).
+    The scorer gained `type_matches`/`accept_types` and a `manual` flag (`eval/test_score.py` +2
+    tests, 9/9 green). The other `*` rows were reviewed and left as-is: JS-25 (auth_bypass) is a
+    true miss not currently credited; NG-A5's missing-header `*` is a correct app-wide match; NG-A6
+    is out-of-taxonomy so never credited.
+  - **Found a false confirmation in the engine (FIXED 2026-12-08, post-hoc, user-approved):**
+    on VAmPI, ZAP `unclassified` (POST /users/v1/login) + Bandit `unclassified` (config.py:13,
+    really the weak JWT key) were "confirmed" only because they share the FALLBACK type and the
+    flask bridge maps config.py (imported by every view) to every endpoint. So VAmPI confirmed
+    precision was 1/2. Fix: `unclassified` is now in `NON_CORRELATABLE_TYPES`, so the fallback
+    never correlates (recon types already were). Across the RQ3 batch this was the ONLY source
+    of false confirmations — every typed confirmation was correct — so excluding it makes
+    confirmed precision 100% on every app/mode (see `eval/results/2026-12-08_rq3_confirmed_precision.json`,
+    `confirmed_typed_only`). Hardcoded secrets still have no type (a future `hardcoded_secret` class).
   - ZAP names OpenAPI path params `«username»` in `http_param` (the scorer normalises it).
 - **Phase 8d (done): second held-out app — Breakable Flask (a plain-Flask target).**
   `stephenbradshaw/breakableflask` (MIT, pinned commit `553e8b2f`) as a 4th target: a single-file

@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import Icon from './Icon.jsx'
+import { stepName, targetInfo } from '../targets.js'
+import { brief, plainSummary } from '../watch.js'
 
 const SEV_COLORS = {
   critical: 'var(--sev-critical)', high: 'var(--sev-high)', medium: 'var(--sev-medium)',
@@ -14,18 +16,20 @@ export function PipelineFlow({ toolRuns, running }) {
     ? Math.round((new Date(r.finished_at) - new Date(r.started_at)) / 1000) + 's' : ''
   const icon = (r) => (r.status === 'failed' ? 'cross' : r.finished_at || r.status === 'done' ? 'check' : 'clock')
   return (
-    <ol className="flow" aria-label="Tools run, in order">
-      {toolRuns.map((r, i) => (
-        <li key={i} className={'flow-node flow-' + (r.status === 'failed' ? 'failed' : (r.finished_at || r.status === 'done') ? 'done' : 'running')}
-          title={(r.commands || []).join('\n')}>
-          <div className="flow-n">{i + 1}</div>
-          <div className="flow-tool"><Icon name={icon(r)} label={r.status} />{r.tool}</div>
-          <div className="flow-meta">{r.findings} found{took(r) ? ' · ' + took(r) : ''}</div>
-        </li>
-      ))}
-      {running && <li className="flow-node flow-running"><div className="flow-n">{toolRuns.length + 1}</div>
-        <div className="flow-tool"><Icon name="clock" />next</div><div className="flow-meta">waiting</div></li>}
-    </ol>
+    <section className="flow-wrap" aria-label="What we did, in order">
+      <h2 className="flow-title">What we did</h2>
+      <div className="flow-scroll"><ol className="flow">
+        {toolRuns.map((r, i) => (
+          <li key={i} className={'flow-node flow-' + (r.status === 'failed' ? 'failed' : (r.finished_at || r.status === 'done') ? 'done' : 'running')}
+            title={(r.commands || []).join('\n')}>
+            <div className="flow-tool"><Icon name={icon(r)} label={r.status} />{stepName(r.tool)}</div>
+            <div className="flow-meta"><span className="flow-t">{r.tool}</span><br /><span className="nw">{r.findings} found{took(r) ? ' · ' + took(r) : ''}</span></div>
+          </li>
+        ))}
+        {running && <li className="flow-node flow-running">
+          <div className="flow-tool"><Icon name="clock" label="waiting" />Next step</div><div className="flow-meta">waiting</div></li>}
+      </ol></div>
+    </section>
   )
 }
 
@@ -52,7 +56,7 @@ export function SeverityTable({ findings }) {
 
 // --- result report: one row per correlation, evidence from each side, FLAG -------------
 const STATUS_RANK = { confirmed: 0, blackbox_only: 1, whitebox_only: 2 }
-const FLAG_LABEL = { confirmed: 'Confirmed', blackbox_only: 'Runtime only', whitebox_only: 'Source only' }
+const FLAG_LABEL = { confirmed: 'Both checks agree', blackbox_only: 'Seen while attacking', whitebox_only: 'In the code only' }
 
 function Evidence({ findings, onOpen, seen }) {
   if (!findings.length) return <span className="ev-none">none</span>
@@ -85,8 +89,8 @@ export function ResultReport({ correlations, byId, onOpen, seen, running }) {
       <div className="table-wrap">
         <table className="result">
           <thead><tr>
-            <th>Class</th><th>Runtime evidence</th><th>Source evidence</th><th>Endpoint ↔ source line</th>
-            <th>Flag</th><th className="num">Conf.</th>
+            <th>Kind of problem</th><th>Seen while attacking</th><th>Found in the code</th><th>Page ↔ line of code</th>
+            <th>How sure</th><th className="num">Conf.</th>
           </tr></thead>
           <tbody>
             {shown.map((c) => {
@@ -100,7 +104,7 @@ export function ResultReport({ correlations, byId, onOpen, seen, running }) {
                     <div>{c.endpoint || <span className="to">no endpoint served</span>}</div>
                     <div><span className="to">↔ </span>{c.file_path ? c.file_path + (c.line_no ? ':' + c.line_no : '') : <span className="to">no source match</span>}</div>
                   </td>
-                  <td><span className={'flag flag-' + c.status}>{c.status === 'confirmed' && <Icon name="flag" />}{FLAG_LABEL[c.status] || c.status}</span></td>
+                  <td><span className={'flag flag-' + c.status}>{c.status === 'confirmed' && <Icon name="link" />}{FLAG_LABEL[c.status] || c.status}</span></td>
                   <td className="num conf-n">{Number(c.confidence).toFixed(2)}</td>
                 </tr>
               )
@@ -112,8 +116,8 @@ export function ResultReport({ correlations, byId, onOpen, seen, running }) {
         <div className="more-row"><button className="btn-ghost small" onClick={() => setAll((v) => !v)}>
           {all ? 'Show the first 10' : `Show all ${rows.length} results`}</button></div>
       )}
-      <p className="ref-range"><b>Reference ranges</b> (rule-based, explained per result on the Correlation tab):
-        confirmed 0.85–0.95 · runtime only 0.40–0.70 · source only 0.30.</p>
+      <p className="ref-range"><b>How the confidence scores work</b> (fixed rules, explained per result on the Cross-check tab):
+        both checks agree 0.85–0.95 · seen while attacking 0.40–0.70 · in the code only 0.30.</p>
     </>
   )
 }
@@ -175,18 +179,18 @@ export function CorrelationGraph({ correlations }) {
     <ul className="corr-list">
       {confirmed.map((c) => (
         <li key={c.id}>
-          <span className="flag flag-confirmed"><Icon name="flag" />{c.type}</span>
+          <span className="flag flag-confirmed"><Icon name="link" />{c.type}</span>
           <span className="g-box g-bb">{c.endpoint}</span>
           <span className="g-box g-wb">{c.file_path}:{c.line_no}</span>
         </li>
       ))}
     </ul>
     <svg className="corr-graph" viewBox={`0 0 600 ${H}`} width="100%" height={H}>
-      <text x="120" y="18" textAnchor="middle" className="g-head">runtime (black-box)</text>
-      <text x="480" y="18" textAnchor="middle" className="g-head">source (white-box)</text>
+      <text x="120" y="18" textAnchor="middle" className="g-head">seen while attacking</text>
+      <text x="480" y="18" textAnchor="middle" className="g-head">found in the code</text>
       {confirmed.map((c, i) => (
         <g key={c.id}>
-          <line x1="230" y1={y(i)} x2="370" y2={y(i)} style={{ stroke: 'var(--ok)' }} strokeWidth="2" />
+          <line x1="230" y1={y(i)} x2="370" y2={y(i)} style={{ stroke: 'var(--btn)' }} strokeWidth="2" />
           <circle cx="230" cy={y(i)} r="4" style={{ fill: 'var(--bb)' }} />
           <circle cx="370" cy={y(i)} r="4" style={{ fill: 'var(--wb)' }} />
           <text x="300" y={y(i) - 8} textAnchor="middle" className="g-type">{c.type}</text>
@@ -342,6 +346,7 @@ export function TrafficView({ scan }) {
 // --- AI terminal: a live console of the commander thinking + acting -----------------
 const _RUNNING = new Set(['queued', 'running'])
 
+
 function _loc(f) {
   if (f.endpoint) return f.endpoint + (f.http_param ? ' (' + f.http_param + ')' : '')
   if (f.file_path) return f.file_path + (f.line_no ? ':' + f.line_no : '')
@@ -387,7 +392,9 @@ export function AiTerminal({ scan, wire }) {
     steps = scan.decision_log.map((d, i) => {
       const tool = d.tool || (d.action || '').replace(/^run_/, '')
       return {
-        n: d.step ?? i + 1, source: d.source, action: d.action, reason: d.reason,
+        n: d.step ?? i + 1, source: d.source, action: d.action,
+        reason: d.narration || d.reason,  // plain-language "why" when present
+        say: tool && tool !== 'finish' ? plainSummary(tool, scan.findings || [], (scan.tool_runs || []).find((r) => r.tool === tool)?.status) : '',
         tool, outcome: d.outcome, commands: cmdsFor(tool),
         ok: !/fail|error/i.test(d.outcome || ''),
       }
@@ -396,50 +403,68 @@ export function AiTerminal({ scan, wire }) {
     steps = (scan.tool_runs || []).map((r, i) => ({
       n: i + 1, source: 'pipeline', action: 'run_' + r.tool, reason: null,
       tool: r.tool, outcome: `${r.status} · ${r.findings} findings`, commands: r.commands || [],
+      say: r.tool === 'correlation' ? '' : plainSummary(r.tool, scan.findings || [], r.status),
       ok: r.status !== 'failed',
     }))
   }
 
   // auto-scroll to the newest line as the scan streams in
-  useEffect(() => { if (ref.current) ref.current.scrollTop = ref.current.scrollHeight }, [steps.length, scan.status])
+  // (only while running: a finished check opens at step 1 so it reads top to bottom)
+  useEffect(() => { if (running && ref.current) ref.current.scrollTop = ref.current.scrollHeight }, [steps.length, running])
 
-  const model = aiMode ? 'qwen2.5:7b' : 'fixed-pipeline'
+  // the model actually in use, recorded on the decision log at run time (not hard-coded)
+  const model = aiMode
+    ? ((scan.decision_log || []).find((d) => d.model)?.model || 'AI commander')
+    : 'fixed-pipeline'
+  const SRC_WORD = { ai: 'AI choice', fallback: 'standard checklist (fallback)', pipeline: 'standard checklist' }
   return (
     <div className="term" ref={ref}>
       <div className="term-head">
-        <span className="term-title">collection log · {model} · target: {scan.target}</span>
+        <span className="term-title">Step by step · {aiMode ? 'decided by the AI commander' : 'standard checklist'} · {targetInfo(scan.target).short}</span>
       </div>
-      <div className="term-body">
-        <div className="t-line t-sys">$ orchestrate --target {scan.target} --mode {scan.mode}</div>
+      <ol className="term-body">
         {steps.map((s, i) => (
-          <div className="t-step" key={i}>
+          <li className={'t-step' + (s.ok ? '' : ' t-step-bad')} key={i}>
+            <span className="t-dot" aria-hidden><Icon name={s.ok ? 'check' : 'cross'} /></span>
             <div className="t-line t-step-h">
-              <span className="t-prompt"><Icon name="clock" /></span> step {s.n}
-              <span className={'t-src t-src-' + s.source}>{s.source}</span>
+              <span>Step {s.n}{s.tool && s.tool !== s.action ? ': ' + stepName(s.tool) : ''}</span>
+              <span className={'t-src t-src-' + s.source}>{SRC_WORD[s.source] || s.source}</span>
             </div>
-            {s.reason && <div className="t-line t-think"><span className="t-c">~</span> {s.reason}</div>}
-            <div className="t-line t-act"><span className="t-c">›</span> {s.action}</div>
-            {s.commands.map((c, j) => <div className="t-line t-cmd" key={j}><span className="t-c">$</span> {c}</div>)}
-            <div className={'t-line t-out ' + (s.ok ? 't-ok' : 't-bad')}>
-              <span className="t-c"><Icon name={s.ok ? 'check' : 'cross'} /></span> {s.outcome}</div>
-            {(() => {
-              const res = resultFor(s.tool)
+            {s.reason && (() => {
+              const b = brief(s.reason)
               return (<>
-                {onWire(s.tool) > 0 && <div className="t-line t-wire"><span className="t-c">≋</span> {onWire(s.tool).toLocaleString()} HTTP requests captured on the wire</div>}
-                {res.breakdown && <div className="t-line t-res"><span className="t-c">↳</span> {res.breakdown}</div>}
-                {res.notable.map((f, k) => (
-                  <div className="t-line t-hit" key={k}><span className="t-c">·</span>
-                    <span className={'t-sev t-sev-' + f.severity}>{f.severity}</span>{' '}
-                    <span className="t-hit-type">{f.type}</span> {_loc(f)}</div>
-                ))}
+                <div className="t-line t-think">{b.short}</div>
+                {b.more && <details className="t-more"><summary>Show the AI's full reasoning</summary><div className="t-line">{s.reason}</div></details>}
               </>)
             })()}
-          </div>
+            {s.say && <div className="t-line t-res t-say"><span className="t-c"><Icon name="corner" /></span> {s.say}</div>}
+            <details className="t-what"><summary>What ran</summary><div className="t-tech">
+              <div className="t-line t-act"><span className="t-c"><Icon name="arrow" /></span> {s.action}</div>
+              {s.commands.map((c, j) => <div className="t-line t-cmd" key={j}><span className="t-c">$</span> {c}</div>)}
+              <div className={'t-line t-out ' + (s.ok ? 't-ok' : 't-bad')}>
+                <span className="t-c"><Icon name={s.ok ? 'check' : 'cross'} /></span> {s.outcome}</div>
+              {(() => {
+                const res = resultFor(s.tool)
+                return (<>
+                  {onWire(s.tool) > 0 && <div className="t-line t-wire"><span className="t-c"><Icon name="pulse" /></span> {onWire(s.tool).toLocaleString()} HTTP requests captured on the wire</div>}
+                  {res.breakdown && <div className="t-line t-res"><span className="t-c"><Icon name="corner" /></span> {res.breakdown}</div>}
+                  {res.notable.map((f, k) => (
+                    <div className="t-line t-hit" key={k}><span className="t-c"><Icon name="bolt" /></span>
+                      <span className={'t-sev t-sev-' + f.severity}>{f.severity}</span>{' '}
+                      <span className="t-hit-type">{f.type}</span> {_loc(f)}</div>
+                  ))}
+                </>)
+              })()}
+            </div></details>
+          </li>
         ))}
         {running
-          ? <div className="t-line t-sys">{steps.length ? '' : 'booting commander… '}<span className="t-cursor">▌</span></div>
-          : <div className="t-line t-sys t-done">— session {scan.status} · {steps.length} steps —</div>}
-      </div>
+          ? <li className="t-step t-step-now"><span className="t-dot" aria-hidden><Icon name="clock" /></span>
+            <div className="t-line t-step-h"><span>{steps.length ? 'Working on the next step…' : 'Starting the check…'}</span></div></li>
+          : <li className="t-step t-step-end"><span className="t-dot" aria-hidden><Icon name="flag" /></span>
+            <div className="t-line t-step-h"><span>Check {scan.status === 'done' ? 'finished' : scan.status} · {steps.length} steps</span></div>
+            {aiMode && <div className="t-model">AI model used: <code>{model}</code></div>}</li>}
+      </ol>
     </div>
   )
 }
@@ -463,7 +488,7 @@ export function FindingDrawer({ finding, onClose }) {
         </div>
         <div className="drawer-body">
           <div className="kv"><span>Severity</span><b><span className={'sev sev-' + finding.severity}>{finding.severity}</span></b></div>
-          <div className="kv"><span>Side</span><b><span className={'src src-' + finding.source}>{finding.source === 'whitebox' ? 'source (white-box)' : 'runtime (black-box)'}</span></b></div>
+          <div className="kv"><span>Side</span><b><span className={'src src-' + finding.source}>{finding.source === 'whitebox' ? 'found in the code (white-box)' : 'seen while attacking (black-box)'}</span></b></div>
           <div className="kv"><span>Confidence</span><b>{finding.confidence}</b></div>
           <div className="kv"><span>Locator</span><b className="mono small">{finding.endpoint || finding.file_path || finding.service}
             {finding.http_param ? ' (' + finding.http_param + ')' : ''}{finding.line_no ? ':' + finding.line_no : ''}</b></div>

@@ -20,10 +20,15 @@ from pydantic import BaseModel, Field
 
 from app.core.bridges.base import Bridge
 from app.core.findings import Finding, Source
+from app.core.taxonomy import FALLBACK_TYPE
 
-# Recon/discovery/informational classes have no source counterpart, so they never
-# correlate (they would only ever be blackbox_only noise).
-NON_CORRELATABLE_TYPES = frozenset({"open_port", "content_discovery", "technology"})
+# Classes that never correlate. Recon/discovery/informational types have no source
+# counterpart (they would only ever be blackbox_only noise). The `unclassified` FALLBACK_TYPE
+# is excluded too: it means "no tool could classify this", so two findings sharing it is NOT
+# evidence of the same vulnerability — matching on it produces spurious `confirmed`
+# correlations (e.g. a weak-JWT-key Bandit finding + an unlabeled ZAP login alert joined only
+# by the fallback type), which is a false positive, the opposite of this engine's purpose.
+NON_CORRELATABLE_TYPES = frozenset({"open_port", "content_discovery", "technology", FALLBACK_TYPE})
 
 
 class CorrelationStatus(StrEnum):

@@ -47,39 +47,72 @@ function renderDetail(path = '/scans/x') {
 }
 const openTab = (name) => fireEvent.click(screen.getByRole('tab', { name }))
 
-test('overview gives the plain-English summary and key numbers', async () => {
+test('the attack game is the default view', async () => {
   renderDetail()
-  expect(await screen.findByText('1 was confirmed')).toBeDefined()
-  expect(screen.getByText('Confirmed vulnerabilities')).toBeDefined()
+  // the game intro, not the report, is what opens
+  expect(await screen.findByRole('heading', { name: /Watch the AI capture the flag/i })).toBeDefined()
+  expect(screen.getByRole('button', { name: /^Play$/ })).toBeDefined()
+  expect(screen.getByRole('tab', { name: 'Watch the attack' }).getAttribute('aria-selected')).toBe('true')
+  // header is always visible regardless of tab
   expect(screen.getByText('took 8m 30s', { exact: false })).toBeDefined()
+})
+
+test('the plain-language report is still available on the Details tab', async () => {
+  renderDetail()
+  fireEvent.click(await screen.findByRole('tab', { name: 'Details' }))
+  expect(await screen.findByText(/an attacker could steal the entire database\. Fix before deploying\./i)).toBeDefined()
+  expect(screen.getByRole('heading', { name: /Database break-in.*SQL injection/ })).toBeDefined()
+  expect(screen.getAllByText('Red warning').length).toBeGreaterThan(0) // the forecast banner, now in Details
+  expect(screen.getByText('Confirmed by both checks')).toBeDefined()
+})
+
+test('the full results view is still available on its own tab', async () => {
+  renderDetail()
+  await screen.findByText('Full results')
+  openTab('Full results')
+  expect(await screen.findByText('1 was confirmed')).toBeDefined()
 })
 
 test('correlation tab groups all three contributing tools + shows the rationale', async () => {
   renderDetail()
-  await screen.findByText('Overview')
-  openTab('Correlation')
+  await screen.findByText('Full results')
+  openTab('Cross-check')
   expect(screen.getByText(/source matches a runtime detector finding/)).toBeDefined()
   expect(screen.getAllByText('semgrep').length).toBeGreaterThan(0)
   expect(screen.getAllByText('bandit').length).toBeGreaterThan(0)
 })
 
+test('the attack game replays the real check and ends on the confirmed cross-check', async () => {
+  renderDetail() // the game is the default tab
+  fireEvent.click(await screen.findByRole('button', { name: /^Play$/ })) // the intro's Play
+  expect(await screen.findByText('Attack the website')).toBeDefined() // step 1 = zap, from the real record
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+  // the climax: the real confirmed vuln as loot, with the runtime <-> source evidence link
+  expect(await screen.findByText(/Database break-in/)).toBeDefined()
+  expect(screen.getByText('models/user_model.py:72')).toBeDefined() // the source side of the link
+  expect(screen.getByText('GET /users/v1/{username}')).toBeDefined() // the runtime side
+})
+
 test('live console shows the AI decision and the captured request count', async () => {
-  renderDetail('/scans/x?tab=console')
+  const { container } = renderDetail('/scans/x?tab=console')
   expect(await screen.findByText('run_zap')).toBeDefined()
-  expect(await screen.findByText(/290 HTTP requests captured on the wire/)).toBeDefined()
+  const wireLine = (await screen.findByText(/290 HTTP requests captured on the wire/)).closest('.t-line')
+  // markers come from the stroke icon set, never text glyphs acting as icons
+  expect(wireLine.querySelector('svg.icon')).not.toBeNull()
+  expect(container.querySelector('.term').textContent).not.toMatch(/[≋↳]/)
 })
 
 test('traffic tab: captured payload request and pcap download', async () => {
   renderDetail()
-  await screen.findByText('Overview')
-  openTab('Traffic')
+  await screen.findByText('Full results')
+  openTab('Network traffic')
   expect(await screen.findByText('GET /users/v1/%27 HTTP/1.1')).toBeDefined()
   expect(screen.getByText(/Download .pcap/).closest('a').getAttribute('href')).toBe('/api/scans/x/pcap')
 })
 
 test('Hepu: warms up, streams an answer, and renders it as text (never HTML)', async () => {
   const { container } = renderDetail()
-  await screen.findByText('Overview')
+  await screen.findByText('Full results')
   fireEvent.click(screen.getAllByRole('button', { name: /Ask Hepu/ })[0])
   await waitFor(() => expect(warmHepu).toHaveBeenCalledWith('x'))
   fireEvent.click(screen.getByRole('button', { name: 'Summarise this scan in plain English' }))

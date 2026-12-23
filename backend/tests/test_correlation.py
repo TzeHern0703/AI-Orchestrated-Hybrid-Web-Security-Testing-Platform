@@ -86,6 +86,17 @@ def test_recon_findings_are_excluded_from_correlation():
     assert {c.status for c in out} == {CorrelationStatus.BLACKBOX_ONLY}  # the sqli, no source
 
 
+def test_unclassified_fallback_is_excluded_from_correlation():
+    # Two findings sharing ONLY the `unclassified` fallback type must not be "confirmed":
+    # the fallback means "no tool could classify this", so a shared endpoint is not evidence
+    # of the same vulnerability. This was the sole false-confirmation on vampi/breakableflask
+    # (a weak-JWT Bandit finding + an unlabeled login alert). Excluded like the recon types.
+    bb = _bb("unclassified", "POST /user/login", tool="zap", conf=0.3)
+    wb = _wb("unclassified", "config.py", line=13)
+    out = correlate(SID, [bb, wb], FakeBridge({"config.py": ["POST /user/login"]}))
+    assert out == []  # no confirmed, and not blackbox_only/whitebox_only either
+
+
 def test_full_mix_counts_show_fp_reduction():
     # 1 confirmed sqli (search) + 4 whitebox-only sqli (codefixes) + 1 blackbox-only header
     findings = [
